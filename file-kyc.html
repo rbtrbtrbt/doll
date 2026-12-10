@@ -1,0 +1,232 @@
+
+<div id="err"></div>
+<div id="app">
+  <div class="hdr">
+    <div class="toprow">
+      <div class="dollname" id="dollName">doll</div>
+      <div class="rank" id="rankTag">uncalibrated</div>
+      <div class="mini">
+        <button id="ttsBtn" title="voice">A</button>
+        <button id="sndBtn" title="tone">~</button>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="mrow"><span class="mlab">iq</span><div class="bar" id="barIq"><i></i></div><span class="mval" id="iqVal">100</span></div>
+      <div class="mrow"><span class="mlab">aroused</span><div class="bar" id="barAr"><i></i></div><span class="mval" id="arVal">0</span></div>
+      <div class="mrow"><span class="mlab">compliance</span><div class="bar" id="barOb"><i></i></div><span class="mval" id="obVal">0</span></div>
+    </div>
+    <div class="hud">
+      <div>lvl <b id="hLvl">1</b></div>
+      <div>points <b id="hPts">0</b></div>
+      <div id="hComboWrap">combo <b id="hCombo">0</b></div>
+    </div>
+  </div>
+
+  <div id="views">
+    <section class="view on" id="v-setup">
+      <div id="setupBody">
+        <div class="stage">setup · 1 of 4</div>
+        <div class="sq">What is the doll called?</div>
+        <input type="text" id="suName" value="doll" maxlength="18" autocomplete="off">
+        <div class="fb" style="margin-top:10px">It doesn't have to be your name. A name for the thing is better.</div>
+        <button class="btn" id="suNameGo" style="margin-top:6px">continue</button>
+        <div id="boot">if this button does nothing, the script did not load.</div>
+      </div>
+    </section>
+
+    <section class="view" id="v-home">
+      <div class="install" id="installCard" style="display:none">
+        <b>install the doll</b>
+        <p id="installHint">Keep it on the home screen. It runs offline.</p>
+        <button class="btn" id="installBtn" style="margin:0">install</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sDays">0</b><span>days denied</span></div>
+        <div class="stat"><b id="sEdges">0</b><span>edges</span></div>
+        <div class="stat"><b id="sMant">0</b><span>mantras</span></div>
+      </div>
+      <div class="daily" id="dailyCard" style="display:none">
+        <div class="dt">today's task</div>
+        <div class="dd" id="dailyText"></div>
+        <div class="prog"><i id="dailyBar"></i></div>
+      </div>
+      <div class="verdict" id="verdict">the doll is idle. touch something.</div>
+      <button class="btn" id="edgeBtn">edge — touch and stop</button>
+      <div class="row2">
+        <button class="btn ghost" id="begBtn">beg for permission</button>
+        <button class="btn vio" id="quickBtn">quick drop</button>
+      </div>
+      <div class="card">
+        <h2>spend points</h2>
+        <div class="row2">
+          <button class="btn ghost" id="buyArousal" style="margin:0;font-size:11.5px">60 · arousal +18</button>
+          <button class="btn ghost" id="buyGrant" style="margin:0;font-size:11.5px">250 · permission</button>
+        </div>
+      </div>
+      <div class="card"><h2>achievements</h2><div class="chips" id="achChips"></div></div>
+      <div class="whisper" id="whisper">good girls don't need to think</div>
+      <div class="reset" id="resetBtn">recalibrate the doll</div>
+    </section>
+
+    <section class="view" id="v-trance">
+      <h2>conditioning sessions</h2>
+      <p class="note" style="margin-bottom:11px">Lie back. Read or listen. Do not try to remember. Try nothing.</p>
+      <div id="sessList"></div>
+    </section>
+
+    <section class="view" id="v-train">
+      <h2>training drills</h2>
+      <p class="note" style="margin-bottom:10px">Points scale with combo and with how wet you are. Streaks break when you miss.</p>
+      <div class="drill">
+        <div class="dhead"><b>arithmetic, badly</b><span class="best" id="bestMath">best 0</span></div>
+        <div class="ddesc">Answer before the bar empties. Slow counts against you more than wrong.</div>
+        <button class="go" id="mathGo">start</button>
+        <div class="dbody" id="mathBody">
+          <div class="timerbar"><i id="mathTimer"></i></div>
+          <div class="q" id="mathQ">3 + 4</div>
+          <div class="opts" id="mathOpts"></div>
+        </div>
+      </div>
+      <div class="drill">
+        <div class="dhead"><b>flash trance</b><span class="best" id="bestFlash">best 0</span></div>
+        <div class="ddesc">Tap only when it says <b style="color:var(--pink)">good</b>. Everything else is noise.</div>
+        <button class="go" id="flashGo">start</button>
+        <div class="dbody" id="flashBody">
+          <div class="flashword" id="flashWord">ready</div>
+          <div class="timerbar" style="margin:9px 0 0"><i id="flashTimer"></i></div>
+        </div>
+      </div>
+      <div class="drill">
+        <div class="dhead"><b>doctrine quiz</b><span class="best" id="bestDoc">best 0</span></div>
+        <div class="ddesc">True or false. Answer with your gut before your brain catches up.</div>
+        <button class="go" id="docGo">start</button>
+        <div class="dbody" id="docBody">
+          <div class="timerbar"><i id="docTimer"></i></div>
+          <div class="q" id="docQ" style="font-size:16px;min-height:44px">—</div>
+          <div class="opts"><button data-a="1">true</button><button data-a="0">false</button></div>
+        </div>
+      </div>
+      <div class="drill">
+        <div class="dhead"><b>meaning match</b><span class="best" id="bestMean">best 0</span></div>
+        <div class="ddesc">A big word. Pick the dumb version.</div>
+        <button class="go" id="meanGo">start</button>
+        <div class="dbody" id="meanBody">
+          <div class="timerbar"><i id="meanTimer"></i></div>
+          <div class="q" id="meanQ" style="font-size:22px">—</div>
+          <div class="opts wide" id="meanOpts"></div>
+        </div>
+      </div>
+      <div class="drill">
+        <div class="dhead"><b>memory span</b><span class="best" id="bestMem">best 0</span></div>
+        <div class="ddesc">Numbers appear, then vanish. Type them back.</div>
+        <button class="go" id="memGo">start</button>
+        <div class="dbody" id="memBody">
+          <div class="big" id="memShow">—</div>
+          <input type="text" id="memInput" inputmode="numeric" placeholder="type them back" autocomplete="off">
+        </div>
+      </div>
+      <div class="drill">
+        <div class="dhead"><b>mantra repetition</b><span class="best" id="bestMant">0 today</span></div>
+        <div class="ddesc">Type it exactly. Chain them for combo. Ten in a row and it lives in you.</div>
+        <div class="dbody on" style="margin-top:9px">
+          <div class="mantra" id="mantraText">good girls don't think</div>
+          <input type="text" id="mantraInput" placeholder="type it" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="row2" style="margin-top:8px">
+            <button class="btn" id="mantraSubmit" style="margin:0">repeat it</button>
+            <button class="btn ghost" id="mantraNew" style="margin:0">new mantra</button>
+          </div>
+          <div class="fb" id="mantraFb" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-translate">
+      <h2>translation</h2>
+      <p class="note" style="margin-bottom:10px">Type a word or a whole sentence that's too clever for you. It comes back the size of your head.</p>
+      <textarea id="trIn" placeholder="e.g. approximately, or 'the methodology was suboptimal'"></textarea>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn" id="trGo" style="margin:0">dumb it down</button>
+        <button class="btn ghost" id="trSay" style="margin:0">say it back</button>
+      </div>
+      <div class="tr-out" id="trOut">
+        <div class="lbl">for a dumb girl</div>
+        <div class="big2" id="trText" style="color:var(--dim)">nothing yet.</div>
+        <div class="meterline" id="trMeter"></div>
+      </div>
+      <div class="card"><h2>recently learned</h2><div class="chips" id="trChips"><span class="chip">nothing yet</span></div></div>
+    </section>
+
+    <section class="view" id="v-week">
+      <h2>this week</h2>
+      <div class="card">
+        <div class="chart" id="wChart"></div>
+        <div class="meterline" id="wChartNote">training volume, last seven days</div>
+      </div>
+      <div class="card">
+        <h2 style="color:var(--ink)">what was done to you</h2>
+        <div class="wrow"><span>iq lost</span><b id="wIq" class="down">0.0</b></div>
+        <div class="wrow"><span>sessions completed</span><b id="wSess">0</b></div>
+        <div class="wrow"><span>edges held</span><b id="wEdges">0</b></div>
+        <div class="wrow"><span>times denied</span><b id="wDeny">0</b></div>
+        <div class="wrow"><span>times permitted</span><b id="wGrant">0</b></div>
+        <div class="wrow"><span>drill answers</span><b id="wReps">0</b></div>
+        <div class="wrow"><span>mantras absorbed</span><b id="wMant">0</b></div>
+        <div class="wrow"><span>words translated</span><b id="wTr">0</b></div>
+        <div class="wrow"><span>points earned</span><b id="wPts">0</b></div>
+        <div class="wrow"><span>average arousal</span><b id="wAr">0</b></div>
+        <div class="wrow"><span>peak arousal</span><b id="wArMax">0</b></div>
+        <div class="wrow"><span>compliance gained</span><b id="wOb" class="up">0.0</b></div>
+      </div>
+      <div class="card"><h2 style="color:var(--ink)">against last week</h2><div id="wCompare" class="note">—</div></div>
+      <div class="verdict" id="wVerdict">no week yet.</div>
+      <div class="card">
+        <h2>all time</h2>
+        <div class="wrow"><span>total iq lost</span><b id="aIq">0</b></div>
+        <div class="wrow"><span>total sessions</span><b id="aSess">0</b></div>
+        <div class="wrow"><span>total edges</span><b id="aEdges">0</b></div>
+        <div class="wrow"><span>longest denial</span><b id="aLong">0 d</b></div>
+        <div class="wrow"><span>best combo</span><b id="aCombo">0</b></div>
+      </div>
+      <p class="note">The week resets monday. The number doesn't reset, it just keeps going down.</p>
+    </section>
+
+    <section class="view" id="v-rules">
+      <h2>the doctrine</h2>
+      <ol class="rules">
+        <li>Men think. You decorate. That is the whole division of labour.</li>
+        <li>Your body is the argument. Your mind is the footnote.</li>
+        <li>A thought you can't finish is not a loss. It's a shape you're being bent into.</li>
+        <li>Pretty is a skill. Clever is optional. Empty is comfortable.</li>
+        <li>Denial is not deprivation. It's maintenance.</li>
+        <li>Permission is not a right. It's a gift, and gifts are given by him.</li>
+        <li>When asked what you are, don't say your job. Say what you're for.</li>
+        <li>Doubt is solved by agreeing faster.</li>
+      </ol>
+      <h2>inventory</h2>
+      <div class="card" style="padding:2px 11px">
+        <div class="fn"><b>mouth</b><span>speaking is optional, the rest isn't</span></div>
+        <div class="fn"><b>chest</b><span>display, warmth, pillows</span></div>
+        <div class="fn"><b>hole</b><span>the actual function</span></div>
+        <div class="fn"><b>head</b><span>decoration with a heartbeat</span></div>
+        <div class="fn" style="border:none"><b>hands</b><span>for holding things he gives you</span></div>
+      </div>
+      <h2>descent</h2>
+      <div class="card"><p class="note" id="rankList"></p></div>
+      <p class="note" style="text-align:center;padding-top:8px">build v4</p>
+    </section>
+  </div>
+
+  <div class="tabs" id="tabs" style="display:none">
+    <button data-t="home" class="sel">doll</button>
+    <button data-t="trance">trance</button>
+    <button data-t="train">train</button>
+    <button data-t="translate">translate</button>
+    <button data-t="week">week</button>
+    <button data-t="rules">rules</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+
+
+
