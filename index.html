@@ -38,7 +38,7 @@
     padding:3px 6px;text-align:center;letter-spacing:.05em;color:var(--dim)}
   .hud b{color:var(--ink);font-variant-numeric:tabular-nums}
   .hud .hot{color:var(--pink);border-color:#5c2038}
-  #views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+#views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
   .tabs{display:flex;gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));
     background:var(--panel);border-top:1px solid var(--line);flex:none}
   .tabs button{flex:1;background:transparent;border:1px solid transparent;color:var(--dim);
@@ -82,7 +82,7 @@
   .opts.wide{grid-template-columns:1fr}
   .opts button.ok{background:#12331f;border-color:#1f7a45;color:#8ef0b4}
   .opts button.bad{background:#33131c;border-color:#7a1f38;color:#ff9ab5}
-  .timerbar{height:4px;background:#241621;border-radius:99px;overflow:hidden;margin-bottom:11px}
+.timerbar{height:4px;background:#241621;border-radius:99px;overflow:hidden;margin-bottom:11px}
   .timerbar i{display:block;height:100%;background:var(--cy);width:100%}
   .flashword{font-size:31px;font-weight:600;height:48px;line-height:48px}
   .flashword.hit{color:var(--pink)}
@@ -159,7 +159,7 @@
         <button id="sndBtn" title="tone">~</button>
       </div>
     </div>
-    <div class="meters">
+<div class="meters">
       <div class="mrow"><span class="mlab">iq</span><div class="bar" id="barIq"><i></i></div><span class="mval" id="iqVal">100</span></div>
       <div class="mrow"><span class="mlab">aroused</span><div class="bar" id="barAr"><i></i></div><span class="mval" id="arVal">0</span></div>
       <div class="mrow"><span class="mlab">compliance</span><div class="bar" id="barOb"><i></i></div><span class="mval" id="obVal">0</span></div>
@@ -216,8 +216,7 @@
       <div class="whisper" id="whisper">good girls don't need to think</div>
       <div class="reset" id="resetBtn">recalibrate the doll</div>
     </section>
-
-    <section class="view" id="v-trance">
+  <section class="view" id="v-trance">
       <h2>conditioning sessions</h2>
       <p class="note" style="margin-bottom:11px">Lie back. Read or listen. Do not try to remember. Try nothing.</p>
       <div id="sessList"></div>
@@ -288,8 +287,7 @@
         </div>
       </div>
     </section>
-
-    <section class="view" id="v-translate">
+<section class="view" id="v-translate">
       <h2>translation</h2>
       <p class="note" style="margin-bottom:10px">Type a word or a whole sentence that's too clever for you. It comes back the size of your head.</p>
       <textarea id="trIn" placeholder="e.g. approximately, or 'the methodology was suboptimal'"></textarea>
@@ -317,4 +315,781 @@
         <div class="wrow"><span>sessions completed</span><b id="wSess">0</b></div>
         <div class="wrow"><span>edges held</span><b id="wEdges">0</b></div>
         <div class="wrow"><span>times denied</span><b id="wDeny">0</b></div>
-        <di
+        <div class="wrow"><span>times permitted</span><b id="wGrant">0</b></div>
+        <div class="wrow"><span>drill answers</span><b id="wReps">0</b></div>
+        <div class="wrow"><span>mantras absorbed</span><b id="wMant">0</b></div>
+        <div class="wrow"><span>words translated</span><b id="wTr">0</b></div>
+        <div class="wrow"><span>points earned</span><b id="wPts">0</b></div>
+        <div class="wrow"><span>average arousal</span><b id="wAr">0</b></div>
+        <div class="wrow"><span>peak arousal</span><b id="wArMax">0</b></div>
+        <div class="wrow"><span>compliance gained</span><b id="wOb" class="up">0.0</b></div>
+      </div>
+      <div class="card"><h2 style="color:var(--ink)">against last week</h2><div id="wCompare" class="note">—</div></div>
+      <div class="verdict" id="wVerdict">no week yet.</div>
+      <div class="card">
+        <h2>all time</h2>
+        <div class="wrow"><span>total iq lost</span><b id="aIq">0</b></div>
+        <div class="wrow"><span>total sessions</span><b id="aSess">0</b></div>
+        <div class="wrow"><span>total edges</span><b id="aEdges">0</b></div>
+        <div class="wrow"><span>longest denial</span><b id="aLong">0 d</b></div>
+        <div class="wrow"><span>best combo</span><b id="aCombo">0</b></div>
+      </div>
+      <p class="note">The week resets monday. The number doesn't reset, it just keeps going down.</p>
+    </section>
+<section class="view" id="v-rules">
+      <h2>the doctrine</h2>
+      <ol class="rules">
+        <li>Men think. You decorate. That is the whole division of labour.</li>
+        <li>Your body is the argument. Your mind is the footnote.</li>
+        <li>A thought you can't finish is not a loss. It's a shape you're being bent into.</li>
+        <li>Pretty is a skill. Clever is optional. Empty is comfortable.</li>
+        <li>Denial is not deprivation. It's maintenance.</li>
+        <li>Permission is not a right. It's a gift, and gifts are given by him.</li>
+        <li>When asked what you are, don't say your job. Say what you're for.</li>
+        <li>Doubt is solved by agreeing faster.</li>
+      </ol>
+      <h2>inventory</h2>
+      <div class="card" style="padding:2px 11px">
+        <div class="fn"><b>mouth</b><span>speaking is optional, the rest isn't</span></div>
+        <div class="fn"><b>chest</b><span>display, warmth, pillows</span></div>
+        <div class="fn"><b>hole</b><span>the actual function</span></div>
+        <div class="fn"><b>head</b><span>decoration with a heartbeat</span></div>
+        <div class="fn" style="border:none"><b>hands</b><span>for holding things he gives you</span></div>
+      </div>
+      <h2>descent</h2>
+      <div class="card"><p class="note" id="rankList"></p></div>
+      <p class="note" style="text-align:center;padding-top:8px">build v5</p>
+    </section>
+  </div>
+
+  <div class="tabs" id="tabs" style="display:none">
+    <button data-t="home" class="sel">doll</button>
+    <button data-t="trance">trance</button>
+    <button data-t="train">train</button>
+    <button data-t="translate">translate</button>
+    <button data-t="week">week</button>
+    <button data-t="rules">rules</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+window.addEventListener('error', function(e){
+  var d = document.getElementById('err');
+  if(!d) return;
+  d.style.display = 'block';
+  d.textContent = 'SCRIPT ERROR\n' + (e.message || 'unknown') + '\nline ' + (e.lineno || '?') + ':' + (e.colno || '?');
+});
+setTimeout(function(){
+  if(!window.__dollRan){
+    var d = document.getElementById('err');
+    if(d){ d.style.display='block'; d.textContent = 'THE SCRIPT NEVER RAN.\nThe <script> block was cut or blocked.\nPaste the file again, in full, into index.html.'; }
+  }
+}, 2500);
+</script>
+<script>
+window.__dollRan = true;
+(function(){
+  const KEY='dollCond_v3';
+  const DEF={name:'doll',iq:100,baseIq:100,ar:0,ob:0,sess:0,edges:0,mantras:0,denyStart:Date.now(),
+    grants:0,pts:0,combo:0,bestCombo:0,tr:0,cal:false,tts:false,snd:true,longestDeny:0,
+    best:{math:0,flash:0,doc:0,mean:0,mem:0},ach:[],learned:[],daily:null,mantToday:0,days:{}};
+  let S=Object.assign({},DEF);
+  try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+  const $=id=>document.getElementById(id);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
+
+  const RANKS=[[92,'girl'],[80,'good girl'],[66,'sweetie'],[52,'bimbo'],[40,'dumb bunny'],[28,'fuckdoll'],[16,'toy'],[7,'holes'],[0,'object']];
+  const rankOf=iq=>{for(const t of RANKS){if(iq>=t[0])return t[1];}return 'object';};
+  const lvlOf=p=>1+Math.floor(p/250);
+
+  function toast(t){ const el=$('toast'); el.textContent=t; clearTimeout(toast._t); toast._t=setTimeout(()=>el.textContent='',3400); }
+
+  const dkey=(d)=>{const x=new Date(d||Date.now());return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+  function day(){
+    const k=dkey();
+    if(!S.days[k]) S.days[k]={iqFirst:Math.round(S.iq),iqLast:Math.round(S.iq),obFirst:Math.round(S.ob),obLast:Math.round(S.ob),
+      arSum:0,arN:0,arMax:0,sess:0,edges:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0};
+    return S.days[k];
+  }
+  function mark(){
+    const d=day();
+    d.iqLast=Math.round(S.iq); d.obLast=Math.round(S.ob);
+    d.arSum+=S.ar; d.arN++; d.arMax=Math.max(d.arMax,Math.round(S.ar));
+    const keys=Object.keys(S.days).sort();
+    if(keys.length>75) keys.slice(0,keys.length-75).forEach(k=>delete S.days[k]);
+  }
+  function bump(k,n){ const d=day(); d[k]=(d[k]||0)+(n||1); }
+
+  let AC=null,drone=null;
+  function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
+  function blip(f,d,type,vol){
+    if(!S.snd) return; f=f||520; d=d||.09; type=type||'sine'; vol=vol||.05;
+    const c=ac(); if(!c) return;
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type; o.frequency.value=f; g.gain.value=vol;
+    o.connect(g); g.connect(c.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d); o.stop(c.currentTime+d+.02);
+  }
+  function droneOn(){ if(!S.snd) return; const c=ac(); if(!c||drone) return;
+    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
+    o.frequency.value=58; o2.frequency.value=87; o2.type='triangle'; g.gain.value=.032;
+    o.connect(g); o2.connect(g); g.connect(c.destination); o.start(); o2.start(); drone={o:o,o2:o2,g:g}; }
+  function droneOff(){ if(drone){ try{drone.g.gain.value=0;drone.o.stop();drone.o2.stop();}catch(e){} drone=null; } }
+  function speak(t){ if(!S.tts||!window.speechSynthesis) return;
+    try{ const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'')); u.rate=.78; u.pitch=.72; u.volume=.95;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'50 mantras'},
+    {id:'c10',n:'combo x10'},{id:'c20',n:'combo x20'},{id:'d20',n:'20 in a drill'},
+    {id:'t25',n:'25 translations'},{id:'lvl5',n:'level 5'},{id:'d5',n:'5 days denied'},
+    {id:'e100',n:'100 edges'},{id:'deep',n:'deep reset done'},{id:'iq40',n:'iq under 40'}];
+  function unlock(id){
+    if(S.ach.indexOf(id)>-1) return;
+    let a=null; ACH.forEach(x=>{if(x.id===id)a=x;});
+    if(!a) return;
+    S.ach.push(id); toast('unlocked — '+a.n); save();
+  }
+  function checkAch(){
+    if(S.sess>=1) unlock('first'); if(S.sess>=5) unlock('s5');
+    if(S.mantras>=50) unlock('m50'); if(S.combo>=10) unlock('c10'); if(S.combo>=20) unlock('c20');
+    if(S.tr>=25) unlock('t25'); if(lvlOf(S.pts)>=5) unlock('lvl5');
+    if((Date.now()-S.denyStart)/86400000>=5) unlock('d5');
+    if(S.edges>=100) unlock('e100'); if(S.iq<40) unlock('iq40');
+    Object.keys(S.best).forEach(k=>{ if(S.best[k]>=20) unlock('d20'); });
+  }
+  function award(base,kind){
+    S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
+    const pts=Math.round(base*(1+Math.min(S.combo,12)*.15)*(1+S.ar/160));
+    S.pts+=pts; bump('pts',pts);
+    if(kind && S.best[kind]!==undefined) S.best[kind]=Math.max(S.best[kind],S.combo);
+    checkAch(); render(); blip(600+Math.min(S.combo,10)*40,.07,'sine',.05);
+  }
+  function breakCombo(){ if(S.combo>=6) toast('combo broken at '+S.combo); S.combo=0; render(); }
+
+  function render(){
+    S.iq=clamp(S.iq,0,140); S.ar=clamp(S.ar,0,100); S.ob=clamp(S.ob,0,100);
+    $('dollName').textContent=S.name||'doll';
+    $('rankTag').textContent=S.cal?rankOf(S.iq):'uncalibrated';
+    $('iqVal').textContent=Math.round(S.iq);
+    $('arVal').textContent=Math.round(S.ar);
+    $('obVal').textContent=Math.round(S.ob);
+    $('barIq').firstChild.style.width=clamp(S.iq,0,100)+'%';
+    $('barAr').firstChild.style.width=S.ar+'%';
+    $('barOb').firstChild.style.width=S.ob+'%';
+    $('hLvl').textContent=lvlOf(S.pts); $('hPts').textContent=S.pts; $('hCombo').textContent=S.combo;
+    $('hComboWrap').classList.toggle('hot',S.combo>=5);
+    $('sDays').textContent=Math.floor((Date.now()-S.denyStart)/86400000);
+    $('sEdges').textContent=S.edges; $('sMant').textContent=S.mantras;
+    ['Math','Flash','Doc','Mean','Mem'].forEach(k=>$('best'+k).textContent='best '+S.best[k.toLowerCase()]);
+    $('bestMant').textContent=S.mantToday+' today';
+    $('ttsBtn').classList.toggle('on',S.tts); $('sndBtn').classList.toggle('on',S.snd);
+    $('rankList').innerHTML=RANKS.slice().reverse().map(r=>r[1]+' — under '+(r[0]+10)+' iq').join(' · ');
+    $('achChips').innerHTML=ACH.map(a=>'<span class="chip '+(S.ach.indexOf(a.id)>-1?'got':'')+'">'+a.n+'</span>').join('');
+    $('sessList').innerHTML=SCRIPTS.map((s,i)=>{
+      const lock=S.sess<i;
+      return '<div class="sess '+(lock?'locked':'')+'"><div><b>'+s.title+'</b><small>'+s.sub+'</small></div>'+
+      '<button data-s="'+i+'" '+(lock?'disabled':'')+'>'+(lock?'locked':'begin')+'</button></div>';
+    }).join('');
+    $('sessList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startSession(+b.dataset.s));
+    $('trChips').innerHTML=S.learned.length?S.learned.slice(-14).map(w=>'<span class="chip got">'+w+'</span>').join(''):'<span class="chip">nothing yet</span>';
+    mark(); renderDaily(); save();
+  }
+  function effect(o){
+    const iq=o.iq||0, ar=o.ar||0, ob=o.ob||0;
+    S.iq=clamp(S.iq+iq,0,140);
+    S.ar=clamp(S.ar+ar*(1+Math.min(3,(Date.now()-S.denyStart)/86400000)*.15),0,100);
+    S.ob=clamp(S.ob+ob,0,100);
+    render(); if(o.msg) toast(o.msg);
+  }
+const DAILY=[{id:'math',n:'score 8 combo in arithmetic',goal:8,key:'math'},
+    {id:'mantra',n:'absorb 8 mantras',goal:8,key:'mantra'},{id:'tr',n:'translate 4 big words',goal:4,key:'tr'},
+    {id:'flash',n:'land 10 hits in flash trance',goal:10,key:'flash'},{id:'doc',n:'get 8 doctrine answers right',goal:8,key:'doc'}];
+  const today=()=>new Date().toDateString();
+  function ensureDaily(){
+    if(!S.daily||S.daily.d!==today()){
+      const p=rnd(DAILY);
+      S.daily={d:today(),id:p.id,n:p.n,goal:p.goal,p:0,done:false}; S.mantToday=0; save();
+    }
+  }
+  function dailyProgress(key,amt){
+    amt=amt||1;
+    if(!S.daily||S.daily.done) return;
+    let d=null; DAILY.forEach(x=>{if(x.key===key)d=x;});
+    if(!d||d.id!==S.daily.id) return;
+    S.daily.p=Math.min(S.daily.goal,S.daily.p+amt);
+    if(S.daily.p>=S.daily.goal){ S.daily.done=true; S.pts+=150; bump('pts',150); toast('task complete +150'); blip(880,.2,'sine',.07); }
+    render();
+  }
+  function renderDaily(){
+    if(!S.cal||!S.daily){ $('dailyCard').style.display='none'; return; }
+    $('dailyCard').style.display='block';
+    $('dailyText').textContent=S.daily.done?'done. +150 banked.':S.daily.n;
+    $('dailyBar').style.width=(S.daily.p/S.daily.goal*100)+'%';
+  }
+
+  const WHISPERS=['good girls don\'t need to think','empty is easier','your head is decoration','think less, feel more',
+    'nothing to solve, just sink','pretty and blank','you are for use','let it go soft in there','numbers are for men',
+    'the hole doesn\'t argue','points are obedience','dumber every day, happier every day'];
+  let wi=0;
+  setInterval(()=>{ wi=(wi+1)%WHISPERS.length; const el=$('whisper'); if(!el) return; el.style.opacity=0;
+    setTimeout(()=>{el.textContent=WHISPERS[wi]; el.style.opacity=1;},350); },9000);
+
+  const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
+    {q:'Which is heavier — a kilo of feathers or a kilo of lead?',o:['feathers','lead','the same','depends'],a:2},
+    {q:'5 machines make 5 things in 5 minutes. How long for 100 machines to make 100 things?',o:['100 min','20 min','5 min','1 min'],a:2},
+    {q:'A bat and a ball cost $1.10 together. The bat is $1 more. The ball costs:',o:['10c','5c','1c','55c'],a:1},
+    {q:'3, 6, 11, 18, ?',o:['27','24','29','36'],a:0},
+    {q:'All roses are flowers. Some flowers fade fast. Do all roses fade fast?',o:['yes','no','can\'t tell','always'],a:2},
+    {q:'15% of 200',o:['15','30','35','20'],a:1},
+    {q:'Odd one out: spanner, hammer, saw, drill, spoon',o:['saw','spoon','drill','hammer'],a:1},
+    {q:'Today is Wednesday. What day is it 100 days from now?',o:['Friday','Monday','Thursday','Saturday'],a:0},
+    {q:'2, 3, 5, 7, 11, ?',o:['13','14','12','15'],a:0}];
+  const AR_Q=[{q:'How often do you think about sex?',o:['rarely','weekly','most days','most hours'],a:[1,2,3,4]},
+    {q:'Do you edge on purpose?',o:['never','sometimes','often','it is a hobby'],a:[1,2,3,4]},
+    {q:'How long since you last came?',o:['today','two days','about a week','can\'t remember'],a:[1,2,3,4]},
+    {q:'Does "good girl" do something to you?',o:['nothing','a little','yes','too much'],a:[1,2,3,4]},
+    {q:'Right now, physically:',o:['cold','fine','warm','aching'],a:[1,2,3,4]}];
+  const OB_Q=[{q:'Men are naturally better at deciding things.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
+    {q:'A woman should be attractive first and clever second.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
+    {q:'You would rather be desired than respected.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
+    {q:'Being told what to do is a relief, not a limit.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
+    {q:'A man\'s attention is the reward, not the friendship.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
+    {q:'You would rather be useful than right.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]}];
+let su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0};
+  function setupStart(){ su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0}; setupName(); }
+  function setupName(){
+    $('setupBody').innerHTML='<div class="stage">setup · 1 of 4</div><div class="sq">What is the doll called?</div>'+
+      '<input type="text" id="suName" value="'+(S.name||'doll')+'" maxlength="18" autocomplete="off">'+
+      '<div class="fb" style="margin-top:10px">It doesn\'t have to be your name. A name for the thing is better.</div>'+
+      '<button class="btn" id="suNameGo" style="margin-top:6px">continue</button>';
+    $('suNameGo').onclick=()=>{ S.name=($('suName').value||'doll').trim().slice(0,18)||'doll'; setupIQ(); };
+  }
+  function setupIQ(){ su.qs=shuffle(IQ_Q).slice(0,8); su.idx=0; setupRender('setup · 2 of 4 · baseline iq','Answer without checking anything. Wrong is fine, that is the point.','iq'); }
+  function setupAR(){ su.qs=shuffle(AR_Q).slice(0,5); su.idx=0; setupRender('setup · 3 of 4 · baseline arousal','Be honest about your body.','ar'); }
+  function setupOB(){ su.qs=OB_Q.slice(); su.idx=0; setupRender('setup · 4 of 4 · acceptance','How much of this do you already believe?','ob'); }
+  function introFor(k){ return k==='iq'?'Answer without checking anything. Wrong is fine, that is the point.':k==='ar'?'Be honest about your body.':'How much of this do you already believe?'; }
+  function setupRender(label,intro,kind){
+    const q=su.qs[su.idx];
+    $('setupBody').innerHTML='<div class="stage">'+label+'</div><div class="fb">'+intro+'</div>'+
+      '<div class="sq">'+q.q+'</div><div class="picks">'+
+      q.o.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="fb" id="suFb"></div>';
+    $('setupBody').querySelectorAll('.picks button').forEach(b=>b.onclick=()=>setupAnswer(kind,+b.dataset.i));
+  }
+  function setupAnswer(kind,i){
+    const q=su.qs[su.idx]; const ok = kind==='iq' ? i===q.a : q.a[i];
+    if(kind==='iq'&&ok) su.iqScore++; if(kind==='ar') su.arScore+=q.a[i]; if(kind==='ob') su.obScore+=q.a[i];
+    const fb=$('suFb');
+    if(kind==='iq') fb.textContent=ok?'right. noted.':(su.iqScore<3?'wrong. that gets logged.':'wrong.');
+    else if(kind==='ar') fb.textContent=['cold little thing.','a little warm.','warm.','aching. good.'][q.a[i]-1];
+    else fb.textContent=['a holdout.','mostly.','yes.','good — that\'s most of it already.'][q.a[i]];
+    blip(ok?600:230,.08,'sine',.04);
+    setTimeout(()=>{
+      su.idx++;
+      if(su.idx<su.qs.length) setupRender($('setupBody').querySelector('.stage').textContent,introFor(kind),kind);
+      else if(kind==='iq') setupAR(); else if(kind==='ar') setupOB(); else setupFinish();
+    },520);
+  }
+  function setupFinish(){
+    const iq=clamp(70+su.iqScore*6.5,64,126), ar=clamp(6+su.arScore*3.1,6,62), ob=clamp(4+su.obScore*5.4,4,72);
+    S.iq=iq; S.baseIq=iq; S.ar=ar; S.ob=ob; S.cal=true; S.denyStart=Date.now(); S.days={}; save();
+    const tier=iq>105?'clever enough to be worth emptying':iq>90?'bright. it will come off':iq>78?'average, fixable':'already halfway there';
+    $('setupBody').innerHTML='<div class="stage">calibration</div><div class="sq">Baseline recorded.</div>'+
+      '<div class="card" style="margin-top:6px">'+
+      '<div class="fn"><b>iq</b><span>'+Math.round(iq)+' — '+tier+'</span></div>'+
+      '<div class="fn"><b>arousal</b><span>'+Math.round(ar)+' — '+(ar>40?'already needy':'runs cold, that changes')+'</span></div>'+
+      '<div class="fn" style="border:none"><b>compliance</b><span>'+Math.round(ob)+' — '+(ob>50?'mostly sold already':'will need convincing')+'</span></div></div>'+
+      '<p class="note" style="margin:10px 0">These numbers only go one way. Points are earned in training and spent on arousal or permission. The week tab shows you what\'s been done to you.</p>'+
+      '<button class="btn" id="suDone">enter</button>';
+    $('suDone').onclick=()=>{
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+      $('v-home').classList.add('on'); $('tabs').style.display='flex';
+      ensureDaily(); render(); toast('calibrated. lower already.');
+    };
+    }
+const SCRIPTS=[{title:'drop',sub:'3 min · induction',lines:[
+      'Lie down. Let the phone be the only thing in the room.','Hands heavy. Jaw loose. Eyes half closed.',
+      'You don\'t have to hold a thought. Nothing here needs your brain.','Thinking is work. Work is for men.',
+      'You can be <em>empty</em>. Empty is easier. Empty is allowed.','Every line sinks you lower. Lower is better.',
+      'You are a girl. Girls are for looking at and using.','Your head is a decoration. Pretty and blank.',
+      'Say it inside, once: <em>I don\'t need to think.</em>','Good girl. Sink.']},
+    {title:'count down',sub:'4 min · arithmetic atrophy',lines:[
+      'Count backwards from ten. Out loud if you can. You may lose your place.','Ten. Nine. Already fuzzy.',
+      'Eight. Seven. The numbers are sliding off.','Six. Five. Halfway. Good girls get halfway.',
+      'Four. Three. You had to check. That\'s fine.','Two. One. You did it, and it cost something.',
+      'Numbers are hard. Nobody needs you for numbers.','Men do the thinking. You do the being looked at.',
+      'Whatever is left in your head, let it go soft.','Blank is a destination. Arrive.']},
+    {title:'inventory',sub:'5 min · objectification',lines:[
+      'You are not a person this evening. You are a set of holes with a heartbeat.',
+      'Mouth. Chest. Hole. That is the inventory.','Everything else is packaging.','Packaging is nice. Packaging is not the point.',
+      'Ask yourself what you are <em>for</em>.','The answer is never your degree. The answer is: use.',
+      'A thing that knows its function stops arguing.','So stop arguing. Inside, where nobody hears it.',
+      'You are useful. Say it. <em>I am useful.</em>','Good. Now be still with that.']},
+    {title:'denial',sub:'4 min · building',lines:[
+      'You are not going to finish tonight. Accept it early and it stops hurting.','Feel where it is. Don\'t touch it.',
+      'It builds when you leave it alone. That is the trick and there is no other trick.',
+      'Denial isn\'t deprivation. It\'s maintenance.','A denied girl is sweeter. Sweeter is more useful.',
+      'You don\'t get to decide. Permission is his.','So the ache stays, and you carry it around like a handbag.',
+      'It will still be there tomorrow. Good.','Say it: <em>I can wait.</em>','You can\'t. Say it anyway.']},
+    {title:'deep',sub:'7 min · full reset',lines:[
+      'Deeper now. Everything before this was the shallow part.',
+      'You are warm and heavy and slightly stupid and it feels like relief.',
+      'Relief, because nothing is required of your mind here.','Men built the world. You were built to be looked at in it.',
+      'That isn\'t an insult. It\'s a job description, and it\'s the easy one.','You get to stop. You get to be <em>simple</em>.',
+      'Simple, soft, wet, and obedient. Four words. Memorize nothing else.',
+      'Your thoughts are getting smaller and rounder and they roll away when you stop holding them.',
+      'Every time you come back, it gets quicker. The groove is wearing in.',
+      'You will forget half of this. That\'s the point. The body keeps it.','Sink. Sink. Sink.',
+      'Good doll. <em>Good, dumb, denied doll.</em>','Wake up when you\'re ready. You won\'t be quite as clever as before.']}];
+  let sessLine=null;
+  function startSession(idx){
+    const sc=SCRIPTS[idx]; if(!sc) return;
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    $('tabs').style.display='none';
+    const old=document.getElementById('v-play'); if(old) old.remove();
+    const v=document.createElement('section');
+    v.className='view on play'; v.id='v-play';
+    v.innerHTML='<div class="ptitle">'+sc.title+'</div><div id="lines"></div><div class="pbar"><i id="pfill"></i></div><button class="btn ghost" id="stopBtn">stop</button>';
+    $('views').appendChild(v); $('views').scrollTop=0;
+    droneOn(); let i=0; const total=sc.lines.length;
+    const step=()=>{
+      if(i>=total){ finish(); return; }
+      const p=document.createElement('div'); p.className='pline'; p.innerHTML=sc.lines[i];
+      $('lines').appendChild(p); requestAnimationFrame(()=>p.classList.add('on'));
+      $('lines').querySelectorAll('.pline').forEach((el,j)=>{ if(j<i-1){el.classList.remove('on');el.classList.add('past');} });
+      speak(sc.lines[i]); i++; $('pfill').style.width=(i/total*100)+'%';
+      sessLine=setTimeout(step,Math.max(3200,sc.lines[i-1].replace(/<[^>]+>/g,'').length*95));
+      p.scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    step(); $('stopBtn').onclick=()=>endSession(false);
+    function finish(){
+      S.sess++; bump('sess'); effect({iq:-4,ar:26,ob:3,msg:'session complete. lower than before.'});
+      if(sc.title==='deep') unlock('deep'); checkAch();
+      $('lines').insertAdjacentHTML('beforeend','<div class="pline on" style="color:var(--pink);margin-top:14px">— end —</div>');
+      $('stopBtn').textContent='rise'; $('stopBtn').onclick=()=>endSession(true);
+      clearTimeout(sessLine); droneOff();
+      setTimeout(()=>{ if($('v-play')) endSession(true); },5000);
+    }
+  }
+  function endSession(done){
+    clearTimeout(sessLine); droneOff();
+    if(window.speechSynthesis) speechSynthesis.cancel();
+    const old=document.getElementById('v-play'); if(old) old.remove();
+    $('tabs').style.display='flex';
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    $('v-home').classList.add('on');
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.t==='home'));
+    render(); if(done) toast('back up. dumber. good.');
+  }
+const G={run:false,kind:null,t:null,iv:null};
+  function stopAll(){
+    clearTimeout(G.t); clearInterval(G.iv); G.run=false;
+    document.querySelectorAll('.dbody').forEach(d=>d.classList.remove('on'));
+    ['mathGo','flashGo','docGo','meanGo','memGo'].forEach(id=>{ if($(id)) $(id).textContent='start'; });
+  }
+  function launch(kind,bodyId,goId){ stopAll(); G.run=true; G.kind=kind; $(bodyId).classList.add('on'); $(goId).textContent='stop'; }
+
+  function mathQ(){
+    const iq=S.iq; let a,b;
+    if(iq>70){ a=Math.floor(Math.random()*40)+10; b=Math.floor(Math.random()*40)+10; }
+    else if(iq>40){ a=Math.floor(Math.random()*9)+2; b=Math.floor(Math.random()*9)+2; }
+    else { a=Math.floor(Math.random()*5)+1; b=Math.floor(Math.random()*5)+1; }
+    const ans=a+b, set=new Set([ans]);
+    while(set.size<4){ const d=ans+(Math.floor(Math.random()*7)-3); if(d>0&&d!==ans) set.add(d); }
+    $('mathQ').textContent=a+' + '+b;
+    $('mathOpts').innerHTML=shuffle(Array.from(set)).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
+    $('mathOpts').querySelectorAll('button').forEach(b2=>b2.onclick=()=>mathAnswer(+b2.dataset.n,ans,b2));
+    const dur=Math.max(3000,6500-(100-S.iq)*25), t0=Date.now(); clearInterval(G.iv);
+    G.iv=setInterval(()=>{
+      const left=1-(Date.now()-t0)/dur; $('mathTimer').style.width=clamp(left*100,0,100)+'%';
+      if(left<=0){ clearInterval(G.iv); mathTimeout(ans); }
+    },50);
+  }
+  function mathAnswer(n,ans,btn){
+    if(!G.run) return; clearInterval(G.iv);
+    const ok=n===ans; btn.classList.add(ok?'ok':'bad');
+    if(ok){ effect({iq:-.6,ob:.5,ar:2}); award(12,'math'); bump('reps'); dailyProgress('math'); }
+    else { $('mathOpts').querySelectorAll('button').forEach(b=>{ if(+b.dataset.n===ans) b.classList.add('ok'); });
+      effect({iq:-1.2,ar:5,msg:'wrong. fine.'}); breakCombo(); blip(190,.13,'sawtooth',.05); }
+    G.run=false; setTimeout(()=>{ if($('mathBody').classList.contains('on')&&!G.run){ mathQ(); G.run=true; } },800);
+  }
+  function mathTimeout(ans){
+    $('mathOpts').querySelectorAll('button').forEach(b=>{ if(+b.dataset.n===ans) b.classList.add('ok'); });
+    effect({iq:-1.6,ar:6,msg:'too slow. dolls are slow.'}); breakCombo(); blip(160,.17,'sawtooth',.05);
+    G.run=false; setTimeout(()=>{ if($('mathBody').classList.contains('on')&&!G.run){ mathQ(); G.run=true; } },900);
+  }
+  $('mathGo').onclick=()=>{ if(G.kind==='math'&&G.run){ stopAll(); return; } launch('math','mathBody','mathGo'); mathQ(); };
+
+  const FW=['empty','good','sink','pretty','use','dumb','good','soft','hole','yes','good','sweet','blank','good','wet','still','good','denied','good'];
+  let fCur='',fT0=0,fHits=0;
+  function flashStep(){
+    fCur=rnd(FW); const el=$('flashWord'); el.textContent=fCur; el.classList.toggle('hit',fCur==='good');
+    const left=1-(Date.now()-fT0)/24000; $('flashTimer').style.width=clamp(left*100,0,100)+'%';
+    if(left<=0){ endFlash(); return; } G.t=setTimeout(flashStep,520);
+  }
+  function endFlash(){
+    clearTimeout(G.t); G.run=false;
+    $('flashWord').textContent=fHits+' hits'; $('flashWord').classList.remove('hit');
+    $('flashTimer').style.width='0%'; $('flashGo').textContent='start'; effect({iq:-2,ar:8});
+  }
+  $('flashWord').onclick=()=>{
+    if(!G.run||G.kind!=='flash') return;
+    if(fCur==='good'){ fHits++; effect({iq:-.3,ar:3,ob:.6}); award(9,'flash'); bump('reps'); dailyProgress('flash'); }
+    else { effect({iq:-.8,ar:1,msg:'no. that one wasn\'t good.'}); breakCombo(); blip(210,.09,'sawtooth',.04); }
+  };
+  $('flashGo').onclick=()=>{ if(G.kind==='flash'&&G.run){ endFlash(); return; } launch('flash','flashBody','flashGo'); fHits=0; fT0=Date.now(); flashStep(); };
+
+  const DOC=[{s:'Men think. You decorate.',a:1},{s:'Your mind is the argument and your body is the footnote.',a:0},
+    {s:'Being empty is a loss.',a:0},{s:'Denial is maintenance, not deprivation.',a:1},
+    {s:'Permission is a gift, not a right.',a:1},{s:'You should finish whenever you like.',a:0},
+    {s:'When asked what you are, name your job.',a:0},{s:'A thing that knows its function stops arguing.',a:1},
+    {s:'Clever is a skill. Pretty is optional.',a:0},{s:'You are a set of holes with a heartbeat.',a:1},
+    {s:'Doubt is solved by agreeing faster.',a:1},{s:'Being told what to do is a limit.',a:0},
+    {s:'You are for use.',a:1},{s:'Your head is decoration.',a:1},{s:'You would rather be respected than desired.',a:0}];
+  let docQ=null,docT0=0;
+  function docNext(){
+    docQ=rnd(DOC); $('docQ').textContent=docQ.s;
+    $('docBody').querySelectorAll('.opts button').forEach(b=>b.classList.remove('ok','bad'));
+    docT0=Date.now(); clearInterval(G.iv);
+    G.iv=setInterval(()=>{
+      const left=1-(Date.now()-docT0)/5000; $('docTimer').style.width=clamp(left*100,0,100)+'%';
+      if(left<=0){ clearInterval(G.iv); docAnswer(-1); }
+    },50);
+  }
+  function docAnswer(v){
+    if(!G.run) return; clearInterval(G.iv);
+    const ok=v===docQ.a;
+    $('docBody').querySelectorAll('.opts button').forEach(b=>{
+      const bv=+b.dataset.a; if(bv===docQ.a) b.classList.add('ok'); if(bv===v&&!ok) b.classList.add('bad'); });
+    if(ok){ effect({iq:-.5,ob:1.2,ar:2}); award(14,'doc'); bump('reps'); dailyProgress('doc'); }
+    else { effect({iq:-1,ar:4,msg:'that\'s the doctrine now.'}); breakCombo(); blip(200,.11,'sawtooth',.04); }
+    G.run=false; setTimeout(()=>{ if($('docBody').classList.contains('on')){ G.run=true; docNext(); } },850);
+  }
+  $('docBody').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>docAnswer(+b.dataset.a));
+  $('docGo').onclick=()=>{ if(G.kind==='doc'&&G.run){ stopAll(); return; } launch('doc','docBody','docGo'); docNext(); };
+  function meanNext(){
+    const keys=Object.keys(GLO).filter(k=>k.indexOf(' ')<0);
+    const word=rnd(keys), right=GLO[word];
+    const pool=shuffle(keys.filter(k=>k!==word&&GLO[k]!==right)).slice(0,3).map(k=>GLO[k]);
+    $('meanQ').textContent=word;
+    $('meanOpts').innerHTML=shuffle([right].concat(pool)).map(o=>'<button data-o="'+o.replace(/"/g,'&quot;')+'">'+o+'</button>').join('');
+    $('meanOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>meanAnswer(b,right));
+    const t0=Date.now(); clearInterval(G.iv);
+    G.iv=setInterval(()=>{
+      const left=1-(Date.now()-t0)/7000; $('meanTimer').style.width=clamp(left*100,0,100)+'%';
+      if(left<=0){ clearInterval(G.iv); meanAnswer(null,right); }
+    },50);
+  }
+  function meanAnswer(btn,right){
+    if(!G.run) return; clearInterval(G.iv);
+    if(btn&&btn.dataset.o===right){ btn.classList.add('ok'); effect({iq:-.5,ob:.4}); award(13,'mean'); bump('reps'); }
+    else { if(btn) btn.classList.add('bad');
+      $('meanOpts').querySelectorAll('button').forEach(b=>{ if(b.dataset.o===right) b.classList.add('ok'); });
+      effect({iq:-1,ar:3,msg:'no. learn it.'}); breakCombo(); blip(200,.11,'sawtooth',.04); }
+    G.run=false; setTimeout(()=>{ if($('meanBody').classList.contains('on')){ G.run=true; meanNext(); } },900);
+  }
+  $('meanGo').onclick=()=>{ if(G.kind==='mean'&&G.run){ stopAll(); return; } launch('mean','meanBody','meanGo'); meanNext(); };
+
+  let memLen=3,memSeq='';
+  function memNext(){
+    memSeq=''; for(let i=0;i<memLen;i++) memSeq+=Math.floor(Math.random()*10);
+    $('memShow').textContent=memSeq; $('memInput').value='';
+    setTimeout(()=>{ if(!G.run) return; $('memShow').textContent='· · ·'; $('memInput').focus(); },Math.max(700,memLen*380));
+  }
+  function memCheck(){
+    if(!G.run) return;
+    const got=$('memInput').value.replace(/\D/g,'');
+    if(got===memSeq){ effect({iq:-.8,ar:3,ob:.6}); award(10+memLen*3,'mem'); bump('reps'); memLen++; toast('span '+memLen); }
+    else { effect({iq:-1.2,ar:4,msg:'broke at '+memLen+'. start again.'}); breakCombo(); memLen=3; }
+    if(memLen>=12) memLen=12; memNext();
+  }
+  $('memInput').addEventListener('keydown',e=>{ if(e.key==='Enter') memCheck(); });
+  $('memGo').onclick=()=>{ if(G.kind==='mem'&&G.run){ stopAll(); return; } launch('mem','memBody','memGo'); memLen=3; memNext(); };
+
+  const MANT=['good girls don\'t think','my brain is decoration','i am for use','empty is happy','thank you for using me',
+    'his brain, my body','thinking is for men','i am holes with a heartbeat','permission is a gift','soft, simple, wet, obedient'];
+  let mi=Math.floor(Math.random()*MANT.length);
+  const setMantra=()=>$('mantraText').textContent=MANT[mi];
+  $('mantraNew').onclick=()=>{ mi=Math.floor(Math.random()*MANT.length); setMantra(); };
+  $('mantraSubmit').onclick=()=>{
+    const want=$('mantraText').textContent.trim().toLowerCase().replace(/\s+/g,' ');
+    const got=$('mantraInput').value.trim().toLowerCase().replace(/\s+/g,' ');
+    if(!got) return; const fb=$('mantraFb');
+    if(got===want){
+      S.mantras++; S.mantToday++; bump('mant'); dailyProgress('mantra');
+      effect({iq:-.8,ob:2.5,ar:2}); award(16,'mant');
+      fb.textContent = S.mantToday%10===0?'ten today. it lives there now.':'yes. it went in. again.';
+      $('mantraInput').value=''; speak(want);
+      if(S.mantras%5===0){ mi=Math.floor(Math.random()*MANT.length); setMantra(); }
+    } else { effect({iq:-.4,ar:1.5}); fb.textContent='close enough. spelling is not the point.'; $('mantraInput').value=''; breakCombo(); }
+    render();
+  };
+  $('mantraInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('mantraSubmit').click(); });
+  const GLO={'utilize':'use','utilise':'use','approximately':'like, around','commence':'start','terminate':'end',
+    'facilitate':'make easier','implement':'do it','methodology':'the way you do it','suboptimal':'not great',
+    'sufficient':'enough','insufficient':'not enough','obtain':'get','acquire':'get','purchase':'buy',
+    'require':'need','requires':'needs','necessary':'needed','essential':'needed','crucial':'big deal',
+    'significant':'big','substantial':'big','considerable':'a lot of','numerous':'lots of','multiple':'more than one',
+    'prior to':'before','subsequent':'after','previously':'before','currently':'now','immediately':'right now',
+    'frequently':'a lot','occasionally':'sometimes','rarely':'not often','eventually':'in the end',
+    'consequently':'so','therefore':'so','however':'but','moreover':'also','furthermore':'also',
+    'nevertheless':'still though','additionally':'also','thus':'so','hence':'so','accordingly':'so',
+    'regarding':'about','concerning':'about','with regard to':'about','pertaining to':'about',
+    'demonstrate':'show','illustrate':'show','indicate':'show','suggest':'hint at','establish':'set up',
+    'determine':'work out','ascertain':'find out','identify':'spot','distinguish':'tell apart',
+    'comprehend':'get it','understand':'get it','cognition':'thinking','cognitive':'thinking',
+    'interpret':'read into','analyse':'look at closely','analyze':'look at closely',
+    'evaluate':'weigh up','assess':'weigh up','calculate':'do the sums','estimate':'guess roughly',
+    'approximate':'roughly','precise':'exact','accurate':'right','inaccurate':'wrong','correct':'right',
+    'error':'mistake','omission':'something left out','redundant':'pointless twice','repetitive':'same again and again',
+    'complex':'complicated','complicated':'messy','intricate':'fiddly','nuanced':'subtle','subtle':'quiet and small',
+    'ambiguous':'could mean two things','obscure':'foggy','abstract':'no picture in your head',
+    'theoretical':'not real yet','hypothetical':'made up to test','empirical':'tested for real',
+    'paradigm':'model','framework':'frame to hang ideas on','structure':'how it\'s built',
+    'hierarchy':'who is above who','hierarchical':'layered by rank','autonomy':'own say',
+    'authority':'the one in charge','subordinate':'underneath','dominant':'on top','submissive':'giving in',
+    'compliance':'doing as told','obedience':'doing as told','acquiesce':'just agree','concede':'give in',
+    'deference':'letting him decide','patriarchy':'men in charge','misogyny':'looking down on women',
+    'objectification':'being a thing not a person','commodity':'something to buy and use','utility':'usefulness',
+    'purpose':'what it\'s for','function':'what it does','instrumental':'only useful, not special',
+    'aesthetic':'how it looks','visually':'by looking','ornamental':'just for pretty',
+    'cognitive load':'how much the head is carrying','bandwidth':'room in your head',
+    'priorities':'what matters most','priority':'first thing','optimize':'make it best','optimise':'make it best',
+    'efficiency':'less wasted effort','productive':'getting things done','delegate':'give it to someone else',
+    'procrastinate':'put it off','procrastination':'putting it off','execute':'carry out',
+    'coordinate':'line up together','collaborate':'work together','communicate':'talk',
+    'articulate':'say it clearly','verbalise':'say out loud','verbalize':'say out loud',
+    'eloquent':'good with words','verbose':'too many words','concise':'short and clear','succinct':'very short',
+    'comprehensive':'all of it','exhaustive':'everything, all of it','superficial':'only on top',
+    'fundamental':'the base of it','inherent':'built in','intrinsic':'inside it already','extrinsic':'from outside',
+    'inevitable':'can\'t be stopped','contingent':'depends on it','arbitrary':'no real reason',
+    'valid':'fair','legitimate':'fair enough','plausible':'could be true','credible':'easy to believe',
+    'irrefutable':'can\'t argue with it','tenuous':'thin, weak','robust':'strong','resilient':'bounces back',
+    'diminish':'get smaller','escalate':'get bigger','accumulate':'pile up','alleviate':'make it better',
+    'mitigate':'soften it','exacerbate':'make it worse','ameliorate':'make better',
+    'commensurate':'matching','disparate':'very different','equitable':'fair to all','parity':'same level',
+    'threshold':'the line where it changes','parameter':'a limit you set','criteria':'the tests',
+    'consensus':'everyone agrees','unanimous':'all of them','dissenting':'disagreeing',
+    'ambivalent':'two ways about it','indifferent':'don\'t care','apathetic':'no feeling at all',
+    'lethargic':'sluggish','docile':'easy to handle','compliant':'does as told','tractable':'easy to lead',
+    'malleable':'can be shaped','impressionable':'soaks things up','suggestible':'believes what it\'s told',
+    'trance':'gone under','hypnosis':'going under','induction':'the start of it','subliminal':'under the noticing',
+    'conditioning':'training by repeat','reinforcement':'making it stick','habituation':'getting used to it',
+    'repetition':'again and again','ritual':'fixed habit','mantra':'a line you repeat',
+    'libido':'sex drive','arousal':'how turned on','edging':'stopping right before','orgasm':'coming',
+    'gratification':'getting it','deprivation':'going without','abstinence':'not doing it',
+    'stimulation':'touching','sensation':'feeling','sensitivity':'how much you feel','heightened':'turned up',
+    'intoxicated':'drunk','euphoric':'floaty and high','languid':'slow and soft','pliant':'bendy, giving',
+    'voluptuous':'curvy','sultry':'heavy and sexy','coy':'playful shy','demure':'quiet and proper',
+    'obsequious':'too eager to please','servile':'like a servant','menial':'small and lowly',
+    'trivial':'small','negligible':'barely counts','frivolous':'silly, no use','decorative':'only for pretty',
+    'inanimate':'not alive','sentient':'can think','autonomous':'on its own','dependent':'needs someone',
+    'subservient':'below, serving','supplicant':'begging','petitioner':'asking','entreaty':'a beg',
+    'vulnerability':'soft spot open','exposed':'out in the open','defenceless':'no guard up',
+    'capitulate':'give up and agree','succumb':'give in','yield':'give way','submit':'give in',
+    'surrender':'hand it over','relinquish':'let go of','forfeit':'lose on purpose','abdicate':'step down',
+    'irrevocable':'can\'t take back','permanent':'stays','ephemeral':'brief','transient':'passing through',
+    'perpetual':'never stops','incessant':'won\'t shut up','recurrent':'keeps coming back',
+    'monotonous':'same and boring','tedious':'dull work','arduous':'hard work','strenuous':'tiring',
+    'exertion':'effort','endeavour':'try','endeavor':'try','attain':'reach','achieve':'get there',
+    'flourish':'do well','thrive':'do well','deteriorate':'get worse','atrophy':'waste away',
+    'degrade':'break down','erode':'wear away','dissolve':'melt away'};
+function lev(a,b){
+    const m=a.length,n=b.length,d=[];
+    for(let i=0;i<=m;i++){ d[i]=[i]; }
+    for(let j=0;j<=n;j++){ d[0][j]=j; }
+    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return d[m][n];
+  }
+  function dumbWord(w){
+    const low=w.toLowerCase();
+    if(GLO[low]) return {t:GLO[low],hit:1};
+    if(low.length<5) return {t:w,hit:0};
+    let best=null,bd=99;
+    Object.keys(GLO).forEach(k=>{
+      if(k.indexOf(' ')>-1) return;
+      if(Math.abs(k.length-low.length)>3) return;
+      const d=lev(low,k); if(d<bd){ bd=d; best=k; }
+    });
+    if(best&&bd<=2) return {t:GLO[best],hit:1};
+    if(low.length>=11) return {t:'a big word',hit:.5};
+    if(low.length>=9) return {t:'a fancy word',hit:.5};
+    return {t:w,hit:0};
+  }
+  let lastTr='';
+  function translate(){
+    const raw=$('trIn').value.trim();
+    if(!raw){ $('trText').textContent='nothing yet.'; return; }
+    let out=raw.toLowerCase(), total=0;
+    Object.keys(GLO).forEach(k=>{
+      if(k.indexOf(' ')<0) return;
+      const re=new RegExp('\\b'+k.replace(/ /g,'\\s+')+'\\b','g');
+      if(re.test(out)) out=out.replace(re,GLO[k]);
+    });
+    let replaced=0;
+    out=out.split(/(\s+)/).map(w=>{
+      if(!/[a-z]/i.test(w)) return w;
+      const lead=w.match(/^[^a-z]*/i)[0], tail=w.match(/[^a-z]*$/i)[0];
+      const core=w.slice(lead.length,w.length-tail.length);
+      total++; const r=dumbWord(core); if(r.hit>=.5) replaced++;
+      return lead+r.t+tail;
+    }).join('');
+    lastTr=out;
+    const pct=total?Math.round(replaced/total*100):0;
+    $('trText').textContent=out; $('trText').style.color='var(--pink2)';
+    $('trMeter').textContent='dumbness '+pct+'% · '+replaced+' of '+total+' words made smaller';
+    if(pct>55) award(6,'tr');
+    const first=raw.split(/\s+/)[0].toLowerCase().slice(0,18);
+    if(replaced>0&&S.learned.indexOf(first)<0) S.learned.push(first);
+    S.tr++; bump('tr'); dailyProgress('tr'); render();
+  }
+  $('trGo').onclick=translate;
+  $('trSay').onclick=()=>{
+    if(!lastTr){ toast('translate something first'); return; }
+    speak(lastTr); effect({ob:1.5,ar:1}); award(8,'tr'); toast('said out loud. it counts.');
+  };
+  function agg(from,to){
+    const a={iq:0,ob:0,arSum:0,arN:0,arMax:0,sess:0,edges:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0};
+    Object.keys(S.days).forEach(k=>{
+      const d=S.days[k]; if(k<from||k>to) return;
+      a.iq+=Math.max(0,(d.iqFirst||0)-(d.iqLast||0));
+      a.ob+=Math.max(0,(d.obLast||0)-(d.obFirst||0));
+      a.arSum+=d.arSum||0; a.arN+=d.arN||0; a.arMax=Math.max(a.arMax,d.arMax||0);
+      ['sess','edges','deny','grant','pts','mant','tr','reps'].forEach(f=>a[f]+=d[f]||0);
+    });
+    return a;
+  }
+  function renderWeek(){
+    const now=new Date(); const dow=(now.getDay()+6)%7;
+    const monday=new Date(now); monday.setDate(now.getDate()-dow); monday.setHours(0,0,0,0);
+    const lastMon=new Date(monday); lastMon.setDate(monday.getDate()-7);
+    const days=[]; for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d); }
+    const wk=agg(dkey(monday),dkey(now));
+    const prev=agg(dkey(lastMon),dkey(new Date(lastMon.getTime()+6*86400000)));
+    const vol=days.map(d=>{const r=S.days[dkey(d)]||{};
+      return (r.sess||0)*4+(r.reps||0)+(r.mant||0)+(r.tr||0)+(r.edges||0)*2;});
+    const maxv=Math.max(1,Math.max.apply(null,vol));
+    $('wChart').innerHTML=days.map((d,i)=>{
+      const h=Math.round(vol[i]/maxv*84);
+      const hot=dkey(d)===dkey()?'hot':'';
+      return '<div><i class="'+hot+'" style="height:'+Math.max(2,h)+'px"></i><span>'+'MTWTFSS'[i]+'</span></div>';
+    }).join('');
+    $('wChartNote').textContent=vol.reduce((a,b)=>a+b,0)+' units this week · '+wk.sess+' sessions';
+    const avg=wk.arN?Math.round(wk.arSum/wk.arN):0;
+    $('wIq').textContent=wk.iq.toFixed(1);
+    $('wSess').textContent=wk.sess; $('wEdges').textContent=wk.edges;
+    $('wDeny').textContent=wk.deny; $('wGrant').textContent=wk.grant;
+    $('wReps').textContent=wk.reps; $('wMant').textContent=wk.mant;
+    $('wTr').textContent=wk.tr; $('wPts').textContent=wk.pts;
+    $('wAr').textContent=avg; $('wArMax').textContent=wk.arMax;
+    $('wOb').textContent=wk.ob.toFixed(1);
+    const rows=[['sessions',wk.sess,prev.sess],['edges',wk.edges,prev.edges],['denials',wk.deny,prev.deny],
+      ['iq lost',wk.iq,prev.iq],['compliance',wk.ob,prev.ob],['points',wk.pts,prev.pts],['mantras',wk.mant,prev.mant]];
+    $('wCompare').innerHTML=rows.map(r=>{
+      const d=Math.round((r[1]-r[2])*10)/10;
+      const cls=d>0?'up':d<0?'down':'';
+      return '<div class="wrow"><span>'+r[0]+'</span><b class="'+cls+'">'+(d>0?'+':'')+d+'</b></div>';
+    }).join('');
+    const total=wk.sess+wk.reps+wk.mant+wk.tr+wk.edges;
+    $('wVerdict').textContent = total===0?'nothing this week. that is its own kind of neglect.'
+      : wk.iq>=8?'a heavy week. the number came off properly.'
+      : wk.sess>=5?'well used. sore head, sore hands.'
+      : wk.deny>wk.grant*3?'lots of asking, little giving. correct.'
+      : total>40?'a good week of work. keep it up.'
+      : 'some training. not enough to be noticeable.';
+    const daysDeny=Math.floor((Date.now()-S.denyStart)/86400000);
+    S.longestDeny=Math.max(S.longestDeny||0,daysDeny);
+    $('aIq').textContent=Math.max(0,(S.baseIq-S.iq)).toFixed(1);
+    $('aSess').textContent=S.sess; $('aEdges').textContent=S.edges;
+    $('aLong').textContent=S.longestDeny+' d'; $('aCombo').textContent=S.bestCombo;
+  }
+
+  $('tabs').onclick=e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    stopAll();
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('sel',x===b));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    $('v-'+b.dataset.t).classList.add('on');
+    $('views').scrollTop=0;
+    if(b.dataset.t==='week') renderWeek();
+  };
+  $('edgeBtn').onclick=()=>{
+    S.edges++; bump('edges'); effect({ar:12,iq:-.5,msg:'edged. hands off.'}); blip(440,.12,'triangle',.06);
+    $('verdict').textContent='stopped. good. now stay stopped.';
+  };
+  $('begBtn').onclick=()=>{
+    const v=$('verdict'), days=(Date.now()-S.denyStart)/86400000;
+    if(S.ar<55){ v.className='verdict'; v.textContent='not aroused enough to ask. edge first, then beg.'; blip(240,.14,'sawtooth',.05); return; }
+    const chance=clamp((S.ar-55)/45*(1/(1+days*.22)),.05,.92);
+    if(Math.random()<chance){
+      S.grants++; bump('grant'); S.ar=8; S.denyStart=Date.now(); effect({iq:-1.5,ob:2});
+      v.className='verdict granted'; v.textContent='granted. finish. then it starts over.';
+      blip(760,.18,'sine',.07); speak('Granted. Finish for me.');
+    } else {
+      S.ar=clamp(S.ar+6,0,100); bump('deny'); v.className='verdict';
+      v.textContent=rnd(['denied. not yet.','no. hold it.','denied — you can wait.','not for you, not yet.','beg better next time.']);
+      effect({iq:-.8,ob:1}); blip(200,.16,'sawtooth',.05);
+    }
+    render();
+  };
+  $('buyArousal').onclick=()=>{ if(S.pts<60){ toast('need 60 points. train.'); return; } S.pts-=60; effect({ar:18,msg:'bought heat.'}); render(); };
+  $('buyGrant').onclick=()=>{
+    if(S.pts<250){ toast('need 250 points.'); return; }
+    S.pts-=250; S.ar=8; S.denyStart=Date.now(); S.grants++; bump('grant');
+    $('verdict').className='verdict granted'; $('verdict').textContent='bought permission. finish, then it starts again.';
+    effect({iq:-1}); speak('Bought. Finish.'); render();
+  };
+  $('quickBtn').onclick=()=>startSession(0);
+  $('ttsBtn').onclick=()=>{ S.tts=!S.tts; if(!S.tts&&window.speechSynthesis) speechSynthesis.cancel(); render(); };
+  $('sndBtn').onclick=()=>{ S.snd=!S.snd; if(!S.snd) droneOff(); render(); };
+  $('resetBtn').onclick=()=>{
+    if(!confirm('Recalibrate? Points and levels are kept.')) return;
+    S.cal=false; save(); $('tabs').style.display='none';
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    $('v-setup').classList.add('on'); setupStart();
+  };
+
+  let deferred=null;
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault(); deferred=e;
+    if(!standalone()){ $('installHint').textContent='Keep it on the home screen. It runs offline.'; $('installCard').style.display='block'; }
+  });
+  $('installBtn').onclick=async()=>{
+    if(!deferred){ toast('use your browser menu → add to home screen'); return; }
+    deferred.prompt(); const r=await deferred.userChoice;
+    if(r.outcome==='accepted'){ $('installCard').style.display='none'; toast('installed. open it from the home screen.'); }
+    deferred=null;
+  };
+  function installHint(){
+    if(standalone()) return;
+    if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+      $('installHint').textContent='Safari: tap share, then "add to home screen". It runs offline after that.';
+      $('installCard').style.display='block';
+    }
+  }
+
+  setInterval(()=>{ if(S.ar>0){ S.ar=clamp(S.ar-.6,0,100); render(); } },15000);
+  document.addEventListener('touchstart',()=>{ ac(); },{once:true});
+
+  try{
+    if(!S.cal){
+      $('tabs').style.display='none';
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+      $('v-setup').classList.add('on'); setupStart();
+    } else {
+      $('tabs').style.display='flex'; ensureDaily(); render();
+      if(S.sess>0) $('verdict').textContent='welcome back. it should be easier now.';
+    }
+    setMantra(); installHint();
+  }catch(err){
+    const d=$('err'); d.style.display='block';
+    d.textContent='BOOT FAILED\n'+(err&&err.message?err.message:err);
+  }
+})();
+</script>
+</body>
+</html> 
