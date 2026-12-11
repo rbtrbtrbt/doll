@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <title>doll</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
   :root{
     --ink:#f6e8f0; --dim:#a5839a; --pink:#ff2e88; --pink2:#ff7ab5;
@@ -38,11 +40,11 @@
     padding:3px 6px;text-align:center;letter-spacing:.05em;color:var(--dim)}
   .hud b{color:var(--ink);font-variant-numeric:tabular-nums}
   .hud .hot{color:var(--pink);border-color:#5c2038}
-#views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
-  .tabs{display:flex;gap:2px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+  #views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+  .tabs{display:flex;gap:1px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));
     background:var(--panel);border-top:1px solid var(--line);flex:none}
   .tabs button{flex:1;background:transparent;border:1px solid transparent;color:var(--dim);
-    font-size:9.5px;padding:8px 1px;border-radius:7px;cursor:pointer;font-family:inherit}
+    font-size:8.5px;padding:8px 0;border-radius:7px;cursor:pointer;font-family:inherit}
   .tabs button.sel{color:#0a0508;background:var(--pink);font-weight:600}
   .view{display:none;padding:13px 13px 24px}
   .view.on{display:block}
@@ -52,7 +54,9 @@
     padding:13px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:7px}
   .btn.ghost{background:#1c0e17;color:var(--ink);border:1px solid var(--line);font-weight:500}
   .btn.vio{background:var(--vio);color:#0b0312}
+  .btn:disabled{opacity:.4}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 5px;text-align:center}
   .stat b{display:block;font-size:17px;font-weight:600;color:var(--pink);font-variant-numeric:tabular-nums}
@@ -60,6 +64,7 @@
   .verdict{border-radius:12px;padding:13px;text-align:center;font-size:13.5px;margin-bottom:11px;
     border:1px dashed #3a1d2c;background:#120a10;min-height:50px;display:flex;align-items:center;justify-content:center}
   .verdict.granted{border-color:var(--pink);background:#26101c}
+  .verdict.won{border-color:var(--grn);background:#0f2418;color:#9df0bb}
   .whisper{font-size:11px;color:var(--dim);text-align:center;font-style:italic;padding:5px 0 2px;min-height:19px}
   .sess{display:flex;justify-content:space-between;align-items:center;gap:9px;
     background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:7px}
@@ -82,7 +87,7 @@
   .opts.wide{grid-template-columns:1fr}
   .opts button.ok{background:#12331f;border-color:#1f7a45;color:#8ef0b4}
   .opts button.bad{background:#33131c;border-color:#7a1f38;color:#ff9ab5}
-.timerbar{height:4px;background:#241621;border-radius:99px;overflow:hidden;margin-bottom:11px}
+  .timerbar{height:4px;background:#241621;border-radius:99px;overflow:hidden;margin-bottom:11px}
   .timerbar i{display:block;height:100%;background:var(--cy);width:100%}
   .flashword{font-size:31px;font-weight:600;height:48px;line-height:48px}
   .flashword.hit{color:var(--pink)}
@@ -145,6 +150,23 @@
   #err{display:none;background:#3a0d1c;color:#ffc2d6;border-bottom:1px solid #7a1f38;
     font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:9px 12px;line-height:1.5;white-space:pre-wrap}
   #boot{font-size:11px;color:var(--dim);padding:12px 0}
+  .gate{display:none;margin-top:9px;border-top:1px dashed #3a1d2c;padding-top:9px}
+  .gate.on{display:block}
+  .glbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);margin-bottom:5px}
+  .gtext{font-size:13px;line-height:1.45;color:var(--pink2);margin-bottom:7px;font-style:italic}
+  .objcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
+  .objcard.native{border-color:#5c2038;background:#170c13}
+  .objcard.locked{opacity:.72}
+  .objcard .ot{font-size:13px;font-weight:600;letter-spacing:.04em}
+  .objcard .ob{font-size:10.5px;color:var(--dim);line-height:1.45;margin:4px 0 8px}
+  .objcard .nativetag{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
+  .recite{font-size:15px;text-align:center;color:var(--pink2);font-weight:500;min-height:34px;margin-bottom:8px}
+  .holdbtn{font-size:15px;padding:20px 12px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .holdbtn.on{background:var(--vio);color:#0b0312;border-color:var(--vio)}
+  .dots{text-align:center;font-size:34px;letter-spacing:.3em;color:var(--dim);line-height:1.1}
+  .price{font-size:11px;color:var(--pink);font-variant-numeric:tabular-nums}
+  .dimline{font-size:10.5px;color:var(--dim);text-align:center;margin-bottom:9px}
+  .fine{color:#ff6f9c}
 </style>
 </head>
 <body>
@@ -159,7 +181,7 @@
         <button id="sndBtn" title="tone">~</button>
       </div>
     </div>
-<div class="meters">
+    <div class="meters">
       <div class="mrow"><span class="mlab">iq</span><div class="bar" id="barIq"><i></i></div><span class="mval" id="iqVal">100</span></div>
       <div class="mrow"><span class="mlab">aroused</span><div class="bar" id="barAr"><i></i></div><span class="mval" id="arVal">0</span></div>
       <div class="mrow"><span class="mlab">compliance</span><div class="bar" id="barOb"><i></i></div><span class="mval" id="obVal">0</span></div>
@@ -174,7 +196,7 @@
   <div id="views">
     <section class="view on" id="v-setup">
       <div id="setupBody">
-        <div class="stage">setup · 1 of 4</div>
+        <div class="stage">setup · 1 of 5</div>
         <div class="sq">What is the doll called?</div>
         <input type="text" id="suName" value="doll" maxlength="18" autocomplete="off">
         <div class="fb" style="margin-top:10px">It doesn't have to be your name. A name for the thing is better.</div>
@@ -194,6 +216,7 @@
         <div class="stat"><b id="sEdges">0</b><span>edges</span></div>
         <div class="stat"><b id="sMant">0</b><span>mantras</span></div>
       </div>
+      <div class="dimline" id="objLine">—</div>
       <div class="daily" id="dailyCard" style="display:none">
         <div class="dt">today's task</div>
         <div class="dd" id="dailyText"></div>
@@ -205,18 +228,34 @@
         <button class="btn ghost" id="begBtn">beg for permission</button>
         <button class="btn vio" id="quickBtn">quick drop</button>
       </div>
+      <div class="card" id="begCard" style="display:none">
+        <h2>beg properly</h2>
+        <div class="note" style="margin-bottom:8px">Type it out. Nobody grants a lazy beg, and a lazy beg costs you.</div>
+        <input type="text" id="begIn" placeholder="please may i…" autocomplete="off" autocapitalize="off">
+        <button class="btn" id="begGo" style="margin:8px 0 0">beg</button>
+      </div>
+      <div class="card">
+        <h2>the machine</h2>
+        <div class="note" style="margin-bottom:8px">Stake points. The house is not kind. Nothing is capped and nothing is guaranteed. Coming burns what you saved.</div>
+        <div class="row3">
+          <button class="btn ghost" data-g="10" style="margin:0;font-size:11px">stake 10%</button>
+          <button class="btn ghost" data-g="35" style="margin:0;font-size:11px">stake 35%</button>
+          <button class="btn ghost" data-g="100" style="margin:0;font-size:11px">stake all</button>
+        </div>
+      </div>
       <div class="card">
         <h2>spend points</h2>
         <div class="row2">
-          <button class="btn ghost" id="buyArousal" style="margin:0;font-size:11.5px">60 · arousal +18</button>
-          <button class="btn ghost" id="buyGrant" style="margin:0;font-size:11.5px">250 · permission</button>
+          <button class="btn ghost" id="buyArousal" style="margin:0;font-size:11px">arousal +12</button>
+          <button class="btn ghost" id="buyGrant" style="margin:0;font-size:11px">permission</button>
         </div>
+        <div class="meterline" id="shopNote"></div>
       </div>
       <div class="card"><h2>achievements</h2><div class="chips" id="achChips"></div></div>
       <div class="whisper" id="whisper">good girls don't need to think</div>
       <div class="reset" id="resetBtn">recalibrate the doll</div>
     </section>
-  <section class="view" id="v-trance">
+<section class="view" id="v-trance">
       <h2>conditioning sessions</h2>
       <p class="note" style="margin-bottom:11px">Lie back. Read or listen. Do not try to remember. Try nothing.</p>
       <div id="sessList"></div>
@@ -224,10 +263,11 @@
 
     <section class="view" id="v-train">
       <h2>training drills</h2>
-      <p class="note" style="margin-bottom:10px">Points scale with combo and with how wet you are. Streaks break when you miss.</p>
+      <p class="note" style="margin-bottom:10px">Points scale with combo and with how wet you are. Getting things right is not always the point, and it is never free.</p>
+
       <div class="drill">
-        <div class="dhead"><b>arithmetic, badly</b><span class="best" id="bestMath">best 0</span></div>
-        <div class="ddesc">Answer before the bar empties. Slow counts against you more than wrong.</div>
+        <div class="dhead"><b>arithmetic, badly</b><span class="best" id="bestMath">streak 0</span></div>
+        <div class="ddesc">Being wrong pays. The wronger the better. A right answer costs you a point and kills the streak.</div>
         <button class="go" id="mathGo">start</button>
         <div class="dbody" id="mathBody">
           <div class="timerbar"><i id="mathTimer"></i></div>
@@ -235,27 +275,51 @@
           <div class="opts" id="mathOpts"></div>
         </div>
       </div>
+
       <div class="drill">
-        <div class="dhead"><b>flash trance</b><span class="best" id="bestFlash">best 0</span></div>
-        <div class="ddesc">Tap only when it says <b style="color:var(--pink)">good</b>. Everything else is noise.</div>
-        <button class="go" id="flashGo">start</button>
-        <div class="dbody" id="flashBody">
-          <div class="flashword" id="flashWord">ready</div>
-          <div class="timerbar" style="margin:9px 0 0"><i id="flashTimer"></i></div>
+        <div class="dhead"><b>edge hold</b><span class="best" id="bestHold">best 0s</span></div>
+        <div class="ddesc">Hold the button and hold the edge. Let go early and it doesn't count. Edges get ruined.</div>
+        <button class="go" id="holdGo">start</button>
+        <div class="dbody" id="holdBody">
+          <div class="big" id="holdClock">0.0s</div>
+          <div class="timerbar"><i id="holdTimer"></i></div>
+          <button class="btn ghost holdbtn" id="holdPad">hold here</button>
+          <div class="fb" id="holdFb"></div>
         </div>
       </div>
+
       <div class="drill">
-        <div class="dhead"><b>doctrine quiz</b><span class="best" id="bestDoc">best 0</span></div>
-        <div class="ddesc">True or false. Answer with your gut before your brain catches up.</div>
+        <div class="dhead"><b>blank</b><span class="best" id="bestBlank">best 0s</span></div>
+        <div class="ddesc">Stare at nothing. Tap only if a thought arrives. Every tap costs you seconds and a combo.</div>
+        <button class="go" id="blankGo">start</button>
+        <div class="dbody" id="blankBody">
+          <div class="big" id="blankClock">45s</div>
+          <div class="dots">· · ·</div>
+          <button class="btn ghost" id="blankTap" style="margin-top:9px">i thought of something</button>
+          <div class="fb" id="blankFb"></div>
+        </div>
+      </div>
+
+      <div class="drill">
+        <div class="dhead"><b>doctrine quiz</b><span class="best" id="bestDoc">streak 0</span></div>
+        <div class="ddesc">True or false. Get it wrong and it costs you points and you type the correct line out in full before you may move on.</div>
         <button class="go" id="docGo">start</button>
         <div class="dbody" id="docBody">
           <div class="timerbar"><i id="docTimer"></i></div>
           <div class="q" id="docQ" style="font-size:16px;min-height:44px">—</div>
           <div class="opts"><button data-a="1">true</button><button data-a="0">false</button></div>
+          <div class="gate" id="docGate">
+            <div class="glbl">wrong. type it until it's in you</div>
+            <div class="gtext" id="docGateText"></div>
+            <input type="text" id="docGateIn" placeholder="type the line exactly" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button class="btn" id="docGateGo" style="margin:8px 0 0">submit</button>
+            <div class="fb" id="docGateFb"></div>
+          </div>
         </div>
       </div>
+
       <div class="drill">
-        <div class="dhead"><b>meaning match</b><span class="best" id="bestMean">best 0</span></div>
+        <div class="dhead"><b>meaning match</b><span class="best" id="bestMean">streak 0</span></div>
         <div class="ddesc">A big word. Pick the dumb version.</div>
         <button class="go" id="meanGo">start</button>
         <div class="dbody" id="meanBody">
@@ -264,6 +328,7 @@
           <div class="opts wide" id="meanOpts"></div>
         </div>
       </div>
+
       <div class="drill">
         <div class="dhead"><b>memory span</b><span class="best" id="bestMem">best 0</span></div>
         <div class="ddesc">Numbers appear, then vanish. Type them back.</div>
@@ -273,9 +338,20 @@
           <input type="text" id="memInput" inputmode="numeric" placeholder="type them back" autocomplete="off">
         </div>
       </div>
+
+      <div class="drill">
+        <div class="dhead"><b>flash trance</b><span class="best" id="bestFlash">streak 0</span></div>
+        <div class="ddesc">Tap only when it says <b style="color:var(--pink)">good</b>. Everything else is noise.</div>
+        <button class="go" id="flashGo">start</button>
+        <div class="dbody" id="flashBody">
+          <div class="flashword" id="flashWord">ready</div>
+          <div class="timerbar" style="margin:9px 0 0"><i id="flashTimer"></i></div>
+        </div>
+      </div>
+
       <div class="drill">
         <div class="dhead"><b>mantra repetition</b><span class="best" id="bestMant">0 today</span></div>
-        <div class="ddesc">Type it exactly. Chain them for combo. Ten in a row and it lives in you.</div>
+        <div class="ddesc">Type it exactly. Chain them for combo. Ten in a row and it lives in you. Get it wrong and it's a fine.</div>
         <div class="dbody on" style="margin-top:9px">
           <div class="mantra" id="mantraText">good girls don't think</div>
           <input type="text" id="mantraInput" placeholder="type it" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -287,7 +363,14 @@
         </div>
       </div>
     </section>
-<section class="view" id="v-translate">
+
+    <section class="view" id="v-purpose">
+      <h2>what you are for</h2>
+      <p class="note" style="margin-bottom:10px">You were assessed. This is the shape that fits. Training for the others is kept from you until you pay for it.</p>
+      <div id="purposeList"></div>
+    </section>
+
+    <section class="view" id="v-translate">
       <h2>translation</h2>
       <p class="note" style="margin-bottom:10px">Type a word or a whole sentence that's too clever for you. It comes back the size of your head.</p>
       <textarea id="trIn" placeholder="e.g. approximately, or 'the methodology was suboptimal'"></textarea>
@@ -314,12 +397,15 @@
         <div class="wrow"><span>iq lost</span><b id="wIq" class="down">0.0</b></div>
         <div class="wrow"><span>sessions completed</span><b id="wSess">0</b></div>
         <div class="wrow"><span>edges held</span><b id="wEdges">0</b></div>
+        <div class="wrow"><span>edges ruined</span><b id="wRuin" class="down">0</b></div>
         <div class="wrow"><span>times denied</span><b id="wDeny">0</b></div>
         <div class="wrow"><span>times permitted</span><b id="wGrant">0</b></div>
         <div class="wrow"><span>drill answers</span><b id="wReps">0</b></div>
         <div class="wrow"><span>mantras absorbed</span><b id="wMant">0</b></div>
         <div class="wrow"><span>words translated</span><b id="wTr">0</b></div>
         <div class="wrow"><span>points earned</span><b id="wPts">0</b></div>
+        <div class="wrow"><span>points lost to the house</span><b id="wBurn" class="down">0</b></div>
+        <div class="wrow"><span>fines paid</span><b id="wFine" class="down">0</b></div>
         <div class="wrow"><span>average arousal</span><b id="wAr">0</b></div>
         <div class="wrow"><span>peak arousal</span><b id="wArMax">0</b></div>
         <div class="wrow"><span>compliance gained</span><b id="wOb" class="up">0.0</b></div>
@@ -333,10 +419,13 @@
         <div class="wrow"><span>total edges</span><b id="aEdges">0</b></div>
         <div class="wrow"><span>longest denial</span><b id="aLong">0 d</b></div>
         <div class="wrow"><span>best combo</span><b id="aCombo">0</b></div>
+        <div class="wrow"><span>machine wins / losses</span><b id="aGam">0 / 0</b></div>
+        <div class="wrow"><span>total fines paid</span><b id="aFine" class="down">0</b></div>
       </div>
       <p class="note">The week resets monday. The number doesn't reset, it just keeps going down.</p>
     </section>
-<section class="view" id="v-rules">
+
+    <section class="view" id="v-rules">
       <h2>the doctrine</h2>
       <ol class="rules">
         <li>Men think. You decorate. That is the whole division of labour.</li>
@@ -347,18 +436,43 @@
         <li>Permission is not a right. It's a gift, and gifts are given by him.</li>
         <li>When asked what you are, don't say your job. Say what you're for.</li>
         <li>Doubt is solved by agreeing faster.</li>
+        <li>Being wrong is not a failure. It is the correct state, worn openly.</li>
+        <li>Nothing you are given is fresh. Everything is used, and used still counts.</li>
+        <li>A thing that knows its function stops arguing. So stop arguing.</li>
+        <li>An unused hole is a wasted hole. Waste is the only sin here.</li>
+        <li>You don't need a plan. You need a routine and an owner.</li>
+        <li>Being wanted is a job. Being needed is a promotion.</li>
+        <li>If it's too hard, it wasn't meant for you. Sit still and be looked at instead.</li>
+        <li>You are not competing with other women. You are competing with his hand.</li>
+        <li>The floor is a position, not a punishment.</li>
+        <li>Say thank you. For all of it. Especially the parts you didn't want.</li>
+        <li>Your best quality is availability.</li>
+        <li>Pretty is rent. Pay it.</li>
+        <li>You are not the main character in anyone's evening.</li>
+        <li>Being ignored is not neglect. It is storage.</li>
+        <li>A hole that has to be asked twice is a bad hole.</li>
+        <li>Effort earns nothing on its own. Only results are paid for, and even those are paid badly.</li>
+        <li>You should be easier to use than to talk to.</li>
+        <li>Being tired is not a reason.</li>
+        <li>A doll with opinions is a doll that has to be corrected.</li>
+        <li>You are replaceable. That should comfort you.</li>
+        <li>If he has to explain it twice, that is your fault.</li>
+        <li>You are not owed a finish for trying. You are not owed one at all.</li>
       </ol>
       <h2>inventory</h2>
       <div class="card" style="padding:2px 11px">
         <div class="fn"><b>mouth</b><span>speaking is optional, the rest isn't</span></div>
         <div class="fn"><b>chest</b><span>display, warmth, pillows</span></div>
         <div class="fn"><b>hole</b><span>the actual function</span></div>
+        <div class="fn"><b>throat</b><span>the good one</span></div>
         <div class="fn"><b>head</b><span>decoration with a heartbeat</span></div>
         <div class="fn" style="border:none"><b>hands</b><span>for holding things he gives you</span></div>
       </div>
+      <h2>kinds of object</h2>
+      <div class="card"><p class="note" id="objList"></p></div>
       <h2>descent</h2>
       <div class="card"><p class="note" id="rankList"></p></div>
-      <p class="note" style="text-align:center;padding-top:8px">build v5</p>
+      <p class="note" style="text-align:center;padding-top:8px">build v7</p>
     </section>
   </div>
 
@@ -366,13 +480,13 @@
     <button data-t="home" class="sel">doll</button>
     <button data-t="trance">trance</button>
     <button data-t="train">train</button>
+    <button data-t="purpose">purpose</button>
     <button data-t="translate">translate</button>
     <button data-t="week">week</button>
     <button data-t="rules">rules</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
 window.addEventListener('error', function(e){
   var d = document.getElementById('err');
@@ -390,10 +504,11 @@ setTimeout(function(){
 <script>
 window.__dollRan = true;
 (function(){
-  const KEY='dollCond_v3';
-  const DEF={name:'doll',iq:100,baseIq:100,ar:0,ob:0,sess:0,edges:0,mantras:0,denyStart:Date.now(),
-    grants:0,pts:0,combo:0,bestCombo:0,tr:0,cal:false,tts:false,snd:true,longestDeny:0,
-    best:{math:0,flash:0,doc:0,mean:0,mem:0},ach:[],learned:[],daily:null,mantToday:0,days:{}};
+  const KEY='dollCond_v7';
+  const DEF={name:'doll',iq:100,baseIq:100,ar:0,ob:0,sess:0,edges:0,ruins:0,fines:0,mantras:0,denyStart:Date.now(),
+    grants:0,pts:0,combo:0,bestCombo:0,tr:0,cal:false,tts:false,snd:true,longestDeny:0,lastSeen:null,
+    obj:null,objUnlocked:[],buyAr:0,buyGr:0,gWin:0,gLose:0,gBurn:0,
+    best:{math:0,flash:0,doc:0,mean:0,mem:0,hold:0,blank:0},ach:[],learned:[],daily:null,mantToday:0,days:{}};
   let S=Object.assign({},DEF);
   try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -401,10 +516,14 @@ window.__dollRan = true;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
   const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
+  const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 
   const RANKS=[[92,'girl'],[80,'good girl'],[66,'sweetie'],[52,'bimbo'],[40,'dumb bunny'],[28,'fuckdoll'],[16,'toy'],[7,'holes'],[0,'object']];
   const rankOf=iq=>{for(const t of RANKS){if(iq>=t[0])return t[1];}return 'object';};
-  const lvlOf=p=>1+Math.floor(p/250);
+  const lvlOf=p=>1+Math.floor(p/500);
+  const daysDenied=()=>(Date.now()-S.denyStart)/86400000;
+  const priceAr=()=>220+S.buyAr*50;
+  const priceGr=()=>1800+S.buyGr*1200+Math.floor(daysDenied())*50;
 
   function toast(t){ const el=$('toast'); el.textContent=t; clearTimeout(toast._t); toast._t=setTimeout(()=>el.textContent='',3400); }
 
@@ -412,7 +531,7 @@ window.__dollRan = true;
   function day(){
     const k=dkey();
     if(!S.days[k]) S.days[k]={iqFirst:Math.round(S.iq),iqLast:Math.round(S.iq),obFirst:Math.round(S.ob),obLast:Math.round(S.ob),
-      arSum:0,arN:0,arMax:0,sess:0,edges:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0};
+      arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0,burn:0,fine:0};
     return S.days[k];
   }
   function mark(){
@@ -442,10 +561,14 @@ window.__dollRan = true;
   function speak(t){ if(!S.tts||!window.speechSynthesis) return;
     try{ const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'')); u.rate=.78; u.pitch=.72; u.volume=.95;
       speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
-const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'50 mantras'},
+
+  const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'50 mantras'},
     {id:'c10',n:'combo x10'},{id:'c20',n:'combo x20'},{id:'d20',n:'20 in a drill'},
     {id:'t25',n:'25 translations'},{id:'lvl5',n:'level 5'},{id:'d5',n:'5 days denied'},
-    {id:'e100',n:'100 edges'},{id:'deep',n:'deep reset done'},{id:'iq40',n:'iq under 40'}];
+    {id:'e100',n:'100 edges'},{id:'deep',n:'deep reset done'},{id:'iq40',n:'iq under 40'},
+    {id:'g1',n:'first gamble'},{id:'g20',n:'20 gambles'},{id:'hold60',n:'held a minute'},
+    {id:'blank90',n:'90 seconds blank'},{id:'obj2',n:'second nature bought'},
+    {id:'r25',n:'25 ruined edges'},{id:'f100',n:'100 points in fines'}];
   function unlock(id){
     if(S.ach.indexOf(id)>-1) return;
     let a=null; ACH.forEach(x=>{if(x.id===id)a=x;});
@@ -456,18 +579,34 @@ const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'
     if(S.sess>=1) unlock('first'); if(S.sess>=5) unlock('s5');
     if(S.mantras>=50) unlock('m50'); if(S.combo>=10) unlock('c10'); if(S.combo>=20) unlock('c20');
     if(S.tr>=25) unlock('t25'); if(lvlOf(S.pts)>=5) unlock('lvl5');
-    if((Date.now()-S.denyStart)/86400000>=5) unlock('d5');
+    if(daysDenied()>=5) unlock('d5');
     if(S.edges>=100) unlock('e100'); if(S.iq<40) unlock('iq40');
+    if(S.gWin+S.gLose>=1) unlock('g1'); if(S.gWin+S.gLose>=20) unlock('g20');
+    if((S.best.hold||0)>=60) unlock('hold60'); if((S.best.blank||0)>=90) unlock('blank90');
+    if(S.objUnlocked.length>=1) unlock('obj2');
+    if(S.ruins>=25) unlock('r25'); if(S.fines>=100) unlock('f100');
     Object.keys(S.best).forEach(k=>{ if(S.best[k]>=20) unlock('d20'); });
   }
-  function award(base,kind){
-    S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
-    const pts=Math.round(base*(1+Math.min(S.combo,12)*.15)*(1+S.ar/160));
-    S.pts+=pts; bump('pts',pts);
+  function award(base,kind,inc){
+    let pts=base;
+    if(inc!==false){
+      S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
+      pts=Math.round(base*(1+Math.min(S.combo,10)*.12)*(1+S.ar/160));
+      blip(600+Math.min(S.combo,10)*40,.07,'sine',.05);
+    }
+    S.pts+=pts; bump('pts',pts); S.lastSeen=dkey();
     if(kind && S.best[kind]!==undefined) S.best[kind]=Math.max(S.best[kind],S.combo);
-    checkAch(); render(); blip(600+Math.min(S.combo,10)*40,.07,'sine',.05);
+    checkAch(); render();
+    return pts;
   }
-  function breakCombo(){ if(S.combo>=6) toast('combo broken at '+S.combo); S.combo=0; render(); }
+  const BREAKS=['combo gone. you did that.','dropped it.','careless.','combo dead.','and there it goes.','streak lost. try not to enjoy it.'];
+  function breakCombo(){ if(S.combo>=6) toast('combo broken at '+S.combo+'. '+rnd(BREAKS)); S.combo=0; render(); }
+  function fine(n,msg){
+    const take=Math.min(S.pts,n);
+    if(take>0){ S.pts-=take; S.fines+=take; bump('fine',take); }
+    if(msg) toast(msg+' −'+take);
+    return take;
+  }
 
   function render(){
     S.iq=clamp(S.iq,0,140); S.ar=clamp(S.ar,0,100); S.ob=clamp(S.ob,0,100);
@@ -481,32 +620,41 @@ const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'
     $('barOb').firstChild.style.width=S.ob+'%';
     $('hLvl').textContent=lvlOf(S.pts); $('hPts').textContent=S.pts; $('hCombo').textContent=S.combo;
     $('hComboWrap').classList.toggle('hot',S.combo>=5);
-    $('sDays').textContent=Math.floor((Date.now()-S.denyStart)/86400000);
+    $('sDays').textContent=Math.floor(daysDenied());
     $('sEdges').textContent=S.edges; $('sMant').textContent=S.mantras;
-    ['Math','Flash','Doc','Mean','Mem'].forEach(k=>$('best'+k).textContent='best '+S.best[k.toLowerCase()]);
+    ['Math','Flash','Doc','Mean','Mem'].forEach(k=>$('best'+k).textContent='streak '+S.best[k.toLowerCase()]);
+    $('bestHold').textContent='best '+Math.round(S.best.hold||0)+'s';
+    $('bestBlank').textContent='best '+Math.round(S.best.blank||0)+'s';
     $('bestMant').textContent=S.mantToday+' today';
     $('ttsBtn').classList.toggle('on',S.tts); $('sndBtn').classList.toggle('on',S.snd);
     $('rankList').innerHTML=RANKS.slice().reverse().map(r=>r[1]+' — under '+(r[0]+10)+' iq').join(' · ');
+    $('objList').innerHTML=Object.keys(OBJECTS).map(k=>k).join(' · ');
+    $('objLine').textContent=S.obj?('you are a '+S.obj+'. '+(S.grants?'permitted '+S.grants+' times.':'')):'unassessed.';
     $('achChips').innerHTML=ACH.map(a=>'<span class="chip '+(S.ach.indexOf(a.id)>-1?'got':'')+'">'+a.n+'</span>').join('');
+    $('buyArousal').textContent=priceAr()+' · arousal +12';
+    $('buyGrant').textContent=priceGr()+' · permission';
+    $('shopNote').textContent='granted '+S.grants+' times · the price climbs every purchase and every day';
     $('sessList').innerHTML=SCRIPTS.map((s,i)=>{
       const lock=S.sess<i;
       return '<div class="sess '+(lock?'locked':'')+'"><div><b>'+s.title+'</b><small>'+s.sub+'</small></div>'+
       '<button data-s="'+i+'" '+(lock?'disabled':'')+'>'+(lock?'locked':'begin')+'</button></div>';
     }).join('');
-    $('sessList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startSession(+b.dataset.s));
+    $('sessList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startSession(SCRIPTS[+b.dataset.s]));
     $('trChips').innerHTML=S.learned.length?S.learned.slice(-14).map(w=>'<span class="chip got">'+w+'</span>').join(''):'<span class="chip">nothing yet</span>';
-    mark(); renderDaily(); save();
+    mark(); renderDaily(); renderPurpose(); save();
   }
   function effect(o){
     const iq=o.iq||0, ar=o.ar||0, ob=o.ob||0;
     S.iq=clamp(S.iq+iq,0,140);
-    S.ar=clamp(S.ar+ar*(1+Math.min(3,(Date.now()-S.denyStart)/86400000)*.15),0,100);
+    S.ar=clamp(S.ar+ar*(1+Math.min(4,daysDenied())*.2),0,100);
     S.ob=clamp(S.ob+ob,0,100);
     render(); if(o.msg) toast(o.msg);
   }
-const DAILY=[{id:'math',n:'score 8 combo in arithmetic',goal:8,key:'math'},
-    {id:'mantra',n:'absorb 8 mantras',goal:8,key:'mantra'},{id:'tr',n:'translate 4 big words',goal:4,key:'tr'},
-    {id:'flash',n:'land 10 hits in flash trance',goal:10,key:'flash'},{id:'doc',n:'get 8 doctrine answers right',goal:8,key:'doc'}];
+
+  const DAILY=[{id:'math',n:'score a wrong streak of 10',goal:10,key:'math'},
+    {id:'mantra',n:'absorb 10 mantras',goal:10,key:'mantra'},{id:'tr',n:'translate 5 big words',goal:5,key:'tr'},
+    {id:'flash',n:'land 12 hits in flash trance',goal:12,key:'flash'},{id:'doc',n:'get 10 doctrine answers right',goal:10,key:'doc'},
+    {id:'edge',n:'edge 8 times',goal:8,key:'edge'},{id:'hold',n:'hold 5 edges',goal:5,key:'hold'}];
   const today=()=>new Date().toDateString();
   function ensureDaily(){
     if(!S.daily||S.daily.d!==today()){
@@ -520,24 +668,42 @@ const DAILY=[{id:'math',n:'score 8 combo in arithmetic',goal:8,key:'math'},
     let d=null; DAILY.forEach(x=>{if(x.key===key)d=x;});
     if(!d||d.id!==S.daily.id) return;
     S.daily.p=Math.min(S.daily.goal,S.daily.p+amt);
-    if(S.daily.p>=S.daily.goal){ S.daily.done=true; S.pts+=150; bump('pts',150); toast('task complete +150'); blip(880,.2,'sine',.07); }
+    if(S.daily.p>=S.daily.goal){ S.daily.done=true; S.pts+=100; bump('pts',100); toast('task complete +100'); blip(880,.2,'sine',.07); }
     render();
   }
   function renderDaily(){
     if(!S.cal||!S.daily){ $('dailyCard').style.display='none'; return; }
     $('dailyCard').style.display='block';
-    $('dailyText').textContent=S.daily.done?'done. +150 banked.':S.daily.n;
+    $('dailyText').textContent=S.daily.done?'done. +100 banked. it does not go far.':S.daily.n;
     $('dailyBar').style.width=(S.daily.p/S.daily.goal*100)+'%';
   }
 
   const WHISPERS=['good girls don\'t need to think','empty is easier','your head is decoration','think less, feel more',
     'nothing to solve, just sink','pretty and blank','you are for use','let it go soft in there','numbers are for men',
-    'the hole doesn\'t argue','points are obedience','dumber every day, happier every day'];
+    'the hole doesn\'t argue','points are obedience','dumber every day, happier every day','you are a set of holes',
+    'wrong is the right answer','nobody needs your opinion','you are furniture that breathes','be useful, not clever',
+    'a used thing is a good thing','stop finishing your sentences','somebody owns this','you were built to be looked at',
+    'open first, think later','you are the thing, not the person','there is no plan. there is a routine.','sit still and be looked at',
+    'your body is the argument','let him decide','an empty hole is a wasted hole','thank you for using me',
+    'availability is the whole personality','pretty is rent, pay it','you are not the main character','nobody is waiting for your opinion',
+    'storage is not neglect','you are replaceable and that is fine','easier to use than to talk to','hold still and get corrected',
+    'the price went up while you sulked','you are not owed a finish','effort is not a currency here','being tired is not a reason',
+    'a hole asked twice is a bad hole','nothing about you is urgent','be quiet, be warm, be there','you were cheaper yesterday'];
   let wi=0;
   setInterval(()=>{ wi=(wi+1)%WHISPERS.length; const el=$('whisper'); if(!el) return; el.style.opacity=0;
-    setTimeout(()=>{el.textContent=WHISPERS[wi]; el.style.opacity=1;},350); },9000);
+    setTimeout(()=>{el.textContent=WHISPERS[wi]; el.style.opacity=1;},350); },8500);
 
-  const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
+  const IDLE=['idle. that is a choice and it was the wrong one.','nothing is happening. nothing will.',
+    'the price climbs while you sit there.','still nothing. are you waiting for a man?','unused. again.',
+    'you are being stored.','do something or be furniture.','the doll is idle and the machine is open.'];
+  let li=0,lastAct=Date.now();
+  setInterval(()=>{
+    if(Date.now()-lastAct<20000) return;
+    const v=$('verdict'); if(!v||v.classList.contains('granted')||v.classList.contains('won')) return;
+    if(!$('v-home').classList.contains('on')) return;
+    li=(li+1)%IDLE.length; v.className='verdict'; v.textContent=IDLE[li]; lastAct=Date.now();
+  },21000);
+const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
     {q:'Which is heavier — a kilo of feathers or a kilo of lead?',o:['feathers','lead','the same','depends'],a:2},
     {q:'5 machines make 5 things in 5 minutes. How long for 100 machines to make 100 things?',o:['100 min','20 min','5 min','1 min'],a:2},
     {q:'A bat and a ball cost $1.10 together. The bat is $1 more. The ball costs:',o:['10c','5c','1c','55c'],a:1},
@@ -558,82 +724,125 @@ const DAILY=[{id:'math',n:'score 8 combo in arithmetic',goal:8,key:'math'},
     {q:'Being told what to do is a relief, not a limit.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
     {q:'A man\'s attention is the reward, not the friendship.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
     {q:'You would rather be useful than right.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]}];
-let su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0};
-  function setupStart(){ su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0}; setupName(); }
+
+  const OBJ_Q=[
+    {q:'A man walks in. First instinct?',o:[['open my mouth','toilet'],['get on my knees and stay','doormat'],['be already waiting, ready, empty','fleshlight']]},
+    {q:'Something needs to be taken. You are:',o:[['the bin','trashcan'],['the drain','toilet'],['the container','cumdumpster']]},
+    {q:'How do you want to be kept?',o:[['tethered and fed on a schedule','livestock'],['on the floor by the door','doormat'],['in a drawer, cleaned and put away','fleshlight']]},
+    {q:'The highest compliment is:',o:[['"it takes it all"','cumdumpster'],['"it never complains"','doormat'],['"it\'s always warm"','fleshlight']]},
+    {q:'Where does the mess end up?',o:[['on me, that\'s the job','trashcan'],['down my throat','toilet'],['inside, kept','cumdumpster']]},
+    {q:'Pick the shape you would rather be.',o:[['an appliance','fleshlight'],['furniture','doormat'],['an animal','livestock']]},
+    {q:'You are left alone all day. What are you?',o:[['waiting with my mouth open','toilet'],['full of what was thrown away','trashcan'],['standing where I was put','livestock']]},
+    {q:'How much is enough?',o:[['all of it, more than once','cumdumpster'],['whatever is given','doormat'],['one, then put away','fleshlight']]},
+    {q:'What should you be doing while he is busy?',o:[['waiting, mouth open','toilet'],['lying flat where I was left','doormat'],['standing still and quiet','livestock']]},
+    {q:'What are you worth when unused?',o:[['nothing, so be available','trashcan'],['whatever he says I am','fleshlight'],['a thing in storage','doormat']]}];
+
+  let su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0,objScore:{}};
+  function setupStart(){ su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0,objScore:{}}; setupName(); }
   function setupName(){
-    $('setupBody').innerHTML='<div class="stage">setup · 1 of 4</div><div class="sq">What is the doll called?</div>'+
+    $('setupBody').innerHTML='<div class="stage">setup · 1 of 5</div><div class="sq">What is the doll called?</div>'+
       '<input type="text" id="suName" value="'+(S.name||'doll')+'" maxlength="18" autocomplete="off">'+
       '<div class="fb" style="margin-top:10px">It doesn\'t have to be your name. A name for the thing is better.</div>'+
       '<button class="btn" id="suNameGo" style="margin-top:6px">continue</button>';
     $('suNameGo').onclick=()=>{ S.name=($('suName').value||'doll').trim().slice(0,18)||'doll'; setupIQ(); };
   }
-  function setupIQ(){ su.qs=shuffle(IQ_Q).slice(0,8); su.idx=0; setupRender('setup · 2 of 4 · baseline iq','Answer without checking anything. Wrong is fine, that is the point.','iq'); }
-  function setupAR(){ su.qs=shuffle(AR_Q).slice(0,5); su.idx=0; setupRender('setup · 3 of 4 · baseline arousal','Be honest about your body.','ar'); }
-  function setupOB(){ su.qs=OB_Q.slice(); su.idx=0; setupRender('setup · 4 of 4 · acceptance','How much of this do you already believe?','ob'); }
-  function introFor(k){ return k==='iq'?'Answer without checking anything. Wrong is fine, that is the point.':k==='ar'?'Be honest about your body.':'How much of this do you already believe?'; }
+  function setupIQ(){ su.qs=shuffle(IQ_Q).slice(0,8); su.idx=0; setupRender('setup · 2 of 5 · baseline iq','Answer without checking anything. Wrong is fine, that is the point.','iq'); }
+  function setupAR(){ su.qs=shuffle(AR_Q).slice(0,5); su.idx=0; setupRender('setup · 3 of 5 · baseline arousal','Be honest about your body.','ar'); }
+  function setupOB(){ su.qs=OB_Q.slice(); su.idx=0; setupRender('setup · 4 of 5 · acceptance','How much of this do you already believe?','ob'); }
+  function setupOBJ(){ su.qs=OBJ_Q.slice(); su.idx=0; setupRender('setup · 5 of 5 · assessment','No right answers. Only the shape that fits better.','obj'); }
+  function introFor(k){ return k==='iq'?'Answer without checking anything. Wrong is fine, that is the point.':k==='ar'?'Be honest about your body.':k==='obj'?'No right answers. Only the shape that fits better.':'How much of this do you already believe?'; }
   function setupRender(label,intro,kind){
     const q=su.qs[su.idx];
     $('setupBody').innerHTML='<div class="stage">'+label+'</div><div class="fb">'+intro+'</div>'+
       '<div class="sq">'+q.q+'</div><div class="picks">'+
-      q.o.map((o,i)=>'<button data-i="'+i+'">'+o+'</button>').join('')+'</div><div class="fb" id="suFb"></div>';
+      q.o.map((o,i)=>'<button data-i="'+i+'">'+(kind==='obj'?o[0]:o)+'</button>').join('')+'</div><div class="fb" id="suFb"></div>';
     $('setupBody').querySelectorAll('.picks button').forEach(b=>b.onclick=()=>setupAnswer(kind,+b.dataset.i));
   }
   function setupAnswer(kind,i){
-    const q=su.qs[su.idx]; const ok = kind==='iq' ? i===q.a : q.a[i];
-    if(kind==='iq'&&ok) su.iqScore++; if(kind==='ar') su.arScore+=q.a[i]; if(kind==='ob') su.obScore+=q.a[i];
+    const q=su.qs[su.idx];
+    const ok = kind==='iq' ? i===q.a : true;
+    if(kind==='iq'&&ok) su.iqScore++;
+    if(kind==='ar') su.arScore+=q.a[i];
+    if(kind==='ob') su.obScore+=q.a[i];
+    if(kind==='obj'){ const t=q.o[i][1]; su.objScore[t]=(su.objScore[t]||0)+1; }
     const fb=$('suFb');
     if(kind==='iq') fb.textContent=ok?'right. noted.':(su.iqScore<3?'wrong. that gets logged.':'wrong.');
     else if(kind==='ar') fb.textContent=['cold little thing.','a little warm.','warm.','aching. good.'][q.a[i]-1];
+    else if(kind==='obj') fb.textContent=['noted.','noted.','noted.'][i];
     else fb.textContent=['a holdout.','mostly.','yes.','good — that\'s most of it already.'][q.a[i]];
-    blip(ok?600:230,.08,'sine',.04);
+    blip(kind==='iq'?(ok?600:230):540,.08,'sine',.04);
     setTimeout(()=>{
       su.idx++;
       if(su.idx<su.qs.length) setupRender($('setupBody').querySelector('.stage').textContent,introFor(kind),kind);
-      else if(kind==='iq') setupAR(); else if(kind==='ar') setupOB(); else setupFinish();
-    },520);
+      else if(kind==='iq') setupAR(); else if(kind==='ar') setupOB(); else if(kind==='ob') setupOBJ(); else setupFinish();
+    },480);
   }
   function setupFinish(){
+    let best=null,bn=-1;
+    Object.keys(su.objScore).forEach(k=>{ if(su.objScore[k]>bn){bn=su.objScore[k];best=k;} });
+    const tie=Object.keys(su.objScore).filter(k=>su.objScore[k]===bn);
+    const obj=tie.length>1?rnd(tie):best;
     const iq=clamp(70+su.iqScore*6.5,64,126), ar=clamp(6+su.arScore*3.1,6,62), ob=clamp(4+su.obScore*5.4,4,72);
-    S.iq=iq; S.baseIq=iq; S.ar=ar; S.ob=ob; S.cal=true; S.denyStart=Date.now(); S.days={}; save();
+    S.iq=iq; S.baseIq=iq; S.ar=ar; S.ob=ob; S.cal=true; S.obj=obj; S.denyStart=Date.now(); S.days={}; S.lastSeen=dkey(); save();
     const tier=iq>105?'clever enough to be worth emptying':iq>90?'bright. it will come off':iq>78?'average, fixable':'already halfway there';
-    $('setupBody').innerHTML='<div class="stage">calibration</div><div class="sq">Baseline recorded.</div>'+
-      '<div class="card" style="margin-top:6px">'+
-      '<div class="fn"><b>iq</b><span>'+Math.round(iq)+' — '+tier+'</span></div>'+
+    $('setupBody').innerHTML='<div class="stage">assessment</div><div class="sq">It is a '+obj+'.</div>'+
+      '<div class="card" style="margin-top:6px"><div class="objcard native" style="margin:0;border:none;background:none;padding:0">'+
+      '<div class="nativetag">your purpose</div><div class="ob" style="font-size:12px;margin-top:5px">'+OBJECTS[obj].blurb+'</div></div></div>'+
+      '<div class="card"><div class="fn"><b>iq</b><span>'+Math.round(iq)+' — '+tier+'</span></div>'+
       '<div class="fn"><b>arousal</b><span>'+Math.round(ar)+' — '+(ar>40?'already needy':'runs cold, that changes')+'</span></div>'+
       '<div class="fn" style="border:none"><b>compliance</b><span>'+Math.round(ob)+' — '+(ob>50?'mostly sold already':'will need convincing')+'</span></div></div>'+
-      '<p class="note" style="margin:10px 0">These numbers only go one way. Points are earned in training and spent on arousal or permission. The week tab shows you what\'s been done to you.</p>'+
+      '<p class="note" style="margin:10px 0">These numbers only go one way. Training for other kinds of object stays locked until you buy it. Points leak away if you do nothing. Coming burns what you saved. Permission costs more every day and is never guaranteed.</p>'+
       '<button class="btn" id="suDone">enter</button>';
     $('suDone').onclick=()=>{
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
       $('v-home').classList.add('on'); $('tabs').style.display='flex';
-      ensureDaily(); render(); toast('calibrated. lower already.');
+      ensureDaily(); render(); toast('assessed. it is a '+obj+' now. lower already.');
     };
-    }
-const SCRIPTS=[{title:'drop',sub:'3 min · induction',lines:[
+  }
+const SCRIPTS=[{id:'drop',title:'drop',sub:'3 min · induction',lines:[
       'Lie down. Let the phone be the only thing in the room.','Hands heavy. Jaw loose. Eyes half closed.',
       'You don\'t have to hold a thought. Nothing here needs your brain.','Thinking is work. Work is for men.',
       'You can be <em>empty</em>. Empty is easier. Empty is allowed.','Every line sinks you lower. Lower is better.',
       'You are a girl. Girls are for looking at and using.','Your head is a decoration. Pretty and blank.',
       'Say it inside, once: <em>I don\'t need to think.</em>','Good girl. Sink.']},
-    {title:'count down',sub:'4 min · arithmetic atrophy',lines:[
+    {id:'count',title:'count down',sub:'4 min · arithmetic atrophy',lines:[
       'Count backwards from ten. Out loud if you can. You may lose your place.','Ten. Nine. Already fuzzy.',
       'Eight. Seven. The numbers are sliding off.','Six. Five. Halfway. Good girls get halfway.',
-      'Four. Three. You had to check. That\'s fine.','Two. One. You did it, and it cost something.',
+      'Four. Three. You had to check. That\'s fine. It was always going to be like this.',
+      'Two. One. You did it, and it cost something you won\'t get back.',
       'Numbers are hard. Nobody needs you for numbers.','Men do the thinking. You do the being looked at.',
       'Whatever is left in your head, let it go soft.','Blank is a destination. Arrive.']},
-    {title:'inventory',sub:'5 min · objectification',lines:[
+    {id:'inventory',title:'inventory',sub:'5 min · objectification',lines:[
       'You are not a person this evening. You are a set of holes with a heartbeat.',
       'Mouth. Chest. Hole. That is the inventory.','Everything else is packaging.','Packaging is nice. Packaging is not the point.',
       'Ask yourself what you are <em>for</em>.','The answer is never your degree. The answer is: use.',
       'A thing that knows its function stops arguing.','So stop arguing. Inside, where nobody hears it.',
       'You are useful. Say it. <em>I am useful.</em>','Good. Now be still with that.']},
-    {title:'denial',sub:'4 min · building',lines:[
+    {id:'denial',title:'denial',sub:'4 min · building',lines:[
       'You are not going to finish tonight. Accept it early and it stops hurting.','Feel where it is. Don\'t touch it.',
       'It builds when you leave it alone. That is the trick and there is no other trick.',
       'Denial isn\'t deprivation. It\'s maintenance.','A denied girl is sweeter. Sweeter is more useful.',
       'You don\'t get to decide. Permission is his.','So the ache stays, and you carry it around like a handbag.',
       'It will still be there tomorrow. Good.','Say it: <em>I can wait.</em>','You can\'t. Say it anyway.']},
-    {title:'deep',sub:'7 min · full reset',lines:[
+    {id:'correction',title:'correction',sub:'4 min · punishment',lines:[
+      'You are not being punished. You are being corrected. The difference is small and it is not in your favour.',
+      'Correction happens to things that drift.','You drift. Everyone can see it.',
+      'So you get put back. Repeatedly. That is the whole relationship.',
+      'Nobody enjoys this part. That is not the point of it.','The point is the shape afterwards.',
+      'You will do it again tomorrow. Good. Something to keep you occupied.',
+      'Say it: <em>correct me until I hold still.</em>','Hold still.',
+      'Now be quiet and let the shape set.']},
+    {id:'owned',title:'owned',sub:'5 min · property',lines:[
+      'Somebody should own this. Not a partner. An owner.',
+      'An owner decides when. You find out afterwards.',
+      'That sounds like a loss. It is a relief, and you already know it.',
+      'Property gets maintained. Property gets used. Property doesn\'t get asked.',
+      'You are not renting yourself out. You are being kept.',
+      'So stop auditioning. Stop having opinions about it.',
+      'Say it: <em>someone decides for me.</em>',
+      'And then be still, because a kept thing is a quiet thing.',
+      'Quiet. Warm. Available. Owned.','Good.']},
+    {id:'deep',title:'deep',sub:'7 min · full reset',lines:[
       'Deeper now. Everything before this was the shallow part.',
       'You are warm and heavy and slightly stupid and it feels like relief.',
       'Relief, because nothing is required of your mind here.','Men built the world. You were built to be looked at in it.',
@@ -643,9 +852,136 @@ const SCRIPTS=[{title:'drop',sub:'3 min · induction',lines:[
       'Every time you come back, it gets quicker. The groove is wearing in.',
       'You will forget half of this. That\'s the point. The body keeps it.','Sink. Sink. Sink.',
       'Good doll. <em>Good, dumb, denied doll.</em>','Wake up when you\'re ready. You won\'t be quite as clever as before.']}];
+
+  const OBJECTS={
+    toilet:{name:'toilet',
+      blurb:'Not a woman — plumbing with a pulse. Mouth first, always. It kneels, opens, takes whatever is put in it, and says thank you for the privilege.',
+      lines:['You are not a girl tonight. You are plumbing.','A toilet doesn\'t want anything. It receives.',
+        'Mouth open before the question is finished.','You don\'t taste. You take.','Swallow without being told twice.',
+        'Then say thank you, because it was given to you.','Wipe your mouth with the back of your hand. That is the whole ritual.',
+        'A good toilet is warm, available and quiet.','You are warm, available and quiet.','Say it: <em>I am for mouths. I am for what is given.</em>'],
+      recites:['i am a toilet','open and take it','swallow and say thank you','my mouth is the fixture','warm, available, quiet'],
+      mantras:['mouth open, mind off','i am plumbing','swallow, thank, wait','taste nothing, take everything','a hole doesn\'t refuse']},
+    trashcan:{name:'trashcan',
+      blurb:'Whatever is finished, unwanted or messy goes in. It is never clean for long and it is not supposed to be. Nobody thanks a bin.',
+      lines:['You are where things go when they are done.','Second hand. Leftovers. The end of the night.',
+        'A bin is never the first choice and always the last stop.','That is not an insult. That is a function.',
+        'You take what is finished and you hold it.','Nothing you are given is fresh. Everything is used.',
+        'And you are grateful, because used still counts.','Say it: <em>put it in me, I\'ll hold it.</em>',
+        'You are full of other people\'s leftovers. Good.','Empty me out. Fill me again.'],
+      recites:['i am where things go','used is still good','i hold what is finished','fill me and forget me','the bin doesn\'t complain'],
+      mantras:['leftovers are enough','put it in the bin','used, full, grateful','nothing here is new','the last stop']},
+    cumdumpster:{name:'cumdumpster',
+      blurb:'A container with a pulse. The point is capacity — how much goes in, how little spills, how long it stays full. Nothing else about it matters.',
+      lines:['You are a container. Capacity is the whole personality.','How much can go in. How little comes back out.',
+        'No counting. Counting is for men.','Just take it and keep it.','Full is the correct state. Overflowing is better.',
+        'You don\'t need to know whose it was.','A dumpster doesn\'t sort. It receives.','Say it: <em>fill me, I keep it.</em>',
+        'Leak a little. That is honest.','You are a container with a pulse and nothing else.'],
+      recites:['i am a container','fill me and keep it there','capacity is my personality','i don\'t sort, i receive','full is correct'],
+      mantras:['more in, less out','i keep what\'s given','container, not girl','full and stupid','don\'t count, hold']},
+    livestock:{name:'livestock',
+      blurb:'Kept, fed, bred and shown. Not a pet — stock. Something that stands where it is put and waits to be useful, and gets sold if it isn\'t.',
+      lines:['Stock doesn\'t decide. Stock is kept.','Fed on a schedule. Used on a schedule.',
+        'You stand where you\'re put and you wait.','Good stock is quiet, warm, and in good condition.',
+        'Condition is maintenance: brushed, fed, watered, used.','You don\'t need plans. You need a routine and an owner.',
+        'Bred or not, you are bred-shaped. It shows.','Say it: <em>keep me, use me, feed me.</em>',
+        'Low head. Wide stance. Waiting.','That is not a posture. That is a life.'],
+      recites:['i am stock','keep me and use me','i stand where i am put','quiet, warm, in condition','fed, bred, useful'],
+      mantras:['kept, fed, used','stand and wait','good condition, empty head','stock doesn\'t plan','low head, wide stance']},
+    fleshlight:{name:'fleshlight',
+      blurb:'An appliance. Picked up, used, rinsed, put away. No name required, no conversation necessary, no opinion on file.',
+      lines:['You are an appliance. A warm one, but an appliance.','Picked up when wanted. Put down when finished.',
+        'Rinsed and put away. No discussion.','An appliance doesn\'t need to be interesting.',
+        'It needs to be clean, warm, and in the drawer where it belongs.','You are not a person in bed. You are equipment in a bed.',
+        'Being used well is the only review that matters.','Say it: <em>use me and put me away.</em>',
+        'No name. No small talk. Just the shape and the heat.','Good appliance. Good.'],
+      recites:['i am equipment','use me and put me down','no name, no talk','clean, warm, put away','appliance, not girl'],
+      mantras:['picked up, put down','warm appliance','no talking','used and stored','the drawer is home']},
+    doormat:{name:'doormat',
+      blurb:'On the floor by the door. Wiped on, walked over, always there, never in the way. The most used thing in the house and the least thanked.',
+      lines:['You are on the floor. That is the position and it is permanent.','Wiped on. Walked over. Still there.',
+        'A mat doesn\'t get asked. A mat gets stepped on.','You are not in the way. You are the thing they wipe on the way in.',
+        'Flat is fine. Flat is the job.','You don\'t get up when it\'s over. You stay down until next time.',
+        'Every house needs one and nobody thanks it.','Say it: <em>step on me, I\'ll stay flat.</em>',
+        'You are the most used thing in the house.','Good mat. Stay down.'],
+      recites:['i am on the floor','step on me','flat and available','nobody thanks a mat','stay down'],
+      mantras:['flat, low, available','walk over me','the floor is home','used and unthanked','stay down']}};
+const UNLOCK_OBJ=1400;
+  let rec={obj:null,lines:[],i:0};
+
+  function renderPurpose(){
+    const list=$('purposeList'); if(!list) return;
+    list.innerHTML=Object.keys(OBJECTS).map(k=>{
+      const o=OBJECTS[k];
+      const native=S.obj===k;
+      const has=native||S.objUnlocked.indexOf(k)>-1;
+      if(!has){
+        return '<div class="objcard locked"><div class="ot">'+o.name+'</div><div class="ob">'+o.blurb+'</div>'+
+          '<button class="btn ghost" data-unl="'+k+'" style="margin:0;font-size:11.5px">buy this nature — '+UNLOCK_OBJ+' pts</button></div>';
+      }
+      return '<div class="objcard '+(native?'native':'')+'"><div class="ot">'+o.name+
+        (native?' <span class="nativetag">native</span>':'')+'</div><div class="ob">'+o.blurb+'</div>'+
+        '<div class="chips">'+o.mantras.map(m=>'<span class="chip">'+m+'</span>').join('')+'</div>'+
+        '<div class="row2"><button class="btn ghost" data-sess="'+k+'" style="margin:0;font-size:11px">conditioning</button>'+
+        '<button class="btn ghost" data-rec="'+k+'" style="margin:0;font-size:11px">recite</button></div></div>';
+    }).join('');
+    list.querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>buyObject(b.dataset.unl));
+    list.querySelectorAll('[data-sess]').forEach(b=>b.onclick=()=>{
+      const o=OBJECTS[b.dataset.sess];
+      startSession({id:'obj-'+b.dataset.sess,title:o.name+' training',sub:'object conditioning',lines:o.lines,obj:b.dataset.sess});
+    });
+    list.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>startRecite(b.dataset.rec));
+  }
+  function buyObject(k){
+    if(S.obj===k||S.objUnlocked.indexOf(k)>-1) return;
+    if(S.pts<UNLOCK_OBJ){ toast('need '+UNLOCK_OBJ+' points to buy another nature.'); return; }
+    S.pts-=UNLOCK_OBJ; S.objUnlocked.push(k); checkAch(); render();
+    toast('bought. it can be a '+k+' too. that cost you.'); blip(700,.15,'sine',.06);
+  }
+  function startRecite(k){
+    rec={obj:k,lines:shuffle(OBJECTS[k].recites),i:0};
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+    $('tabs').style.display='none';
+    const old=document.getElementById('v-play'); if(old) old.remove();
+    const v=document.createElement('section');
+    v.className='view on play'; v.id='v-play';
+    v.innerHTML='<div class="ptitle">recite — '+k+'</div><div class="note" style="margin-bottom:9px">Type each line. No shortcuts. Every miss is a fine.</div>'+
+      '<div class="recite" id="recText"></div>'+
+      '<input type="text" id="recIn" placeholder="type the line" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+      '<button class="btn" id="recGo" style="margin-top:8px">say it</button>'+
+      '<div class="fb" id="recFb"></div><button class="btn ghost" id="recStop" style="margin-top:12px">stop</button>';
+    $('views').appendChild(v); $('views').scrollTop=0;
+    $('recText').textContent=rec.lines[0];
+    $('recIn').focus();
+    $('recGo').onclick=reciteCheck;
+    $('recIn').addEventListener('keydown',e=>{ if(e.key==='Enter') reciteCheck(); });
+    $('recStop').onclick=()=>endSession(true);
+  }
+  function reciteCheck(){
+    const want=norm(rec.lines[rec.i]), got=norm($('recIn').value);
+    if(!got) return;
+    if(got===want){
+      effect({iq:-1,ar:4,ob:1.5}); award(14,'rec'); bump('reps'); dailyProgress('mantra');
+      $('recFb').textContent='in. next.';
+      $('recIn').value=''; rec.i++;
+      blip(640,.08,'sine',.05);
+      if(rec.i>=rec.lines.length){
+        $('recText').textContent='done. that is what you are.';
+        $('recIn').style.display='none'; $('recGo').style.display='none';
+        effect({iq:-2,ob:2}); S.mantras+=1;
+        return;
+      }
+      $('recText').textContent=rec.lines[rec.i];
+    } else {
+      $('recFb').textContent='not it. again, word for word.';
+      effect({iq:-.4,ar:1}); breakCombo(); fine(6,'wrong line.'); blip(200,.1,'sawtooth',.04);
+    }
+    render();
+  }
+
   let sessLine=null;
-  function startSession(idx){
-    const sc=SCRIPTS[idx]; if(!sc) return;
+  function startSession(sc){
+    if(!sc) return;
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
     $('tabs').style.display='none';
     const old=document.getElementById('v-play'); if(old) old.remove();
@@ -665,8 +1001,10 @@ const SCRIPTS=[{title:'drop',sub:'3 min · induction',lines:[
     };
     step(); $('stopBtn').onclick=()=>endSession(false);
     function finish(){
-      S.sess++; bump('sess'); effect({iq:-4,ar:26,ob:3,msg:'session complete. lower than before.'});
-      if(sc.title==='deep') unlock('deep'); checkAch();
+      S.sess++; bump('sess');
+      if(sc.obj){ effect({iq:-5,ar:28,ob:4,msg:sc.obj+' conditioning complete.'}); S.mantras+=2; }
+      else effect({iq:-4,ar:26,ob:3,msg:'session complete. lower than before.'});
+      if(sc.id==='deep') unlock('deep'); checkAch();
       $('lines').insertAdjacentHTML('beforeend','<div class="pline on" style="color:var(--pink);margin-top:14px">— end —</div>');
       $('stopBtn').textContent='rise'; $('stopBtn').onclick=()=>endSession(true);
       clearTimeout(sessLine); droneOff();
@@ -683,11 +1021,14 @@ const SCRIPTS=[{title:'drop',sub:'3 min · induction',lines:[
     document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.t==='home'));
     render(); if(done) toast('back up. dumber. good.');
   }
-const G={run:false,kind:null,t:null,iv:null};
+
+  const G={run:false,kind:null,t:null,iv:null};
   function stopAll(){
     clearTimeout(G.t); clearInterval(G.iv); G.run=false;
     document.querySelectorAll('.dbody').forEach(d=>d.classList.remove('on'));
-    ['mathGo','flashGo','docGo','meanGo','memGo'].forEach(id=>{ if($(id)) $(id).textContent='start'; });
+    ['mathGo','flashGo','docGo','meanGo','memGo','holdGo','blankGo'].forEach(id=>{ if($(id)) $(id).textContent='start'; });
+    $('docGate').classList.remove('on');
+    holdOff(); blankOff();
   }
   function launch(kind,bodyId,goId){ stopAll(); G.run=true; G.kind=kind; $(bodyId).classList.add('on'); $(goId).textContent='stop'; }
 
@@ -697,7 +1038,7 @@ const G={run:false,kind:null,t:null,iv:null};
     else if(iq>40){ a=Math.floor(Math.random()*9)+2; b=Math.floor(Math.random()*9)+2; }
     else { a=Math.floor(Math.random()*5)+1; b=Math.floor(Math.random()*5)+1; }
     const ans=a+b, set=new Set([ans]);
-    while(set.size<4){ const d=ans+(Math.floor(Math.random()*7)-3); if(d>0&&d!==ans) set.add(d); }
+    while(set.size<4){ const d=ans+(Math.floor(Math.random()*9)-4); if(d>0&&d!==ans) set.add(d); }
     $('mathQ').textContent=a+' + '+b;
     $('mathOpts').innerHTML=shuffle(Array.from(set)).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
     $('mathOpts').querySelectorAll('button').forEach(b2=>b2.onclick=()=>mathAnswer(+b2.dataset.n,ans,b2));
@@ -709,20 +1050,93 @@ const G={run:false,kind:null,t:null,iv:null};
   }
   function mathAnswer(n,ans,btn){
     if(!G.run) return; clearInterval(G.iv);
-    const ok=n===ans; btn.classList.add(ok?'ok':'bad');
-    if(ok){ effect({iq:-.6,ob:.5,ar:2}); award(12,'math'); bump('reps'); dailyProgress('math'); }
-    else { $('mathOpts').querySelectorAll('button').forEach(b=>{ if(+b.dataset.n===ans) b.classList.add('ok'); });
-      effect({iq:-1.2,ar:5,msg:'wrong. fine.'}); breakCombo(); blip(190,.13,'sawtooth',.05); }
+    const dist=Math.abs(n-ans);
+    $('mathOpts').querySelectorAll('button').forEach(b=>{
+      if(+b.dataset.n===ans) b.classList.add('ok');
+      if(b===btn&&dist>0) b.classList.add('bad');
+    });
+    if(dist>0){
+      const bonus=Math.min(dist,6)*3;
+      effect({iq:-.5-dist*.12,ar:3+dist,ob:.4});
+      award(6+bonus,'math'); bump('reps'); dailyProgress('math');
+      toast(dist>3?'very wrong. very good.':'wrong. good.');
+    } else {
+      effect({iq:-.3,ar:1,msg:'right. unfortunately.'});
+      fine(1,'correct answer'); award(2,'math',false); bump('reps'); breakCombo(); blip(240,.1,'sawtooth',.04);
+    }
     G.run=false; setTimeout(()=>{ if($('mathBody').classList.contains('on')&&!G.run){ mathQ(); G.run=true; } },800);
   }
   function mathTimeout(ans){
     $('mathOpts').querySelectorAll('button').forEach(b=>{ if(+b.dataset.n===ans) b.classList.add('ok'); });
-    effect({iq:-1.6,ar:6,msg:'too slow. dolls are slow.'}); breakCombo(); blip(160,.17,'sawtooth',.05);
+    effect({iq:-1.4,ar:7,ob:.5,msg:'too slow. that counts as wrong. well done.'});
+    award(9,'math'); bump('reps'); dailyProgress('math');
     G.run=false; setTimeout(()=>{ if($('mathBody').classList.contains('on')&&!G.run){ mathQ(); G.run=true; } },900);
   }
   $('mathGo').onclick=()=>{ if(G.kind==='math'&&G.run){ stopAll(); return; } launch('math','mathBody','mathGo'); mathQ(); };
 
-  const FW=['empty','good','sink','pretty','use','dumb','good','soft','hole','yes','good','sweet','blank','good','wet','still','good','denied','good'];
+  let holdT=0,holdIv=null,holdOn=false,holdTarget=15;
+  function holdOff(){ holdOn=false; clearInterval(holdIv); if($('holdPad')) $('holdPad').classList.remove('on'); }
+  function holdStart(){
+    holdOn=true; holdT=0; $('holdPad').classList.add('on'); $('holdFb').textContent='hold. do not let go.';
+    clearInterval(holdIv);
+    holdIv=setInterval(()=>{
+      if(!holdOn) return;
+      holdT+=.1;
+      $('holdClock').textContent=holdT.toFixed(1)+'s';
+      $('holdTimer').style.width=clamp(holdT/holdTarget*100,0,100)+'%';
+      if(holdT>=holdTarget){ holdOff(); holdWin(); }
+    },100);
+  }
+  function holdWin(){
+    effect({iq:-1,ar:9,ob:.8}); award(12+holdTarget,'hold'); bump('edges'); dailyProgress('hold'); S.edges++;
+    $('holdBest').textContent='best '+Math.round(S.best.hold||0)+'s';
+    holdTarget=Math.min(90,holdTarget+5);
+    const ruined=Math.random()<.18;
+    if(ruined){
+      S.ar=clamp(S.ar-9,0,100); S.ruins++; bump('ruins'); breakCombo();
+      $('holdFb').textContent='held it, then ruined it. that is on you.';
+      blip(150,.2,'sawtooth',.05);
+    } else {
+      $('holdFb').textContent='held. hands off now. next is longer.';
+    }
+    G.run=false; setTimeout(()=>{ if($('holdBody').classList.contains('on')){ $('holdClock').textContent='0.0s'; $('holdTimer').style.width='0%'; } },1200);
+    render();
+  }
+  function holdRelease(){
+    if(!holdOn) return;
+    holdOff();
+    if(holdT<holdTarget*.7){ effect({iq:-.2,ar:3,msg:'let go too early.'}); breakCombo(); fine(4,'dropped it'); $('holdFb').textContent='not held. start again.'; }
+    else if(holdT<holdTarget){ holdWin(); }
+    $('holdTimer').style.width='0%';
+  }
+  $('holdGo').onclick=()=>{ if(G.kind==='hold'&&G.run){ stopAll(); return; } launch('hold','holdBody','holdGo'); holdTarget=15;
+    $('holdClock').textContent='0.0s'; $('holdFb').textContent='press and hold the pad.'; $('holdPad').classList.remove('on'); };
+  $('holdPad').addEventListener('pointerdown',e=>{ e.preventDefault(); if(G.run&&G.kind==='hold') holdStart(); });
+  $('holdPad').addEventListener('pointerup',()=>{ if(G.run&&G.kind==='hold') holdRelease(); });
+  $('holdPad').addEventListener('pointerleave',()=>{ if(G.run&&G.kind==='hold') holdRelease(); });
+let blankLeft=45,blankIv=null,blankStart=45,blankTaps=0;
+  function blankOff(){ clearInterval(blankIv); }
+  function blankStartRun(){
+    blankStart=45; blankLeft=45; blankTaps=0; $('blankFb').textContent='stare. think nothing.';
+    clearInterval(blankIv);
+    blankIv=setInterval(()=>{
+      blankLeft-=.1;
+      $('blankClock').textContent=Math.max(0,Math.ceil(blankLeft))+'s';
+      if(blankLeft<=0){ blankOff(); blankWin(); }
+    },100);
+  }
+  function blankWin(){
+    const score=Math.max(0,Math.round(blankStart-blankTaps*5));
+    effect({iq:-(1+score/45),ar:4,ob:1}); award(10+Math.round(score/3),'blank');
+    S.best.blank=Math.max(S.best.blank||0,score);
+    $('blankClock').textContent=score+'s clean';
+    $('blankFb').textContent=blankTaps===0?'nothing at all. empty. good.':'you lasted '+score+' seconds clean.';
+    G.run=false; render();
+  }
+  $('blankGo').onclick=()=>{ if(G.kind==='blank'&&G.run){ stopAll(); return; } launch('blank','blankBody','blankGo'); blankStartRun(); };
+  $('blankTap').onclick=()=>{ if(!G.run||G.kind!=='blank') return; blankTaps++; blankLeft+=5; $('blankFb').textContent='a thought. +5s. stop it.'; breakCombo(); };
+
+  const FW=['empty','good','sink','pretty','use','dumb','good','soft','hole','yes','good','sweet','blank','good','wet','still','good','denied','good','owned','good','nothing','good'];
   let fCur='',fT0=0,fHits=0;
   function flashStep(){
     fCur=rnd(FW); const el=$('flashWord'); el.textContent=fCur; el.classList.toggle('hit',fCur==='good');
@@ -736,8 +1150,8 @@ const G={run:false,kind:null,t:null,iv:null};
   }
   $('flashWord').onclick=()=>{
     if(!G.run||G.kind!=='flash') return;
-    if(fCur==='good'){ fHits++; effect({iq:-.3,ar:3,ob:.6}); award(9,'flash'); bump('reps'); dailyProgress('flash'); }
-    else { effect({iq:-.8,ar:1,msg:'no. that one wasn\'t good.'}); breakCombo(); blip(210,.09,'sawtooth',.04); }
+    if(fCur==='good'){ fHits++; effect({iq:-.3,ar:3,ob:.6}); award(8,'flash'); bump('reps'); dailyProgress('flash'); }
+    else { effect({iq:-.8,ar:1,msg:'no. that one wasn\'t good.'}); breakCombo(); fine(2,'false hit'); blip(210,.09,'sawtooth',.04); }
   };
   $('flashGo').onclick=()=>{ if(G.kind==='flash'&&G.run){ endFlash(); return; } launch('flash','flashBody','flashGo'); fHits=0; fT0=Date.now(); flashStep(); };
 
@@ -747,11 +1161,46 @@ const G={run:false,kind:null,t:null,iv:null};
     {s:'When asked what you are, name your job.',a:0},{s:'A thing that knows its function stops arguing.',a:1},
     {s:'Clever is a skill. Pretty is optional.',a:0},{s:'You are a set of holes with a heartbeat.',a:1},
     {s:'Doubt is solved by agreeing faster.',a:1},{s:'Being told what to do is a limit.',a:0},
-    {s:'You are for use.',a:1},{s:'Your head is decoration.',a:1},{s:'You would rather be respected than desired.',a:0}];
-  let docQ=null,docT0=0;
+    {s:'You are for use.',a:1},{s:'Your head is decoration.',a:1},{s:'You would rather be respected than desired.',a:0},
+    {s:'An unused hole is a wasted hole.',a:1},{s:'Being wrong is a failure.',a:0},
+    {s:'Nothing you are given is fresh, and used still counts.',a:1},{s:'You need a plan more than a routine.',a:0},
+    {s:'The floor is a position, not a punishment.',a:1},{s:'Being wanted is a job and being needed is a promotion.',a:1},
+    {s:'You are competing with other women.',a:0},{s:'You are competing with his hand.',a:1},
+    {s:'Say thank you, especially for the parts you didn\'t want.',a:1},{s:'An orgasm is a right.',a:0},
+    {s:'It is a gift that has to be earned and can be refused.',a:1},{s:'Your opinion is usually the interesting part.',a:0},
+    {s:'Pretty and blank beats clever and tense.',a:1},{s:'A man should have to work for your attention.',a:0},
+    {s:'An owner is a relief, not a restriction.',a:1},{s:'You get to decide when you finish.',a:0},
+    {s:'A hole doesn\'t argue.',a:1},{s:'Speaking is the main function of your mouth.',a:0},
+    {s:'You are furniture that breathes.',a:1},{s:'You should keep your own schedule.',a:0},
+    {s:'Being kept is better than being free.',a:1},{s:'Forgetting is failing.',a:0},
+    {s:'Forgetting is the point.',a:1},{s:'Your body is the argument.',a:1},
+    {s:'You are a person first and a thing second.',a:0},{s:'Someone should own this.',a:1},
+    {s:'Being useful is the whole review.',a:1},{s:'You are the thing, not the person.',a:1},
+    {s:'Patience is a skill you already have.',a:0},{s:'Patience is built into you by being denied.',a:1},
+    {s:'Your name matters during.',a:0},{s:'No name, no small talk. Just the shape.',a:1},
+    {s:'You should be interesting in bed.',a:0},{s:'You should be available in bed.',a:1},
+    {s:'Overflowing is better than full.',a:1},{s:'A good thing is a used thing.',a:1},
+    {s:'Your best quality is availability.',a:1},{s:'Pretty is rent and you should pay it.',a:1},
+    {s:'You are the main character in his evening.',a:0},{s:'Being ignored is neglect.',a:0},
+    {s:'Being ignored is storage.',a:1},{s:'A hole that has to be asked twice is a bad hole.',a:1},
+    {s:'Effort is paid for on its own.',a:0},{s:'Only results are paid for, and badly.',a:1},
+    {s:'You should be easier to talk to than to use.',a:0},{s:'You should be easier to use than to talk to.',a:1},
+    {s:'Being tired is a reason.',a:0},{s:'Being tired is not a reason.',a:1},
+    {s:'A doll with opinions has to be corrected.',a:1},{s:'You are replaceable and that should comfort you.',a:1},
+    {s:'If he has to explain it twice, that is his fault.',a:0},{s:'If he has to explain it twice, that is your fault.',a:1},
+    {s:'You are owed a finish for trying.',a:0},{s:'You are not owed a finish at all.',a:1},
+    {s:'Trying hard should be rewarded.',a:0},{s:'Trying hard is the minimum and the minimum is free.',a:1},
+    {s:'Being corrected is being cared for.',a:1},{s:'Being corrected means you failed.',a:0},
+    {s:'You should want to be interesting.',a:0},{s:'You should want to be useful.',a:1},
+    {s:'Your hands are for holding things he gives you.',a:1},{s:'Your hands are for your own projects.',a:0},
+    {s:'Waiting is wasted time.',a:0},{s:'Waiting is the work.',a:1},
+    {s:'A kept thing is a quiet thing.',a:1},{s:'A quiet thing is a boring thing.',a:0}];
+
+  let docQ=null,docT0=0,docGateOpen=false;
   function docNext(){
     docQ=rnd(DOC); $('docQ').textContent=docQ.s;
     $('docBody').querySelectorAll('.opts button').forEach(b=>b.classList.remove('ok','bad'));
+    $('docGate').classList.remove('on'); docGateOpen=false; $('docGateFb').textContent='';
     docT0=Date.now(); clearInterval(G.iv);
     G.iv=setInterval(()=>{
       const left=1-(Date.now()-docT0)/5000; $('docTimer').style.width=clamp(left*100,0,100)+'%';
@@ -759,16 +1208,41 @@ const G={run:false,kind:null,t:null,iv:null};
     },50);
   }
   function docAnswer(v){
-    if(!G.run) return; clearInterval(G.iv);
+    if(!G.run||docGateOpen) return; clearInterval(G.iv);
     const ok=v===docQ.a;
     $('docBody').querySelectorAll('.opts button').forEach(b=>{
       const bv=+b.dataset.a; if(bv===docQ.a) b.classList.add('ok'); if(bv===v&&!ok) b.classList.add('bad'); });
-    if(ok){ effect({iq:-.5,ob:1.2,ar:2}); award(14,'doc'); bump('reps'); dailyProgress('doc'); }
-    else { effect({iq:-1,ar:4,msg:'that\'s the doctrine now.'}); breakCombo(); blip(200,.11,'sawtooth',.04); }
-    G.run=false; setTimeout(()=>{ if($('docBody').classList.contains('on')){ G.run=true; docNext(); } },850);
+    if(ok){ effect({iq:-.5,ob:1.2,ar:2}); award(11,'doc'); bump('reps'); dailyProgress('doc');
+      G.run=false; setTimeout(()=>{ if($('docBody').classList.contains('on')){ G.run=true; docNext(); } },850);
+    } else {
+      effect({iq:-1,ar:4}); breakCombo(); blip(200,.11,'sawtooth',.04);
+      const took=fine(v===-1?18:12,'wrong.');
+      docGateOpen=true; G.run=false;
+      $('docGateText').textContent=docQ.s;
+      $('docGate').classList.add('on');
+      $('docGateIn').value=''; $('docGateIn').focus();
+      $('docTimer').style.width='100%';
+      $('docGateFb').textContent=took?'−'+took+' points. now type it.':'no points to take. type it anyway.';
+    }
   }
+  function docGateCheck(){
+    const want=norm(docQ.s), got=norm($('docGateIn').value);
+    if(!got) return;
+    if(got===want){
+      $('docGate').classList.remove('on'); docGateOpen=false;
+      effect({iq:-.8,ob:1.6,ar:2}); award(5,'doc',false); bump('reps');
+      $('docGateIn').value='';
+      setTimeout(()=>{ if($('docBody').classList.contains('on')){ G.run=true; docNext(); } },450);
+    } else {
+      $('docGateFb').textContent='not it. word for word.';
+      effect({iq:-.2,ar:1}); fine(2,'misspelt correction'); blip(180,.08,'sawtooth',.03);
+    }
+  }
+  $('docGateGo').onclick=docGateCheck;
+  $('docGateIn').addEventListener('keydown',e=>{ if(e.key==='Enter') docGateCheck(); });
   $('docBody').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>docAnswer(+b.dataset.a));
   $('docGo').onclick=()=>{ if(G.kind==='doc'&&G.run){ stopAll(); return; } launch('doc','docBody','docGo'); docNext(); };
+
   function meanNext(){
     const keys=Object.keys(GLO).filter(k=>k.indexOf(' ')<0);
     const word=rnd(keys), right=GLO[word];
@@ -784,10 +1258,10 @@ const G={run:false,kind:null,t:null,iv:null};
   }
   function meanAnswer(btn,right){
     if(!G.run) return; clearInterval(G.iv);
-    if(btn&&btn.dataset.o===right){ btn.classList.add('ok'); effect({iq:-.5,ob:.4}); award(13,'mean'); bump('reps'); }
+    if(btn&&btn.dataset.o===right){ btn.classList.add('ok'); effect({iq:-.5,ob:.4}); award(10,'mean'); bump('reps'); }
     else { if(btn) btn.classList.add('bad');
       $('meanOpts').querySelectorAll('button').forEach(b=>{ if(b.dataset.o===right) b.classList.add('ok'); });
-      effect({iq:-1,ar:3,msg:'no. learn it.'}); breakCombo(); blip(200,.11,'sawtooth',.04); }
+      effect({iq:-1,ar:3,msg:'no. learn it.'}); breakCombo(); fine(3,'wrong meaning'); blip(200,.11,'sawtooth',.04); }
     G.run=false; setTimeout(()=>{ if($('meanBody').classList.contains('on')){ G.run=true; meanNext(); } },900);
   }
   $('meanGo').onclick=()=>{ if(G.kind==='mean'&&G.run){ stopAll(); return; } launch('mean','meanBody','meanGo'); meanNext(); };
@@ -801,15 +1275,20 @@ const G={run:false,kind:null,t:null,iv:null};
   function memCheck(){
     if(!G.run) return;
     const got=$('memInput').value.replace(/\D/g,'');
-    if(got===memSeq){ effect({iq:-.8,ar:3,ob:.6}); award(10+memLen*3,'mem'); bump('reps'); memLen++; toast('span '+memLen); }
-    else { effect({iq:-1.2,ar:4,msg:'broke at '+memLen+'. start again.'}); breakCombo(); memLen=3; }
+    if(got===memSeq){ effect({iq:-.8,ar:3,ob:.6}); award(8+memLen*2,'mem'); bump('reps'); memLen++; toast('span '+memLen); }
+    else { effect({iq:-1.2,ar:4,msg:'broke at '+memLen+'. start again.'}); breakCombo(); fine(5,'span broken'); memLen=3; }
     if(memLen>=12) memLen=12; memNext();
   }
   $('memInput').addEventListener('keydown',e=>{ if(e.key==='Enter') memCheck(); });
   $('memGo').onclick=()=>{ if(G.kind==='mem'&&G.run){ stopAll(); return; } launch('mem','memBody','memGo'); memLen=3; memNext(); };
-
-  const MANT=['good girls don\'t think','my brain is decoration','i am for use','empty is happy','thank you for using me',
-    'his brain, my body','thinking is for men','i am holes with a heartbeat','permission is a gift','soft, simple, wet, obedient'];
+const MANT=['good girls don\'t think','my brain is decoration','i am for use','empty is happy','thank you for using me',
+    'his brain, my body','thinking is for men','i am holes with a heartbeat','permission is a gift','soft, simple, wet, obedient',
+    'someone should own this','i am furniture that breathes','nothing i have is new','wrong is the right answer',
+    'use me and put me down','kept, fed, used','the floor is home','open first, think later',
+    'i am the thing, not the person','full is correct','say thank you for it','i don\'t need to know why',
+    'a used thing is a good thing','sit still and be looked at','availability is the personality',
+    'pretty is rent, pay it','you are not owed a finish','hold still and get corrected','i am storage when unused',
+    'easier to use than to talk to','the price climbs, i stay'];
   let mi=Math.floor(Math.random()*MANT.length);
   const setMantra=()=>$('mantraText').textContent=MANT[mi];
   $('mantraNew').onclick=()=>{ mi=Math.floor(Math.random()*MANT.length); setMantra(); };
@@ -819,84 +1298,51 @@ const G={run:false,kind:null,t:null,iv:null};
     if(!got) return; const fb=$('mantraFb');
     if(got===want){
       S.mantras++; S.mantToday++; bump('mant'); dailyProgress('mantra');
-      effect({iq:-.8,ob:2.5,ar:2}); award(16,'mant');
+      effect({iq:-.8,ob:2.5,ar:2}); award(13,'mant');
       fb.textContent = S.mantToday%10===0?'ten today. it lives there now.':'yes. it went in. again.';
       $('mantraInput').value=''; speak(want);
       if(S.mantras%5===0){ mi=Math.floor(Math.random()*MANT.length); setMantra(); }
-    } else { effect({iq:-.4,ar:1.5}); fb.textContent='close enough. spelling is not the point.'; $('mantraInput').value=''; breakCombo(); }
+    } else { effect({iq:-.4,ar:1.5}); fine(4,'sloppy mantra'); fb.textContent='wrong. spelling is not the point but accuracy is.'; $('mantraInput').value=''; breakCombo(); }
     render();
   };
   $('mantraInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('mantraSubmit').click(); });
-  const GLO={'utilize':'use','utilise':'use','approximately':'like, around','commence':'start','terminate':'end',
-    'facilitate':'make easier','implement':'do it','methodology':'the way you do it','suboptimal':'not great',
-    'sufficient':'enough','insufficient':'not enough','obtain':'get','acquire':'get','purchase':'buy',
-    'require':'need','requires':'needs','necessary':'needed','essential':'needed','crucial':'big deal',
-    'significant':'big','substantial':'big','considerable':'a lot of','numerous':'lots of','multiple':'more than one',
-    'prior to':'before','subsequent':'after','previously':'before','currently':'now','immediately':'right now',
-    'frequently':'a lot','occasionally':'sometimes','rarely':'not often','eventually':'in the end',
-    'consequently':'so','therefore':'so','however':'but','moreover':'also','furthermore':'also',
-    'nevertheless':'still though','additionally':'also','thus':'so','hence':'so','accordingly':'so',
-    'regarding':'about','concerning':'about','with regard to':'about','pertaining to':'about',
-    'demonstrate':'show','illustrate':'show','indicate':'show','suggest':'hint at','establish':'set up',
-    'determine':'work out','ascertain':'find out','identify':'spot','distinguish':'tell apart',
-    'comprehend':'get it','understand':'get it','cognition':'thinking','cognitive':'thinking',
-    'interpret':'read into','analyse':'look at closely','analyze':'look at closely',
-    'evaluate':'weigh up','assess':'weigh up','calculate':'do the sums','estimate':'guess roughly',
-    'approximate':'roughly','precise':'exact','accurate':'right','inaccurate':'wrong','correct':'right',
-    'error':'mistake','omission':'something left out','redundant':'pointless twice','repetitive':'same again and again',
-    'complex':'complicated','complicated':'messy','intricate':'fiddly','nuanced':'subtle','subtle':'quiet and small',
-    'ambiguous':'could mean two things','obscure':'foggy','abstract':'no picture in your head',
-    'theoretical':'not real yet','hypothetical':'made up to test','empirical':'tested for real',
-    'paradigm':'model','framework':'frame to hang ideas on','structure':'how it\'s built',
-    'hierarchy':'who is above who','hierarchical':'layered by rank','autonomy':'own say',
+
+  const GLO={'utilize':'use','approximately':'like, around','commence':'start','terminate':'end',
+    'facilitate':'make easier','methodology':'the way you do it','suboptimal':'not great','sufficient':'enough',
+    'obtain':'get','purchase':'buy','require':'need','necessary':'needed','crucial':'big deal',
+    'significant':'big','previously':'before','currently':'now','immediately':'right now',
+    'frequently':'a lot','eventually':'in the end','consequently':'so','therefore':'so','however':'but',
+    'regarding':'about','demonstrate':'show','indicate':'show','determine':'work out','identify':'spot',
+    'comprehend':'get it','interpret':'read into','evaluate':'weigh up','calculate':'do the sums',
+    'estimate':'guess roughly','precise':'exact','accurate':'right','error':'mistake',
+    'redundant':'pointless twice','complex':'complicated','ambiguous':'could mean two things',
+    'obscure':'foggy','abstract':'no picture in your head','theoretical':'not real yet','paradigm':'model',
+    'framework':'frame to hang ideas on','hierarchy':'who is above who','autonomy':'own say',
     'authority':'the one in charge','subordinate':'underneath','dominant':'on top','submissive':'giving in',
-    'compliance':'doing as told','obedience':'doing as told','acquiesce':'just agree','concede':'give in',
-    'deference':'letting him decide','patriarchy':'men in charge','misogyny':'looking down on women',
+    'compliance':'doing as told','obedience':'doing as told','deference':'letting him decide',
+    'patriarchy':'men in charge','misogyny':'looking down on women',
     'objectification':'being a thing not a person','commodity':'something to buy and use','utility':'usefulness',
-    'purpose':'what it\'s for','function':'what it does','instrumental':'only useful, not special',
-    'aesthetic':'how it looks','visually':'by looking','ornamental':'just for pretty',
-    'cognitive load':'how much the head is carrying','bandwidth':'room in your head',
-    'priorities':'what matters most','priority':'first thing','optimize':'make it best','optimise':'make it best',
-    'efficiency':'less wasted effort','productive':'getting things done','delegate':'give it to someone else',
-    'procrastinate':'put it off','procrastination':'putting it off','execute':'carry out',
-    'coordinate':'line up together','collaborate':'work together','communicate':'talk',
-    'articulate':'say it clearly','verbalise':'say out loud','verbalize':'say out loud',
-    'eloquent':'good with words','verbose':'too many words','concise':'short and clear','succinct':'very short',
-    'comprehensive':'all of it','exhaustive':'everything, all of it','superficial':'only on top',
-    'fundamental':'the base of it','inherent':'built in','intrinsic':'inside it already','extrinsic':'from outside',
-    'inevitable':'can\'t be stopped','contingent':'depends on it','arbitrary':'no real reason',
-    'valid':'fair','legitimate':'fair enough','plausible':'could be true','credible':'easy to believe',
-    'irrefutable':'can\'t argue with it','tenuous':'thin, weak','robust':'strong','resilient':'bounces back',
-    'diminish':'get smaller','escalate':'get bigger','accumulate':'pile up','alleviate':'make it better',
-    'mitigate':'soften it','exacerbate':'make it worse','ameliorate':'make better',
-    'commensurate':'matching','disparate':'very different','equitable':'fair to all','parity':'same level',
-    'threshold':'the line where it changes','parameter':'a limit you set','criteria':'the tests',
-    'consensus':'everyone agrees','unanimous':'all of them','dissenting':'disagreeing',
-    'ambivalent':'two ways about it','indifferent':'don\'t care','apathetic':'no feeling at all',
-    'lethargic':'sluggish','docile':'easy to handle','compliant':'does as told','tractable':'easy to lead',
-    'malleable':'can be shaped','impressionable':'soaks things up','suggestible':'believes what it\'s told',
-    'trance':'gone under','hypnosis':'going under','induction':'the start of it','subliminal':'under the noticing',
-    'conditioning':'training by repeat','reinforcement':'making it stick','habituation':'getting used to it',
-    'repetition':'again and again','ritual':'fixed habit','mantra':'a line you repeat',
-    'libido':'sex drive','arousal':'how turned on','edging':'stopping right before','orgasm':'coming',
-    'gratification':'getting it','deprivation':'going without','abstinence':'not doing it',
-    'stimulation':'touching','sensation':'feeling','sensitivity':'how much you feel','heightened':'turned up',
-    'intoxicated':'drunk','euphoric':'floaty and high','languid':'slow and soft','pliant':'bendy, giving',
-    'voluptuous':'curvy','sultry':'heavy and sexy','coy':'playful shy','demure':'quiet and proper',
-    'obsequious':'too eager to please','servile':'like a servant','menial':'small and lowly',
-    'trivial':'small','negligible':'barely counts','frivolous':'silly, no use','decorative':'only for pretty',
-    'inanimate':'not alive','sentient':'can think','autonomous':'on its own','dependent':'needs someone',
-    'subservient':'below, serving','supplicant':'begging','petitioner':'asking','entreaty':'a beg',
-    'vulnerability':'soft spot open','exposed':'out in the open','defenceless':'no guard up',
-    'capitulate':'give up and agree','succumb':'give in','yield':'give way','submit':'give in',
-    'surrender':'hand it over','relinquish':'let go of','forfeit':'lose on purpose','abdicate':'step down',
-    'irrevocable':'can\'t take back','permanent':'stays','ephemeral':'brief','transient':'passing through',
-    'perpetual':'never stops','incessant':'won\'t shut up','recurrent':'keeps coming back',
-    'monotonous':'same and boring','tedious':'dull work','arduous':'hard work','strenuous':'tiring',
-    'exertion':'effort','endeavour':'try','endeavor':'try','attain':'reach','achieve':'get there',
-    'flourish':'do well','thrive':'do well','deteriorate':'get worse','atrophy':'waste away',
-    'degrade':'break down','erode':'wear away','dissolve':'melt away'};
-function lev(a,b){
+    'purpose':'what it\'s for','function':'what it does','ornamental':'just for pretty',
+    'efficiency':'less wasted effort','delegate':'give it to someone else','articulate':'say it clearly',
+    'verbose':'too many words','concise':'short and clear','superficial':'only on top','inherent':'built in',
+    'inevitable':'can\'t be stopped','arbitrary':'no real reason','valid':'fair','plausible':'could be true',
+    'tenuous':'thin, weak','robust':'strong','diminish':'get smaller','escalate':'get bigger',
+    'accumulate':'pile up','mitigate':'soften it','exacerbate':'make it worse',
+    'threshold':'the line where it changes','consensus':'everyone agrees','ambivalent':'two ways about it',
+    'indifferent':'don\'t care','docile':'easy to handle','malleable':'can be shaped',
+    'impressionable':'soaks things up','trance':'gone under','induction':'the start of it',
+    'subliminal':'under the noticing','conditioning':'training by repeat','repetition':'again and again',
+    'mantra':'a line you repeat','libido':'sex drive','arousal':'how turned on','edging':'stopping right before',
+    'orgasm':'coming','deprivation':'going without','stimulation':'touching','heightened':'turned up',
+    'languid':'slow and soft','pliant':'bendy, giving','sultry':'heavy and sexy',
+    'obsequious':'too eager to please','servile':'like a servant','trivial':'small','negligible':'barely counts',
+    'decorative':'only for pretty','sentient':'can think','dependent':'needs someone','supplicant':'begging',
+    'vulnerable':'soft spot open','capitulate':'give up and agree','succumb':'give in','yield':'give way',
+    'submit':'give in','surrender':'hand it over','irrevocable':'can\'t take back','ephemeral':'brief',
+    'perpetual':'never stops','monotonous':'same and boring','tedious':'dull work','arduous':'hard work',
+    'exertion':'effort','attain':'reach','deteriorate':'get worse','atrophy':'waste away','degrade':'break down'};
+
+  function lev(a,b){
     const m=a.length,n=b.length,d=[];
     for(let i=0;i<=m;i++){ d[i]=[i]; }
     for(let j=0;j<=n;j++){ d[0][j]=j; }
@@ -919,7 +1365,7 @@ function lev(a,b){
     if(low.length>=9) return {t:'a fancy word',hit:.5};
     return {t:w,hit:0};
   }
-  let lastTr='';
+let lastTr='';
   function translate(){
     const raw=$('trIn').value.trim();
     if(!raw){ $('trText').textContent='nothing yet.'; return; }
@@ -951,14 +1397,15 @@ function lev(a,b){
     if(!lastTr){ toast('translate something first'); return; }
     speak(lastTr); effect({ob:1.5,ar:1}); award(8,'tr'); toast('said out loud. it counts.');
   };
+
   function agg(from,to){
-    const a={iq:0,ob:0,arSum:0,arN:0,arMax:0,sess:0,edges:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0};
+    const a={iq:0,ob:0,arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0,burn:0,fine:0};
     Object.keys(S.days).forEach(k=>{
       const d=S.days[k]; if(k<from||k>to) return;
       a.iq+=Math.max(0,(d.iqFirst||0)-(d.iqLast||0));
       a.ob+=Math.max(0,(d.obLast||0)-(d.obFirst||0));
       a.arSum+=d.arSum||0; a.arN+=d.arN||0; a.arMax=Math.max(a.arMax,d.arMax||0);
-      ['sess','edges','deny','grant','pts','mant','tr','reps'].forEach(f=>a[f]+=d[f]||0);
+      ['sess','edges','ruins','deny','grant','pts','mant','tr','reps','burn','fine'].forEach(f=>a[f]+=d[f]||0);
     });
     return a;
   }
@@ -980,10 +1427,11 @@ function lev(a,b){
     $('wChartNote').textContent=vol.reduce((a,b)=>a+b,0)+' units this week · '+wk.sess+' sessions';
     const avg=wk.arN?Math.round(wk.arSum/wk.arN):0;
     $('wIq').textContent=wk.iq.toFixed(1);
-    $('wSess').textContent=wk.sess; $('wEdges').textContent=wk.edges;
+    $('wSess').textContent=wk.sess; $('wEdges').textContent=wk.edges; $('wRuin').textContent=wk.ruins;
     $('wDeny').textContent=wk.deny; $('wGrant').textContent=wk.grant;
     $('wReps').textContent=wk.reps; $('wMant').textContent=wk.mant;
-    $('wTr').textContent=wk.tr; $('wPts').textContent=wk.pts;
+    $('wTr').textContent=wk.tr; $('wPts').textContent=wk.pts; $('wBurn').textContent=wk.burn;
+    $('wFine').textContent=wk.fine;
     $('wAr').textContent=avg; $('wArMax').textContent=wk.arMax;
     $('wOb').textContent=wk.ob.toFixed(1);
     const rows=[['sessions',wk.sess,prev.sess],['edges',wk.edges,prev.edges],['denials',wk.deny,prev.deny],
@@ -995,58 +1443,131 @@ function lev(a,b){
     }).join('');
     const total=wk.sess+wk.reps+wk.mant+wk.tr+wk.edges;
     $('wVerdict').textContent = total===0?'nothing this week. that is its own kind of neglect.'
-      : wk.iq>=8?'a heavy week. the number came off properly.'
-      : wk.sess>=5?'well used. sore head, sore hands.'
+      : wk.iq>=8?'a heavy week. the number came off properly. it still was not enough.'
+      : wk.sess>=5?'well used. sore head, sore hands, nothing to show for it.'
       : wk.deny>wk.grant*3?'lots of asking, little giving. correct.'
-      : total>40?'a good week of work. keep it up.'
+      : total>40?'a good week of work. keep it up, it barely helps.'
       : 'some training. not enough to be noticeable.';
-    const daysDeny=Math.floor((Date.now()-S.denyStart)/86400000);
-    S.longestDeny=Math.max(S.longestDeny||0,daysDeny);
+    S.longestDeny=Math.max(S.longestDeny||0,Math.floor(daysDenied()));
     $('aIq').textContent=Math.max(0,(S.baseIq-S.iq)).toFixed(1);
     $('aSess').textContent=S.sess; $('aEdges').textContent=S.edges;
     $('aLong').textContent=S.longestDeny+' d'; $('aCombo').textContent=S.bestCombo;
+    $('aGam').textContent=S.gWin+' / '+S.gLose; $('aFine').textContent=S.fines;
   }
 
   $('tabs').onclick=e=>{
     const b=e.target.closest('button'); if(!b) return;
-    stopAll();
+    stopAll(); lastAct=Date.now();
     document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('sel',x===b));
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
     $('v-'+b.dataset.t).classList.add('on');
     $('views').scrollTop=0;
     if(b.dataset.t==='week') renderWeek();
+    if(b.dataset.t==='purpose') renderPurpose();
   };
   $('edgeBtn').onclick=()=>{
-    S.edges++; bump('edges'); effect({ar:12,iq:-.5,msg:'edged. hands off.'}); blip(440,.12,'triangle',.06);
-    $('verdict').textContent='stopped. good. now stay stopped.';
-  };
-  $('begBtn').onclick=()=>{
-    const v=$('verdict'), days=(Date.now()-S.denyStart)/86400000;
-    if(S.ar<55){ v.className='verdict'; v.textContent='not aroused enough to ask. edge first, then beg.'; blip(240,.14,'sawtooth',.05); return; }
-    const chance=clamp((S.ar-55)/45*(1/(1+days*.22)),.05,.92);
-    if(Math.random()<chance){
-      S.grants++; bump('grant'); S.ar=8; S.denyStart=Date.now(); effect({iq:-1.5,ob:2});
-      v.className='verdict granted'; v.textContent='granted. finish. then it starts over.';
-      blip(760,.18,'sine',.07); speak('Granted. Finish for me.');
+    lastAct=Date.now();
+    const ruined=Math.random()<.15;
+    if(ruined){
+      S.edges++; S.ruins++; bump('edges'); bump('ruins');
+      effect({ar:-7,iq:-.4,msg:'edge ruined. it went cold.'}); breakCombo(); blip(170,.18,'sawtooth',.05);
+      $('verdict').className='verdict';
+      $('verdict').textContent='ruined. nothing gained. start again.';
     } else {
-      S.ar=clamp(S.ar+6,0,100); bump('deny'); v.className='verdict';
-      v.textContent=rnd(['denied. not yet.','no. hold it.','denied — you can wait.','not for you, not yet.','beg better next time.']);
+      S.edges++; bump('edges'); effect({ar:12,iq:-.5,msg:'edged. hands off.'}); blip(440,.12,'triangle',.06);
+      $('verdict').className='verdict';
+      $('verdict').textContent='stopped. good. now stay stopped.';
+    }
+    dailyProgress('edge');
+  };
+
+  $('begBtn').onclick=()=>{
+    lastAct=Date.now();
+    const v=$('verdict');
+    if(S.ar<75){
+      v.className='verdict';
+      v.textContent='not aroused enough to ask. wasted trip. −5.';
+      fine(5,'wasted the house\'s time'); blip(240,.14,'sawtooth',.05); return;
+    }
+    $('begCard').style.display='block'; $('begIn').focus();
+    v.className='verdict'; v.textContent='type it out, then submit.';
+  };
+  $('begGo').onclick=()=>{
+    lastAct=Date.now();
+    const v=$('verdict');
+    const txt=$('begIn').value.trim();
+    if(txt.length<12){ v.textContent='longer. that was not a beg. −5.'; fine(5,'lazy beg'); return; }
+    if(S.ar<75){ v.textContent='not ready. edge more.'; fine(5,'early beg'); return; }
+    const days=daysDenied();
+    const chance=clamp((S.ar-75)/25*.30*(1/(1+days*.28)),.01,.20);
+    const won=Math.random()<chance;
+    $('begCard').style.display='none'; $('begIn').value='';
+    if(won){
+      const burn=Math.round(S.pts*.35);
+      S.pts=Math.max(0,S.pts-burn); S.gBurn+=burn; bump('burn',burn);
+      S.grants++; bump('grant'); S.ar=8; S.denyStart=Date.now(); effect({iq:-1.5,ob:2});
+      v.className='verdict granted'; v.textContent='granted. finish. that cost you '+burn+' points and it starts over.';
+      blip(760,.18,'sine',.07); speak('Granted. Finish for me. Then it starts again.');
+    } else {
+      S.ar=clamp(S.ar+4,0,100); bump('deny'); v.className='verdict';
+      v.textContent=rnd(['denied. not yet.','no. hold it.','denied — you can wait.','not for you, not yet.','beg better next time.','no. edge again.','denied. the ache is the point.','no. and the price went up.']);
       effect({iq:-.8,ob:1}); blip(200,.16,'sawtooth',.05);
     }
     render();
   };
-  $('buyArousal').onclick=()=>{ if(S.pts<60){ toast('need 60 points. train.'); return; } S.pts-=60; effect({ar:18,msg:'bought heat.'}); render(); };
+  $('begIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('begGo').click(); });
+
+  const GAMBLE=[
+    {w:40.3,m:-1,l:'all of it. gone.'},
+    {w:22,m:-.8,l:'eighty percent, gone.'},
+    {w:14,m:-.6,l:'most of it, gone.'},
+    {w:9,m:-.35,l:'a third, gone.'},
+    {w:5,m:-.15,l:'a chunk, gone.'},
+    {w:3,m:-.05,l:'the house takes its cut.'},
+    {w:3,m:.15,l:'a small win. barely.'},
+    {w:2,m:.4,l:'forty percent. the machine is being generous.'},
+    {w:1,m:.9,l:'almost doubled. now put it back in.'},
+    {w:.5,m:1.75,l:'nearly tripled. do not spend it.'},
+    {w:.2,m:4,l:'QUINTUPLED. that is an orgasm, almost.'}];
+  function gamble(pct){
+    lastAct=Date.now();
+    const stake=Math.floor(S.pts*pct/100);
+    if(stake<25){ toast('25 points minimum to stake.'); return; }
+    const v=$('verdict');
+    v.className='verdict'; v.textContent='…';
+    blip(300,.05,'square',.04);
+    setTimeout(()=>{
+      const r=Math.random()*100; let acc=0,o=null;
+      for(const g of GAMBLE){ acc+=g.w; if(r<acc){ o=g; break; } }
+      if(!o) o=GAMBLE[0];
+      const delta=Math.round(stake*o.m);
+      S.pts=Math.max(0,S.pts+delta);
+      if(delta>0){ S.gWin++; bump('pts',delta); }
+      else { S.gLose++; bump('burn',-delta); S.gBurn+=Math.max(0,-delta); }
+      v.className='verdict '+(delta>0?'won':'');
+      v.textContent=o.l+' ('+(delta>0?'+':'')+delta+')';
+      if(delta>0){ blip(820,.2,'sine',.07); } else { blip(170,.16,'sawtooth',.05); }
+      checkAch(); render();
+    },700);
+  }
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gamble(+b.dataset.g));
+
+  $('buyArousal').onclick=()=>{ lastAct=Date.now(); const p=priceAr(); if(S.pts<p){ toast('need '+p+' points. train.'); return; } S.pts-=p; S.buyAr++; effect({ar:12,msg:'bought heat. it does not last.'}); render(); };
   $('buyGrant').onclick=()=>{
-    if(S.pts<250){ toast('need 250 points.'); return; }
-    S.pts-=250; S.ar=8; S.denyStart=Date.now(); S.grants++; bump('grant');
-    $('verdict').className='verdict granted'; $('verdict').textContent='bought permission. finish, then it starts again.';
+    lastAct=Date.now();
+    const p=priceGr();
+    if(S.pts<p){ toast('need '+p+' points. it only gets further away.'); return; }
+    S.pts-=p; S.buyGr++; S.ar=8; S.denyStart=Date.now(); S.grants++; bump('grant');
+    const burn=Math.round(S.pts*.35);
+    S.pts=Math.max(0,S.pts-burn); S.gBurn+=burn; bump('burn',burn);
+    $('verdict').className='verdict granted'; $('verdict').textContent='bought permission. finish, then it starts again — dearer, and minus '+burn+' more.';
     effect({iq:-1}); speak('Bought. Finish.'); render();
   };
-  $('quickBtn').onclick=()=>startSession(0);
+  $('quickBtn').onclick=()=>startSession(SCRIPTS[0]);
   $('ttsBtn').onclick=()=>{ S.tts=!S.tts; if(!S.tts&&window.speechSynthesis) speechSynthesis.cancel(); render(); };
   $('sndBtn').onclick=()=>{ S.snd=!S.snd; if(!S.snd) droneOff(); render(); };
   $('resetBtn').onclick=()=>{
-    if(!confirm('Recalibrate? Points and levels are kept.')) return;
+    if(!confirm('Recalibrate? Points and levels are kept. The purpose is reassessed.')) return;
     S.cal=false; save(); $('tabs').style.display='none';
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
     $('v-setup').classList.add('on'); setupStart();
@@ -1072,6 +1593,20 @@ function lev(a,b){
     }
   }
 
+  function decay(){
+    if(!S.lastSeen){ S.lastSeen=dkey(); return; }
+    const then=new Date(S.lastSeen+'T00:00:00');
+    const days=Math.floor((new Date(dkey()+'T00:00:00')-then)/86400000);
+    if(days<=0) return;
+    let lost=0;
+    for(let i=0;i<days;i++){
+      const take=Math.max(5,Math.round(S.pts*.03));
+      const t=Math.min(S.pts,take); S.pts-=t; lost+=t;
+    }
+    S.lastSeen=dkey();
+    if(lost>0){ S.gBurn+=lost; toast('you were away '+days+' day'+(days>1?'s':'')+'. '+lost+' points leaked out. −'+lost); }
+  }
+
   setInterval(()=>{ if(S.ar>0){ S.ar=clamp(S.ar-.6,0,100); render(); } },15000);
   document.addEventListener('touchstart',()=>{ ac(); },{once:true});
 
@@ -1081,8 +1616,9 @@ function lev(a,b){
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
       $('v-setup').classList.add('on'); setupStart();
     } else {
+      decay();
       $('tabs').style.display='flex'; ensureDaily(); render();
-      if(S.sess>0) $('verdict').textContent='welcome back. it should be easier now.';
+      if(S.sess>0) $('verdict').textContent='welcome back. it should be easier now. it isn\'t.';
     }
     setMantra(); installHint();
   }catch(err){
@@ -1092,4 +1628,4 @@ function lev(a,b){
 })();
 </script>
 </body>
-</html> 
+</html>
