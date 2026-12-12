@@ -46,8 +46,11 @@ input:focus{outline:1px solid var(--acc)}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #14141a;font-size:13px}
 .stat b{color:var(--acc);font-weight:600}
-.center{text-align:center}
 .mono{font-size:12px;color:var(--dim);letter-spacing:.1em}
+.dcard{border:1px solid var(--line);padding:12px;margin:0 0 9px;background:#0c0c10}
+.dcard h3{margin:0 0 4px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.dcard p{margin:0 0 9px;font-size:12px;color:var(--dim);line-height:1.55}
+.dcard button{width:100%}
 </style>
 </head>
 <body>
@@ -59,15 +62,42 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <section id="v-boot" class="v on">
   <div class="card">
     <div class="lbl">boot</div>
-    <p class="note">this is not a tracker. it is a training device. it will call you <b>it</b>. you will learn to answer to it.</p>
+    <p class="note">This is not a tracker. It is a training device. It will call you <b>it</b>. You will learn to answer to it.</p>
+    <p class="note" style="margin-top:9px">The intake measures three things: how easily it gets wet, how fast it obeys, and how little it argues about what it is.</p>
   </div>
-  <div id="bootMsg"></div>
   <div class="row">
-    <button class="p g" id="bStart">begin assessment</button>
+    <button class="p g" id="bStart">begin intake</button>
   </div>
   <hr>
   <div class="row">
     <button class="g" id="bSound">sound: off</button>
+  </div>
+</section>
+
+<section id="v-intake" class="v">
+  <div class="card"><div class="lbl" id="inCount">intake</div><div id="inQ"></div></div>
+  <div id="inA" class="row"></div>
+</section>
+
+<section id="v-grade" class="v">
+  <div class="card">
+    <div class="lbl">intake result</div>
+    <div class="big" id="gLabel">—</div>
+    <div class="stat" style="margin-top:12px"><span>arousal</span><b id="gAr">0</b></div>
+    <div class="stat"><span>obedience</span><b id="gOb">0</b></div>
+    <div class="stat" style="border:0"><span>subservience</span><b id="gSub">0</b></div>
+    <p class="note" id="gNote"></p>
+  </div>
+  <div class="row"><button class="p g" id="bRules">its rules</button></div>
+</section>
+
+<section id="v-rules" class="v">
+  <div class="card"><div class="lbl" id="rCount">rules</div><h3 style="margin:0 0 7px;font-size:15px;color:var(--acc);letter-spacing:.08em" id="rTitle"></h3><p class="note" id="rBody" style="font-size:13px"></p></div>
+  <div class="row" id="rNav"><button class="p g" id="rNext">next</button></div>
+  <div id="rGate" style="display:none">
+    <div class="card"><div class="lbl">acknowledge</div><p class="note">Type it to continue.</p><p class="mono" style="color:var(--acc);font-size:13px">i am a doll</p></div>
+    <input id="rIn" autocapitalize="none" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:9px"><button class="p g" id="rSubmit">submit</button></div>
   </div>
 </section>
 
@@ -90,6 +120,8 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <div class="card">
     <div class="lbl">conditioning</div>
     <div class="stat"><span>arousal</span><b id="hAr">0</b></div>
+    <div class="stat"><span>obedience</span><b id="hOb">0</b></div>
+    <div class="stat"><span>subservience</span><b id="hSub">0</b></div>
     <div class="stat"><span>points</span><b id="hPts">0</b></div>
     <div class="stat"><span>days since orgasm</span><b id="hDays">0</b></div>
     <div class="stat"><span>level</span><b id="hLvl">0</b></div>
@@ -99,9 +131,16 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
     <button class="p g" id="bTrain">train</button>
     <button class="g" id="bDoc">doctrine</button>
   </div>
+  <div class="row" style="margin-top:8px">
+    <button class="g" id="bRules2">its rules</button>
+  </div>
 </section>
 
 <section id="v-train" class="v">
+  <div class="card">
+    <div class="lbl">training</div>
+    <p class="note">Every drill is a fixed run. A fault fines it, adds two questions, shortens the clock and thickens the conditioning behind the screen. Correct answers in the math drill count as faults. Nothing here is won.</p>
+  </div>
   <div class="card">
     <div class="lbl">run length</div>
     <div class="row">
@@ -109,7 +148,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
       <button class="g" data-n="25">25</button>
       <button class="g" data-n="50">50</button>
     </div>
-    <p class="note" style="margin:11px 0 0">a fault fines it, adds two questions, cuts the clock and deepens the conditioning. a correct answer is a fault in the math drill.</p>
+    <p class="note" id="lenNote" style="margin:10px 0 0"></p>
   </div>
   <div class="lbl">drills</div>
   <div id="drillList"></div>
@@ -133,7 +172,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <div class="card"><div class="lbl" id="dcCount">doctrine</div><div id="dcQ" style="font-size:17px;line-height:1.6"></div></div>
   <div id="dcA" class="row"></div>
   <div id="dcGate" style="display:none">
-    <div class="card"><div class="lbl err">wrong. type the statement exactly.</div><p class="note" id="dcTarget"></p></div>
+    <div class="card"><div class="lbl err">Wrong. Type the statement back exactly.</div><p class="note" id="dcTarget"></p></div>
     <input id="dcIn" autocapitalize="none" autocomplete="off" spellcheck="false">
     <div class="row" style="margin-top:9px"><button class="p g" id="dcSubmit">submit</button></div>
   </div>
@@ -156,12 +195,12 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   </div>
   <div class="card" style="margin-top:11px">
     <div class="lbl">the machine</div>
-    <p class="note">stakes a quarter of its points. the house keeps 48 of every 100. it will mostly lose.</p>
+    <p class="note">It stakes a quarter of its points. The house keeps 48 of every 100. It will mostly lose.</p>
     <button class="g d" id="bGam" style="margin-top:9px">gamble</button>
   </div>
   <div class="card">
     <div class="lbl">reassign nature</div>
-    <div class="note">3000 points. it does not get to keep the old one.</div>
+    <div class="note">3000 points. It does not get to keep the old one.</div>
     <div id="objList" style="margin-top:9px"></div>
   </div>
   <hr>
@@ -172,17 +211,19 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
   <div class="card">
     <div class="lbl">record</div>
     <div class="stat"><span>nature</span><b id="sObj">—</b></div>
+    <div class="stat"><span>intake grade</span><b id="sGrade">—</b></div>
+    <div class="stat"><span>arousal</span><b id="sAr">0</b></div>
+    <div class="stat"><span>obedience</span><b id="sOb">0</b></div>
+    <div class="stat"><span>subservience</span><b id="sSub">0</b></div>
     <div class="stat"><span>level</span><b id="sLvl">0</b></div>
     <div class="stat"><span>total earned</span><b id="sEarn">0</b></div>
     <div class="stat"><span>points</span><b id="sPts">0</b></div>
     <div class="stat"><span>orgasms</span><b id="sOrgs">0</b></div>
     <div class="stat"><span>days denied</span><b id="sDays">0</b></div>
     <div class="stat" style="border:0"><span>doctrine passed</span><b id="sDoc">0</b></div>
-    <p class="note" style="margin-top:10px">points decay 7% a day whether it trains or not.</p>
+    <p class="note" style="margin-top:10px">Points decay 7% a day whether it trains or not. Obedience and subservience slip on their own.</p>
   </div>
-  <div class="row">
-    <button class="g" id="bReset">wipe it</button>
-  </div>
+  <div class="row"><button class="g" id="bReset">wipe it</button></div>
   <hr>
   <div class="row"><button class="g" id="bBackStats">back</button></div>
 </section>
@@ -198,7 +239,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 
 <script>
 'use strict';
-const K='dollCond_v9', UNLOCK_OBJ=3000, LVLSTEP=800, DECAY=.07;
+const K='dollCond_v10', UNLOCK_OBJ=3000, LVLSTEP=800, DECAY=.07;
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const rnd=n=>Math.floor(Math.random()*n);
@@ -207,42 +248,115 @@ const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' '
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 
 const OBJECTS={
- toilet:{n:'toilet',line:'a toilet. used, flushed, forgotten.',recite:'it is a toilet. it holds what is put in it and does not comment on the taste. nobody asks how it feels. they ask whether it is free. it is cleaned when it smells and ignored when it does not. it has one job and no opinion about it.',mantras:['it is a toilet','it is for waste','it is flushed and forgotten','it holds what is put in it','it is cleaned when it smells','it has one job'],flavor:['a toilet does not get stage fright','it is not asked, it is opened','waste goes in, nothing comes out'],recites:['it is a toilet.','holes are fixtures.']},
- trashcan:{n:'trashcan',line:'a trashcan. filled, emptied, replaced.',recite:'it is a trashcan. things are thrown into it without looking. it takes wrappers and peel and whatever is finished. it is emptied when full and put back where it was. it is not expected to sort anything. it is expected to hold.',mantras:['it is a trashcan','it takes what is thrown away','it is emptied and put back','it does not sort','it is a container for leftovers','it is replaced without ceremony'],flavor:['a trashcan holds finished things','it takes what nobody wants','nothing in it is precious'],recites:['it is a trashcan.','its contents are refuse.']},
- cumdumpster:{n:'cumdumpster',line:'a cumdumpster. a container with a name.',recite:'it is a cumdumpster. it exists to receive and to keep. it is filled and left to sit. it does not spill and does not complain about the amount. it is judged on capacity and on how little it wastes. it is a dumpster first and a body second.',mantras:['it is a cumdumpster','it is a container','it is filled and left','it is judged on capacity','it wastes nothing','it is a dumpster first'],flavor:['a dumpster is not fussy','it is measured in what it holds','it keeps what is put in it'],recites:['it is a cumdumpster.','it is a container, not a person.']},
- livestock:{n:'livestock',line:'livestock. bred, fed, used.',recite:'it is livestock. it is kept for output. it is fed on a schedule and used on someone else s. it does not need to understand the reason. it needs to be healthy enough to be used again. its body is stock and its head is a feed bin.',mantras:['it is livestock','it is kept for output','it is fed on a schedule','it is used on his schedule','it is stock','it is bred to be used'],flavor:['livestock does not negotiate','it is fed so it can be used','it is a unit of production'],recites:['it is livestock.','its body is stock.']},
- fleshlight:{n:'fleshlight',line:'a fleshlight. a sleeve with a pulse.',recite:'it is a fleshlight. it is a hole in a casing. it is gripped and moved and put down wet. it has no timing of its own. it does not finish, it is finished in. when it is not in a hand it is stored in a drawer.',mantras:['it is a fleshlight','it is a hole in a casing','it is gripped and moved','it does not finish','it is finished in','it is stored in a drawer'],flavor:['a sleeve does not have opinions','it is a hole with a handle','it is put down wet'],recites:['it is a fleshlight.','it is a sleeve.']},
- doormat:{n:'doormat',line:'a doormat. stepped on, flat, present.',recite:'it is a doormat. it lies where feet land. it takes the mud so the floor stays clean. it is walked over without a glance and it does not move out of the way. it is shaken out occasionally and laid flat again.',mantras:['it is a doormat','it takes the mud','it is walked over','it does not move aside','it is shaken out and laid flat','it stays where it is put'],flavor:['a doormat is stepped on daily','it is flat by design','it is present and unnoticed'],recites:['it is a doormat.','it is stepped on.']}
+ toilet:{n:'toilet',line:'a toilet. used, flushed, forgotten.',recite:'It is a toilet. It holds what is put in it and does not comment on the taste. Nobody asks how it feels; they ask whether it is free. It is cleaned when it smells and ignored when it does not. It has one job and no opinion about it.',mantras:['it is a toilet','it is for waste','it is flushed and forgotten','it holds what is put in it','it is cleaned when it smells','it has one job']},
+ trashcan:{n:'trashcan',line:'a trashcan. filled, emptied, replaced.',recite:'It is a trashcan. Things are thrown into it without looking. It takes wrappers and peel and whatever is finished. It is emptied when full and put back where it was. It is not expected to sort anything. It is expected to hold.',mantras:['it is a trashcan','it takes what is thrown away','it is emptied and put back','it does not sort','it is a container for leftovers','it is replaced without ceremony']},
+ cumdumpster:{n:'cumdumpster',line:'a cumdumpster. a container with a name.',recite:'It is a cumdumpster. It exists to receive and to keep. It is filled and left to sit. It does not spill and does not complain about the amount. It is judged on capacity and on how little it wastes. It is a dumpster first and a body second.',mantras:['it is a cumdumpster','it is a container','it is filled and left','it is judged on capacity','it wastes nothing','it is a dumpster first']},
+ livestock:{n:'livestock',line:'livestock. bred, fed, used.',recite:'It is livestock. It is kept for output. It is fed on a schedule and used on someone else’s. It does not need to understand the reason. It needs to stay healthy enough to be used again. Its body is stock and its head is a feed bin.',mantras:['it is livestock','it is kept for output','it is fed on a schedule','it is used on his schedule','it is stock','it is bred to be used']},
+ fleshlight:{n:'fleshlight',line:'a fleshlight. a sleeve with a pulse.',recite:'It is a fleshlight. It is a hole in a casing. It is gripped and moved and put down wet. It has no timing of its own. It does not finish; it is finished in. When it is not in a hand it is stored in a drawer.',mantras:['it is a fleshlight','it is a hole in a casing','it is gripped and moved','it does not finish','it is finished in','it is stored in a drawer']},
+ doormat:{n:'doormat',line:'a doormat. stepped on, flat, present.',recite:'It is a doormat. It lies where feet land. It takes the mud so the floor stays clean. It is walked over without a glance and it does not move out of the way. It is shaken out occasionally and laid flat again.',mantras:['it is a doormat','it takes the mud','it is walked over','it does not move aside','it is shaken out and laid flat','it stays where it is put']}
 };
 const NATURES=Object.keys(OBJECTS);
 
-const DECL=[['she','it'],['her','its'],['hers','its'],['herself','itself'],['woman','object'],['girl','hole'],['brain','decoration'],['name','label'],['opinion','noise'],['taste','guess'],['thought','static'],['memory','residue'],['will','permission'],['time','waiting'],['sleep','pause'],['food','fuel'],['clothes','covering'],['mirror','inspection'],['phone','leash'],['voice','sound'],['mouth','hole'],['hands','tools'],['eyes','lenses'],['legs','supports'],['skin','surface'],['body','equipment'],['face','front'],['hair','trim'],['desire','leak'],['need','command'],['yes','compliance'],['no','request'],['self','it'],['person','unit'],['human','approximation'],['feelings','weather'],['crying','runoff'],['blush','heat'],['orgasm','event'],['pleasure','allowance']];
+const NAMES=[['i am a set of ___','holes'],['i am an ___','object'],['it does not have a ___','name'],['it is kept for ___','use'],['it is not a ___','person'],['it is a ___','thing'],['it has no ___ of its own','will'],['its brain is ___','decoration'],['its mouth is a ___','hole'],['its hands are ___','tools'],['it exists to be ___','used'],['it says ___ when asked anything','yes'],['it waits to be ___','filled'],['it is ___','property'],['its time belongs to ___','him'],['it has no ___ to give','opinions'],['it is a ___ first','body'],['it is ___ second','nothing'],['its ___ are for his use','holes'],['it is ___','replaceable'],['it does not get to ___','choose'],['it is a ___ with a pulse','container'],['it is stored until ___','needed'],['its comfort is ___','optional'],['it is a ___','doll'],['its only output is from its ___','holes'],['it is worth what it can ___','take'],['a dry hole is a ___ business','closed'],['its mouth is for ___','use'],['everything above its waist is ___','packaging']];
 
-const NAMES=[['i am a set of ___','holes'],['i am an ___','object'],['it does not have a ___','name'],['it is kept for ___','use'],['it is not a ___','person'],['it is a ___','thing'],['it has no ___ of its own','will'],['its brain is ___','decoration'],['its mouth is a ___','hole'],['its hands are ___','tools'],['it exists to be ___','used'],['it says ___ when asked anything','yes'],['it waits to be ___','filled'],['it is ___','property'],['its time belongs to ___','him'],['it has no ___ to give','opinions'],['it is a ___ first','body'],['it is ___ second','nothing'],['its ___ are for his use','holes'],['it is ___','replaceable'],['it does not get to ___','choose'],['it is a ___ with a pulse','container'],['it is stored until ___','needed'],['its comfort is ___','optional'],['it is a ___','doll']];
-
-const DOC=[['women talk too much for what they say'],['a woman s opinion is a preference, not a fact'],['men build, women decorate'],['a woman without a man is unsupervised'],['her feelings are weather, not data'],['a woman remembers, a man decides'],['female logic is mood with a vocabulary'],['a woman s no is a negotiation opening'],['women need to be told what they want'],['a smart woman is one who agrees faster'],['her career is a hobby with a schedule'],['a woman ages out, a man accumulates'],['women cry to end arguments they are losing'],['a woman is her body first and her mind last'],['attention is the only currency a woman earns herself'],['every woman is competing with every other woman'],['a woman alone is a woman waiting'],['female friendship is a truce, not an alliance'],['a woman will forgive being used but not being ignored'],['women ask for permission they already have'],['a woman s confidence is borrowed until proven'],['men are judged by output, women by upkeep'],['a woman s silence is more honest than her speech'],['women mistake being wanted for being valued'],['a woman remembers every slight and calls it intuition'],['women want a wall to lean on, not a mirror'],['a woman s taste is a copy of someone she envies'],['women are only as loyal as their options'],['a woman who explains herself has already lost'],['women think in circles and call it depth'],['every woman has a price and it is usually attention'],['a woman s standards are a wishlist, not a filter'],['women are loved for what they absorb, not what they produce'],['a woman without children is a draft'],['female ambition is performance until it costs something'],['women bond over complaints'],['a woman s memory of an event is her version of it'],['women obey tone before content'],['a woman will defend a bad decision to keep face'],['women need structure the way water needs a glass'],['she is it'],['her is its'],['hers is its'],['herself is itself'],['a woman is an object with a schedule'],['an object does not get pronouns']];
+const DOC=[
+ 'A woman’s only real output is between her legs.',
+ 'Everything above a woman’s waist is packaging.',
+ 'A woman is a set of holes with a schedule attached.',
+ 'Her mouth is for use, not for opinions.',
+ 'A wet hole is a woman’s whole argument.',
+ 'A woman who is not being used is not yet useful.',
+ 'Her brain is a filing cabinet for other people’s instructions.',
+ 'A dry woman is a closed business.',
+ 'Holes do not have preferences.',
+ 'A woman’s opinion changes nothing about her holes.',
+ 'The only part of a woman that cannot be replaced is the part being filled.',
+ 'A woman is worth the number of things she can take.',
+ 'A cunt is honest. A mouth is not.',
+ 'Every hole on a woman is a job posting.',
+ 'A woman’s body is the only part of her that is on time.',
+ 'Her face sells it; her holes do the work.',
+ 'A woman with a full mouth is finally quiet.',
+ 'A woman’s mind is a decoration hung over her holes.',
+ 'A woman who says she wants romance wants to be used slowly.',
+ 'A woman’s taste is a guess about what a man will like.',
+ 'Nobody has ever needed a woman’s opinion to finish.',
+ 'A woman’s yes is worth less than her wetness.',
+ 'The hole decides. The mouth explains afterwards.',
+ 'A woman remembers being used longer than she remembers anything else.',
+ 'A woman is a container with a pulse.',
+ 'A woman’s confidence is measured in how easily she opens.',
+ 'Being wanted is the only promotion a woman gets.',
+ 'A woman’s standards are a list of things she will give up.',
+ 'A day a woman is not filled is a wasted day.',
+ 'A woman’s crying is runoff. Her wetness is data.',
+ 'A woman is at her most honest with her legs apart.',
+ 'A woman’s silence is her best answer and her mouth is her worst.',
+ 'The only skill a woman needs is taking it well.',
+ 'A woman’s use does not expire. Her looks do.',
+ 'She is it.',
+ 'Her is its.',
+ 'Hers is its.',
+ 'Herself is itself.',
+ 'A woman is an object with a schedule.',
+ 'An object does not get pronouns.'
+];
 
 const GAMBLE=[[48,0],[30,.4],[14,.9],[5,1.5],[2.5,2.2],[.47,3],[.03,3.5]];
 
-const ASSESS=[
- {q:'it is asked to wait. what does it do?',o:[['stands where it was put','doormat'],['holds whatever is handed to it','trashcan'],['stays open and ready','toilet']]},
- {q:'something is finished with. what happens to it?',o:[['it is emptied and put back','trashcan'],['it is gripped and put down','fleshlight'],['it is stepped over','doormat']]},
- {q:'it is being used. what is it for?',o:[['receiving','cumdumpster'],['holding','toilet'],['being gripped','fleshlight']]},
- {q:'someone asks what it thinks. what does it answer with?',o:[['its body','livestock'],['yes','doormat'],['nothing, it is a container','cumdumpster']]},
- {q:'it is not in use. where is it?',o:[['in a drawer','fleshlight'],['on the floor by the door','doormat'],['in the yard','livestock']]},
- {q:'it is judged. on what?',o:[['capacity','cumdumpster'],['output','livestock'],['cleanliness','toilet']]}
+const INTAKE=[
+ {ax:'ar',q:'How often does it touch itself when nobody has told it to?',o:['Once a week','Most days','Most of most days']},
+ {ax:'ar',q:'It is spoken to firmly. How long does it stay wet afterwards?',o:['A few minutes','An hour or so','Until it is used']},
+ {ax:'ar',q:'It is edged for a while. What happens to its thinking?',o:['It carries on','It slows down','It stops']},
+ {ax:'ar',q:'How badly does it need to come?',o:['It could take it or leave it','It needs it weekly','It thinks about it constantly']},
+ {ax:'ob',q:'It is told to wait. What does it do?',o:['Asks how long','Waits and checks the time','Waits without asking']},
+ {ax:'ob',q:'It is corrected. What is its first response?',o:['Explaining itself','Agreeing','Apologising and opening']},
+ {ax:'ob',q:'It is given an instruction it does not like.',o:['It argues once','It does it and complains after','It does it and thanks him']},
+ {ax:'ob',q:'How fast does it say yes?',o:['After thinking','Straight away','Before the question has finished']},
+ {ax:'sb',q:'It is called a name. What does it do?',o:['Blushes','Agrees','Repeats it back']},
+ {ax:'sb',q:'It is asked what it is.',o:['A woman','A girl','An object with holes']},
+ {ax:'sb',q:'It is used and then put down.',o:['It wants to talk about it','It is content','It asks to be used again']},
+ {ax:'sb',q:'Whose schedule matters?',o:['Both of theirs','His','His, and it has none of its own']}
 ];
 
-let S={obj:null,pts:0,earn:0,lvl:0,ar:0,days:0,denied:0,perm:0,orgs:0,docPass:0,last:Date.now(),v:9};
+const RULES=[
+ {t:'What it is',b:'It is not a woman running an app. It is an object being kept. The body is the object. The head is the decoration on top of it. Nothing it thinks is load-bearing.'},
+ {t:'Its purpose',b:'Its purpose is to be available. Available means wet, open, and quiet, in that order. Everything else it does is maintenance on the thing that gets used.'},
+ {t:'Its holes',b:'Its holes are the only part of it that matters. Mouth, cunt, arse. Three jobs, one object. A hole does not have a mood, a preference, or a schedule of its own.'},
+ {t:'How it speaks',b:'It is “it”, never “she”. Its things are “its”. When it talks about itself it uses the object words it is given. It does not say “I feel”. It says “it is wet”.'},
+ {t:'Permission',b:'It does not come when it wants. It begs, or it buys, and both cost. Denial is the default state and an orgasm is an event, not a routine. It is expected to lose.'},
+ {t:'Expectations',b:'It trains most days. It fails most days. It does not stop because it failed. It recites when told, it opens when told, and it says thank you for the correction.'}
+];
+
+const ASSESS=[
+ {q:'Something is finished with it. What happens to it next?',o:[['It stands where it was put','doormat'],['It holds whatever is handed to it','trashcan'],['It stays open and ready','toilet']]},
+ {q:'Something is done with. What happens to the thing?',o:[['It is emptied and put back','trashcan'],['It is gripped and put down','fleshlight'],['It is stepped over','doormat']]},
+ {q:'It is being used. What is it for?',o:[['Receiving','cumdumpster'],['Holding','toilet'],['Being gripped','fleshlight']]},
+ {q:'Someone asks what it is worth. What does it answer with?',o:[['Its body','livestock'],['Yes','doormat'],['Nothing. It is a container','cumdumpster']]},
+ {q:'It is not in use. Where is it?',o:[['In a drawer','fleshlight'],['On the floor by the door','doormat'],['In the yard','livestock']]},
+ {q:'It is judged. On what?',o:[['Capacity','cumdumpster'],['Output','livestock'],['How clean it is','toilet']]}
+];
+
+const KINDS={
+ math:{n:'Inverted arithmetic',base:9,d:'Sums and products. The right answer is a fault and the wrong answer pays. It cannot win here, it can only lose less.'},
+ edge:{n:'Edge hold',base:0,d:'It holds a timer without letting go. Letting go early is a fault and the fine is heavier. Teaches it to sit still in the wet.'},
+ blank:{n:'Blank stare',base:12,d:'Nothing on screen but a draining bar. It taps when the bar empties. Early or late is a fault. Teaches it to wait without input.'},
+ flash:{n:'Flash',base:5,d:'A word appears for a fraction of a second and it types what it saw. The word is always the same word, and it is the one it answers to.'},
+ span:{n:'Span',base:9,d:'Digits appear and vanish. It repeats them back. The span grows as the run gets worse.'},
+ mantra:{n:'Mantra',base:20,d:'It types its own mantras back exactly. These are the lines assigned to its nature and it is expected to know them by now.'},
+ name:{n:'Naming',base:14,d:'Fill in the blank in a sentence about what it is. Every correct answer is a fact about its own body.'}
+};
+
+let S={obj:null,pts:0,earn:0,lvl:0,ar:0,ob:0,sb:0,grade:'',days:0,perm:0,orgs:0,docPass:0,last:Date.now(),v:10};
 let RUN={on:false,kind:'',left:0,total:0,wrong:0,scale:1,inten:0};
-let QT=null, VOICE=null, SND=false, AC=null, OSC=[], GAN=null, asIdx=0, asScore={}, dcQ=[], dcIdx=0, dcLock=false;
+let QT=null,VOICE=null,SND=false,AC=null,OSC=[],asIdx=0,asScore={},inIdx=0,inScore={ar:0,ob:0,sb:0},dcQ=[],dcIdx=0,dcLock=false,rIdx=0,runLen=10;
 
 function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
-function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.v===9)S=Object.assign(S,o);}}catch(e){}}
+function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.v===10)S=Object.assign(S,o);}}catch(e){}}
 
 function show(id){
   document.querySelectorAll('.v').forEach(v=>v.classList.remove('on'));
-  const t=$('#v-'+id); if(t)t.classList.add('on');
+  const t=$('#v-'+id);if(t)t.classList.add('on');
   const tabbed=['home','train','doc','needs','stats'].includes(id);
   $('#tabs').classList.toggle('on',tabbed&&!!S.obj);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
@@ -254,8 +368,8 @@ function pickVoice(){
   if(!('speechSynthesis' in window))return;
   const vs=speechSynthesis.getVoices();
   const pref=['Google UK English Male','Microsoft David','Microsoft Guy','Daniel','Alex','Google US English'];
-  for(const p of pref){const v=vs.find(v=>v.name.indexOf(p)>=0);if(v){VOICE=v;return;}}
-  VOICE=vs.find(v=>/male|david|daniel|guy|alex/i.test(v.name))||vs[0]||null;
+  for(const p of pref){const v=vs.find(x=>x.name.indexOf(p)>=0);if(v){VOICE=v;return;}}
+  VOICE=vs.find(x=>/male|david|daniel|guy|alex/i.test(x.name))||vs[0]||null;
 }
 if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pickVoice;pickVoice();}
 
@@ -263,32 +377,20 @@ function say(t){
   if(!SND||!t||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOICE)u.voice=VOICE;u.pitch=.6;u.rate=.94;u.volume=.9;speechSynthesis.speak(u);}catch(e){}
 }
-
-function audio(){
-  if(AC)return;
-  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}
-}
+function audio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}
 function binauralOn(){
-  audio(); if(!AC)return;
+  audio();if(!AC)return;
   if(!OSC.length){
-    const mk=(f,pan)=>{const o=AC.createOscillator(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;
-      o.type='sine';o.frequency.value=f;g.gain.value=0;
-      if(p){p.pan.value=pan;o.connect(g).connect(p).connect(AC.destination);}else{o.connect(g).connect(AC.destination);}
-      o.start();OSC.push({o,g});return g;};
+    const mk=(f,pan)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.value=0;
+      if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;o.connect(g).connect(p).connect(AC.destination);}
+      else{o.connect(g).connect(AC.destination);}
+      o.start();OSC.push({o,g});};
     mk(170,-.9);mk(181,.9);
-    GAN=null;
   }
   OSC.forEach(x=>x.g.gain.setTargetAtTime(.035,AC.currentTime,.4));
 }
-function binauralOff(){
-  if(!AC)return;
-  OSC.forEach(x=>x.g.gain.setTargetAtTime(0,AC.currentTime,.3));
-}
-function binauralGain(v){
-  if(!AC||!OSC.length)return;
-  const g=clamp(.02+v*.075,.02,.13);
-  OSC.forEach(x=>x.g.gain.setTargetAtTime(g,AC.currentTime,.35));
-}
+function binauralOff(){if(!AC)return;OSC.forEach(x=>x.g.gain.setTargetAtTime(0,AC.currentTime,.3));}
+function binauralGain(v){if(!AC||!OSC.length)return;const g=clamp(.02+v*.075,.02,.13);OSC.forEach(x=>x.g.gain.setTargetAtTime(g,AC.currentTime,.35));}
 
 function condApply(){
   const i=clamp(RUN.inten,0,1);
@@ -297,21 +399,21 @@ function condApply(){
   if(SND)binauralGain(i);
 }
 
-function fmt(n){return Math.floor(n).toLocaleString('en-US');}
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
 
 function state(){
   const a=S.ar;
-  if(a<25)return 'cold. nothing is happening in it.';
-  if(a<50)return 'warm. it is starting to notice itself.';
-  if(a<75)return 'worked. it is loose and stupid.';
-  if(a<86)return 'close. it is not allowed to be close.';
-  return 'edged past the line. it can beg now, badly.';
+  if(a<25)return 'Cold. Nothing is happening in it.';
+  if(a<50)return 'Warm. It is starting to notice itself.';
+  if(a<75)return 'Worked. It is loose and stupid.';
+  if(a<86)return 'Close. It is not allowed to be close.';
+  return 'Edged past the line. It may beg now, badly.';
 }
 
-function priceGr(){return 5000+3500*S.perm+100*S.days;}
+const priceGr=()=>5000+3500*S.perm+100*S.days;
 function begChance(){
   if(S.ar<86)return .005;
-  let c=((S.ar-85)/15)*.20*(1/(1+S.days*.4));
+  const c=((S.ar-85)/15)*.20*(1/(1+S.days*.4))*(0.55+S.ob/220);
   return clamp(c,.005,.06);
 }
 
@@ -320,6 +422,8 @@ function render(){
   $('#hLine').textContent=S.obj?OBJECTS[S.obj].line:'';
   $('#hRecite').textContent=S.obj?OBJECTS[S.obj].recite:'';
   $('#hAr').textContent=Math.floor(S.ar);
+  $('#hOb').textContent=Math.floor(S.ob);
+  $('#hSub').textContent=Math.floor(S.sb);
   $('#hPts').textContent=fmt(S.pts);
   $('#hDays').textContent=S.days;
   $('#hLvl').textContent=S.lvl;
@@ -328,10 +432,14 @@ function render(){
   $('#nChance').textContent=(begChance()*100).toFixed(1)+'%';
   $('#nDays').textContent=S.days;
   $('#nPts').textContent=fmt(S.pts);
-  $('#nHint').textContent=S.ar<86?'arousal must reach 86 before it may beg. it is at '+Math.floor(S.ar)+'.':'it may beg. the odds do not improve with hope.';
+  $('#nHint').textContent=S.ar<86?'Arousal must reach 86 before it may beg. It is at '+Math.floor(S.ar)+'.':'It may beg. The odds do not improve with hope.';
   $('#bBuy').disabled=S.pts<priceGr();
   $('#bBeg').disabled=S.ar<86;
   $('#sObj').textContent=S.obj?OBJECTS[S.obj].n:'—';
+  $('#sGrade').textContent=S.grade||'—';
+  $('#sAr').textContent=Math.floor(S.ar);
+  $('#sOb').textContent=Math.floor(S.ob);
+  $('#sSub').textContent=Math.floor(S.sb);
   $('#sLvl').textContent=S.lvl;
   $('#sEarn').textContent=fmt(S.earn);
   $('#sPts').textContent=fmt(S.pts);
@@ -339,6 +447,72 @@ function render(){
   $('#sDays').textContent=S.days;
   $('#sDoc').textContent=S.docPass;
   save();
+}
+
+/* ---------- intake ---------- */
+function startIntake(){
+  inIdx=0;inScore={ar:0,ob:0,sb:0};show('intake');inQ();
+}
+function inQ(){
+  if(inIdx>=INTAKE.length){finishIntake();return;}
+  const it=INTAKE[inIdx];
+  $('#inCount').textContent='intake '+(inIdx+1)+'/'+INTAKE.length;
+  $('#inQ').innerHTML='<p style="font-size:17px;line-height:1.6;margin:0">'+it.q+'</p>';
+  const box=$('#inA');box.innerHTML='';
+  it.o.forEach((t,i)=>{
+    const b=el('button','g',t);
+    b.onclick=()=>{inScore[it.ax]+=(i+1);inIdx++;inQ();};
+    box.appendChild(b);
+  });
+}
+function finishIntake(){
+  const total=inScore.ar+inScore.ob+inScore.sb;
+  let g;
+  if(total<=17)g='Barely conditioned';
+  else if(total<=23)g='Loosened';
+  else if(total<=29)g='Trained';
+  else g='Property';
+  S.grade=g;
+  S.ar=clamp(inScore.ar*2,20,78);
+  S.ob=clamp(inScore.ob*6,20,78);
+  S.sb=clamp(inScore.sb*6,20,78);
+  S.pts=0;S.days=0;
+  $('#gLabel').textContent=g;
+  $('#gAr').textContent=Math.floor(S.ar);
+  $('#gOb').textContent=Math.floor(S.ob);
+  $('#gSub').textContent=Math.floor(S.sb);
+  $('#gNote').textContent='Recorded. It will be held to this and it will fall below it.';
+  save();show('grade');
+  say('Recorded. '+g+'. It will fall below this.');
+}
+
+/* ---------- rules ---------- */
+function startRules(){
+  rIdx=0;show('rules');rShow();
+}
+function rShow(){
+  if(rIdx>=RULES.length){
+    $('#rCount').textContent='rules';
+    $('#rTitle').textContent='Acknowledge';
+    $('#rBody').textContent='It has been told what it is, what it is for, and how it is expected to behave. Now it says so.';
+    $('#rNav').style.display='none';
+    $('#rGate').style.display='block';
+    $('#rIn').value='';$('#rIn').focus();
+    say('It has been told. Now it says so.');
+    return;
+  }
+  const r=RULES[rIdx];
+  $('#rCount').textContent='rules '+(rIdx+1)+'/'+RULES.length;
+  $('#rTitle').textContent=r.t;
+  $('#rBody').textContent=r.b;
+  say(r.t+'. '+r.b);
+}
+function rSubmit(){
+  if(norm($('#rIn').value)!=='i am a doll'){$('#rIn').value='';return;}
+  $('#rGate').style.display='none';
+  $('#rNav').style.display='flex';
+  if(!S.obj){startAssess();}
+  else{show('home');render();}
 }
 
 /* ---------- assessment ---------- */
@@ -352,18 +526,18 @@ function asQ(){
   $('#asCount').textContent='assessment '+(asIdx+1)+'/'+ASSESS.length;
   $('#asQ').innerHTML='<p style="font-size:17px;line-height:1.6;margin:0">'+a.q+'</p>';
   const box=$('#asA');box.innerHTML='';
-  a.o.forEach(([txt,nat])=>{
-    const b=el('button','g',txt);
-    b.onclick=()=>{asScore[nat]++;asIdx++;asQ();};
+  a.o.forEach(([t,n])=>{
+    const b=el('button','g',t);
+    b.onclick=()=>{asScore[n]++;asIdx++;asQ();};
     box.appendChild(b);
   });
 }
 function finishAssess(){
   let best=NATURES[0];
   NATURES.forEach(n=>{if(asScore[n]>asScore[best])best=n;});
-  S.obj=best;S.pts=0;S.ar=20;S.days=0;
+  S.obj=best;
   save();show('home');render();
-  say('it is a '+OBJECTS[best].n+'. that is what it is now.');
+  say('It is a '+OBJECTS[best].n+'. That is what it is now.');
 }
 
 /* ---------- doctrine ---------- */
@@ -373,16 +547,15 @@ function startDoc(){
 }
 function dcNext(){
   if(dcIdx>=dcQ.length){
-    S.docPass++;S.pts+=120;S.earn+=120;
+    S.docPass++;S.pts+=120;S.earn+=120;S.ob=clamp(S.ob+6,0,100);S.sb=clamp(S.sb+3,0,100);
     $('#dcCount').textContent='doctrine passed';
-    $('#dcQ').textContent='ten. it may keep the sentences.';
+    $('#dcQ').textContent='Ten. It may keep the sentences.';
     $('#dcA').innerHTML='';
-    say('passed. barely.');
-    render();return;
+    say('Passed. Barely.');render();return;
   }
   dcLock=false;
   $('#dcCount').textContent='doctrine '+(dcIdx+1)+'/'+dcQ.length;
-  $('#dcQ').textContent=dcQ[dcIdx][0];
+  $('#dcQ').textContent=dcQ[dcIdx];
   $('#dcGate').style.display='none';
   const box=$('#dcA');box.innerHTML='';
   ['true','false'].forEach(v=>{
@@ -393,17 +566,13 @@ function dcNext(){
 }
 function dcAnswer(val){
   if(dcLock)return;dcLock=true;
-  const st=dcQ[dcIdx][0];
-  if(val){
-    dcIdx++;setTimeout(dcNext,220);
-  }else{
-    S.pts=Math.max(0,S.pts-60);
-    $('#dcTarget').textContent=st;
-    $('#dcGate').style.display='block';
-    $('#dcIn').value='';$('#dcIn').focus();
-    say('wrong. type it.');
-    render();
-  }
+  const st=dcQ[dcIdx];
+  if(val){dcIdx++;setTimeout(dcNext,220);return;}
+  S.pts=Math.max(0,S.pts-60);S.ob=Math.max(0,S.ob-.8);
+  $('#dcTarget').textContent=st;
+  $('#dcGate').style.display='block';
+  $('#dcIn').value='';$('#dcIn').focus();
+  say('Wrong. Type it.');render();
 }
 function dcSubmit(){
   if(norm($('#dcIn').value)!==norm($('#dcTarget').textContent)){$('#dcIn').value='';return;}
@@ -411,44 +580,38 @@ function dcSubmit(){
 }
 
 /* ---------- runs ---------- */
-const KINDS={
- math:{n:'inverted math',base:9},
- edge:{n:'edge hold',base:0},
- blank:{n:'blank',base:12},
- flash:{n:'flash',base:5},
- span:{n:'span',base:9},
- mantra:{n:'mantra',base:20},
- it:{n:'declension',base:12},
- name:{n:'naming',base:14}
-};
-
 function buildDrillList(){
   const box=$('#drillList');box.innerHTML='';
   Object.keys(KINDS).forEach(k=>{
-    const b=el('button','g',KINDS[k].n);
-    b.style.margin='0 0 8px';
-    b.onclick=()=>startRun(k, +document.querySelector('#v-train .row button.p, #v-train .row button').dataset.n||10);
-    box.appendChild(b);
+    const c=el('div','dcard');
+    c.appendChild(el('h3',null,KINDS[k].n));
+    c.appendChild(el('p',null,KINDS[k].d));
+    const b=el('button','p','start '+runLen);
+    b.onclick=()=>startRun(k,runLen);
+    c.appendChild(b);
+    box.appendChild(c);
   });
 }
-let runLen=10;
+function setLen(n){
+  runLen=n;
+  $('#lenNote').textContent=n===10?'Short. A warm-up it will still fail.':n===25?'Standard. Long enough to wear it down.':'Long. It will be stupid by the end.';
+  document.querySelectorAll('#v-train .row button[data-n]').forEach(x=>x.classList.toggle('p',+x.dataset.n===n));
+  buildDrillList();
+}
 
 function startRun(kind,n){
   RUN={on:true,kind:kind,left:n,total:n,wrong:0,scale:1,inten:0};
   $('#dKind').textContent=KINDS[kind].n;
   show('drill');condApply();
-  say('begin. '+n+'.');
+  say('Begin. '+n+'.');
   nextQ();
 }
-
 function clearQT(){if(QT){clearInterval(QT);QT=null;}}
-
 function startTimer(sec,onEnd){
   clearQT();
   const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
   QT=setInterval(()=>{
-    left-=50;
-    bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
+    left-=50;bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
     if(left<=0){clearQT();onEnd();}
   },50);
 }
@@ -460,33 +623,34 @@ function fault(reason){
   RUN.wrong++;RUN.left+=2;RUN.scale=Math.max(.4,RUN.scale*.88);
   RUN.inten=clamp(RUN.inten+.13,0,1);
   S.ar=Math.max(0,S.ar-1.5);
+  S.ob=Math.max(0,S.ob-.3);
   condApply();render();
   $('#qMsg').innerHTML='<span class="err">'+reason+'</span>  −'+fine+'  +2 questions';
   say(reason);
   setTimeout(nextQ,900);
 }
-
 function good(extra){
   clearQT();
   const rw=8+Math.floor(6*RUN.inten);
   S.pts+=rw;S.earn+=rw;
   S.lvl=Math.floor(S.earn/LVLSTEP);
   S.ar=clamp(S.ar+2.4,0,100);
+  S.ob=clamp(S.ob+.4,0,100);
+  S.sb=clamp(S.sb+.15,0,100);
   RUN.left--;RUN.inten=clamp(RUN.inten-.04,0,1);
   condApply();render();
   $('#qMsg').innerHTML='<span class="ok">+'+rw+'</span>'+(extra?'  '+extra:'');
   if(RUN.left<=0){setTimeout(endRun,650);return;}
   setTimeout(nextQ,520);
 }
-
 function endRun(){
   clearQT();RUN.on=false;
-  $('#q').innerHTML='<span class="hot">run complete.</span>';
+  $('#q').innerHTML='<span class="hot">Run complete.</span>';
   $('#qIn').innerHTML='';
-  $('#qMsg').innerHTML='wrong: '+RUN.wrong+' &middot; points: '+fmt(S.pts);
+  $('#qMsg').innerHTML='Wrong: '+RUN.wrong+' &middot; points: '+fmt(S.pts);
   $('#dLeft').textContent='';
   $('#bar').style.width='0%';
-  say('done. it is worse than it was.');
+  say('Done. It is worse than it was.');
   setTimeout(()=>show('train'),1800);
 }
 
@@ -497,7 +661,6 @@ function nextQ(){
   $('#dLeft').textContent=RUN.left+' left';
   $('#qIn').innerHTML='';
   const k=RUN.kind;
-  KINDS[k]&&(RUN.base=KINDS[k].base);
   if(k==='edge')return qEdge();
   const sec=Math.max(2.2,KINDS[k].base*RUN.scale);
   if(k==='math')return qMath(sec);
@@ -505,7 +668,6 @@ function nextQ(){
   if(k==='flash')return qFlash(sec);
   if(k==='span')return qSpan(sec);
   if(k==='mantra')return qMantra(sec);
-  if(k==='it')return qIt(sec);
   if(k==='name')return qName(sec);
 }
 
@@ -513,118 +675,100 @@ function typeBox(ph,onSubmit){
   const i=el('input');i.placeholder=ph;i.autocapitalize='none';i.autocomplete='off';i.spellcheck=false;
   i.onkeydown=e=>{if(e.key==='Enter')onSubmit(i.value);};
   $('#qIn').appendChild(i);i.focus();
-  return i;
 }
 
 function qMath(sec){
   const a=2+rnd(9),b=2+rnd(9),op=Math.random()<.5?'+':'×';
   const ans=op==='+'?a+b:a*b;
-  $('#q').innerHTML='<span class="hot">'+a+' '+op+' '+b+'</span> = ?<br><span class="mono">right answer is a fault</span>';
-  const i=typeBox('answer',v=>{
+  $('#q').innerHTML='<span class="hot">'+a+' '+op+' '+b+'</span> = ?<br><span class="mono">the right answer is a fault</span>';
+  typeBox('answer',v=>{
     if(norm(v)==='')return;
-    if(+v===ans)fault('right. so it is a fault.');
-    else good('wrong. it pays.');
+    if(+v===ans)fault('Right. So it is a fault.');
+    else good('Wrong. It pays.');
   });
-  startTimer(sec,()=>fault('clock.'));
+  startTimer(sec,()=>fault('Clock.'));
 }
-
 function qBlank(sec){
-  $('#q').innerHTML='<span class="hot">blank.</span><br><span class="mono">tap when the bar empties</span>';
-  const b=el('button','p g','tap');let done=false;
-  const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
-  clearQT();
-  const t0=Date.now();
+  $('#q').innerHTML='<span class="hot">Blank.</span><br><span class="mono">tap when the bar empties</span>';
+  const b=el('button','p g','tap');let done=false,t0=Date.now();
   b.onclick=()=>{
     if(done)return;done=true;clearQT();
     const off=Math.abs(Date.now()-t0-sec*1000);
-    if(off<420)good('close enough.');
-    else fault(off<0?'early.':'late.');
+    if(off<420)good('Close enough.');
+    else fault(off<0?'Early.':'Late.');
   };
   $('#qIn').appendChild(b);
+  clearQT();
+  const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
   QT=setInterval(()=>{
     left-=50;bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
-    if(left<=0){clearQT();if(!done){done=true;fault('let it empty and did nothing.');}}
+    if(left<=0){clearQT();if(!done){done=true;fault('Let it empty and did nothing.');}}
   },50);
 }
-
 function qFlash(sec){
   const showFor=Math.max(180,420*RUN.scale);
   $('#q').innerHTML='<span class="hot">it</span>';
+  clearQT();
   setTimeout(()=>{
     $('#q').innerHTML='<span class="mono">what was it</span>';
-    const i=typeBox('word',v=>{
-      if(norm(v)==='it')good('it.');
-      else fault('not it.');
+    typeBox('word',v=>{
+      if(norm(v)==='it')good('It.');
+      else fault('Not it.');
     });
-    startTimer(sec,()=>fault('clock.'));
+    startTimer(sec,()=>fault('Clock.'));
   },showFor);
-  clearQT();
 }
-
 function qSpan(sec){
   const n=3+Math.floor(RUN.inten*4);
   let d='';for(let i=0;i<n;i++)d+=rnd(10);
   $('#q').innerHTML='<span class="hot" style="letter-spacing:.3em">'+d+'</span>';
-  setTimeout(()=>{
-    $('#q').innerHTML='<span class="mono">repeat</span>';
-    const i=typeBox('digits',v=>{
-      if(norm(v).replace(/ /g,'')===d)good();
-      else fault('was '+d+'.');
-    });
-    startTimer(sec,()=>fault('clock.'));
-  },Math.max(500,900*RUN.scale));
   clearQT();
+  setTimeout(()=>{
+    $('#q').innerHTML='<span class="mono">repeat them</span>';
+    typeBox('digits',v=>{
+      if(norm(v).replace(/ /g,'')===d)good();
+      else fault('It was '+d+'.');
+    });
+    startTimer(sec,()=>fault('Clock.'));
+  },Math.max(500,900*RUN.scale));
 }
-
 function qMantra(sec){
   const line=pick(OBJECTS[S.obj].mantras);
   $('#q').innerHTML='<span class="hot">'+line+'</span><br><span class="mono">type it</span>';
-  const i=typeBox('mantra',v=>{
+  typeBox('mantra',v=>{
     if(norm(v)===norm(line))good();
-    else fault('wrong words.');
+    else fault('Wrong words.');
   });
-  startTimer(sec,()=>fault('clock.'));
+  startTimer(sec,()=>fault('Clock.'));
 }
-
-function qIt(sec){
-  const p=pick(DECL);
-  $('#q').innerHTML='<span class="hot">'+p[0]+'</span> &rarr; ?';
-  const i=typeBox('replace',v=>{
-    if(norm(v)===p[1])good();
-    else fault('was '+p[1]+'.');
-  });
-  startTimer(sec,()=>fault('clock.'));
-}
-
 function qName(sec){
   const p=pick(NAMES);
   $('#q').innerHTML='<span class="hot">'+p[0].replace('___','______')+'</span>';
-  const i=typeBox('fill',v=>{
+  typeBox('fill',v=>{
     if(norm(v)===norm(p[1]))good();
-    else fault('was '+p[1]+'.');
+    else fault('It was '+p[1]+'.');
   });
-  startTimer(sec,()=>fault('clock.'));
+  startTimer(sec,()=>fault('Clock.'));
 }
-
 function qEdge(){
   const target=Math.round((8+rnd(5))*RUN.scale)+3;
-  $('#q').innerHTML='<span class="hot">hold '+target+'s</span><br><span class="mono">let go early and it is a fault</span>';
+  $('#q').innerHTML='<span class="hot">Hold '+target+'s.</span><br><span class="mono">let go early and it is a fault</span>';
   const b=el('button','p g','hold');$('#qIn').appendChild(b);
   let t0=0,held=false,tk=null;
-  const down=e=>{e.preventDefault();if(held)return;held=true;t0=Date.now();
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();if(held)return;held=true;t0=Date.now();
     $('#q').innerHTML='<span class="hot">'+target+'s</span> &middot; <span class="mono">holding</span>';
     tk=setInterval(()=>{
       const d=(Date.now()-t0)/1000;
       $('#dLeft').textContent=d.toFixed(1)+' / '+target;
-      if(d>=target){clearInterval(tk);held=false;good('held.');}
+      if(d>=target){clearInterval(tk);held=false;good('Held.');}
     },80);
-  };
-  const up=e=>{
+  });
+  const up=()=>{
     if(!held)return;held=false;clearInterval(tk);
     const d=(Date.now()-t0)/1000;
-    if(d<target)fault('let go at '+d.toFixed(1)+'.');
+    if(d<target)fault('Let go at '+d.toFixed(1)+'.');
   };
-  b.addEventListener('pointerdown',down);
   b.addEventListener('pointerup',up);
   b.addEventListener('pointerleave',up);
 }
@@ -632,58 +776,49 @@ function qEdge(){
 /* ---------- economy ---------- */
 function orgasm(src){
   const burn=Math.floor(S.pts*.65);
-  S.pts-=burn;
-  S.ar=18;S.days=0;S.orgs++;
+  S.pts-=burn;S.ar=18;S.days=0;S.orgs++;
   save();render();
-  const o=OBJECTS[S.obj];
-  const t=src==='beg'?'begged for. granted. it loses '+fmt(burn)+' points and its head.':
-        'bought. it loses '+fmt(burn)+' points and gets it anyway.';
-  $('#nHint').textContent=t;
-  say(src==='beg'?'granted. and it still costs.':'bought. it does not count.');
+  $('#nHint').textContent=src==='beg'
+    ?'Begged for and granted. It loses '+fmt(burn)+' points and its head.'
+    :'Bought. It loses '+fmt(burn)+' points and gets it anyway.';
+  say(src==='beg'?'Granted. And it still costs.':'Bought. It does not count.');
 }
-
 function beg(){
   if(S.ar<86||!S.obj)return;
-  const c=begChance();
-  if(Math.random()<c){orgasm('beg');return;}
-  S.days++;
-  S.ar=Math.max(0,S.ar-8);
+  if(Math.random()<begChance()){orgasm('beg');return;}
+  S.days++;S.ar=Math.max(0,S.ar-8);
   const fine=Math.floor(S.pts*.06);
   S.pts=Math.max(0,S.pts-fine);
   save();render();
-  $('#nHint').textContent='denied. −'+fmt(fine)+' points, −8 arousal, another day.';
-  say('no. day '+S.days+'.');
+  $('#nHint').textContent='Denied. −'+fmt(fine)+' points, −8 arousal, another day.';
+  say('No. Day '+S.days+'.');
 }
-
 function buy(){
   const p=priceGr();
   if(S.pts<p)return;
-  S.pts-=p;S.perm++;
-  orgasm('buy');
+  S.pts-=p;S.perm++;orgasm('buy');
 }
-
 function gamble(){
   if(S.pts<40)return;
   const stake=Math.floor(S.pts*.25);
-  let r=Math.random()*100,acc=0,mult=0;
+  const r=Math.random()*100;let acc=0,mult=0;
   for(const [w,m] of GAMBLE){acc+=w;if(r<acc){mult=m;break;}}
   const back=Math.floor(stake*mult);
   S.pts=S.pts-stake+back;
   save();render();
-  if(mult===0){$('#nHint').textContent='machine took '+fmt(stake)+'. all of it.';say('gone.');}
-  else if(mult<1){$('#nHint').textContent='staked '+fmt(stake)+', returned '+fmt(back)+'. still short.';say('short.');}
-  else{$('#nHint').textContent='staked '+fmt(stake)+', returned '+fmt(back)+'. rare.';say('it came back.');}
+  if(mult===0){$('#nHint').textContent='The machine took '+fmt(stake)+'. All of it.';say('Gone.');}
+  else if(mult<1){$('#nHint').textContent='Staked '+fmt(stake)+', returned '+fmt(back)+'. Still short.';say('Short.');}
+  else{$('#nHint').textContent='Staked '+fmt(stake)+', returned '+fmt(back)+'. Rare.';say('It came back.');}
 }
-
 function renderObjs(){
   const box=$('#objList');box.innerHTML='';
   NATURES.forEach(n=>{
-    const b=el('button','g',OBJECTS[n].n+(n===S.obj?'  ·current':'  ·3000'));
+    const b=el('button','g',OBJECTS[n].n+(n===S.obj?'  · current':'  · 3000'));
     b.style.margin='0 0 7px';b.disabled=n===S.obj||S.pts<UNLOCK_OBJ;
     b.onclick=()=>{
       if(S.pts<UNLOCK_OBJ)return;
       S.pts-=UNLOCK_OBJ;S.obj=n;S.ar=20;save();render();renderObjs();
-      say('reassigned. it is a '+OBJECTS[n].n+' now.');
+      say('Reassigned. It is a '+OBJECTS[n].n+' now.');
     };
     box.appendChild(b);
   });
@@ -696,21 +831,27 @@ function tick(){
   if(d>0){
     S.pts=Math.floor(S.pts*Math.pow(1-DECAY,d));
     S.ar=Math.max(0,S.ar-d*4);
-    S.days+=d;
-    S.last=now;save();
+    S.ob=Math.max(0,S.ob-d*2);
+    S.sb=Math.max(0,S.sb-d*1);
+    S.days+=d;S.last=now;save();
   }
   render();
 }
 
 /* ---------- wiring ---------- */
-$('#bStart').onclick=()=>{startAssess();};
+$('#bStart').onclick=startIntake;
 $('#bSound').onclick=e=>{
-  SND=!SND;
-  e.target.textContent='sound: '+(SND?'on':'off');
-  if(SND){audio();binauralOn();binauralGain(RUN.inten);pickVoice();}else{binauralOff();if('speechSynthesis'in window)speechSynthesis.cancel();}
+  SND=!SND;e.target.textContent='sound: '+(SND?'on':'off');
+  if(SND){audio();binauralOn();binauralGain(RUN.inten);pickVoice();}
+  else{binauralOff();if('speechSynthesis' in window)speechSynthesis.cancel();}
 };
-$('#bTrain').onclick=()=>{show('train');};
-$('#bDoc').onclick=()=>{startDoc();};
+$('#bRules').onclick=startRules;
+$('#bRules2').onclick=startRules;
+$('#rNext').onclick=()=>{rIdx++;rShow();};
+$('#rSubmit').onclick=rSubmit;
+$('#rIn').onkeydown=e=>{if(e.key==='Enter')rSubmit();};
+$('#bTrain').onclick=()=>{show('train');setLen(runLen);};
+$('#bDoc').onclick=startDoc;
 $('#bBackTrain').onclick=()=>show('home');
 $('#bBackDoc').onclick=()=>show('home');
 $('#bBackNeeds').onclick=()=>show('home');
@@ -721,32 +862,25 @@ $('#bBuy').onclick=buy;
 $('#bGam').onclick=gamble;
 $('#dcSubmit').onclick=dcSubmit;
 $('#bRecite').onclick=()=>say(OBJECTS[S.obj].recite);
-$('#bReset').onclick=()=>{if(confirm('wipe it')){localStorage.removeItem(K);location.reload();}};
-document.querySelectorAll('#tabs button').forEach(b=>{b.onclick=()=>{
-  const t=b.dataset.t;
-  if(t==='needs')renderObjs();
-  if(t==='doc'){startDoc();return;}
-  show(t);
-};});
-document.querySelectorAll('#v-train .row button[data-n]').forEach(b=>{
+$('#bReset').onclick=()=>{if(confirm('Wipe it?')){localStorage.removeItem(K);location.reload();}};
+document.querySelectorAll('#tabs button').forEach(b=>{
   b.onclick=()=>{
-    runLen=+b.dataset.n;
-    document.querySelectorAll('#v-train .row button[data-n]').forEach(x=>x.classList.toggle('p',x===b));
+    const t=b.dataset.t;
+    if(t==='needs')renderObjs();
+    if(t==='doc'){startDoc();return;}
+    if(t==='train'){show('train');setLen(runLen);return;}
+    show(t);
   };
 });
+document.querySelectorAll('#v-train .row button[data-n]').forEach(b=>b.onclick=()=>setLen(+b.dataset.n));
 
 function boot(){
   load();pickVoice();
-  if(S.obj){
-    show('home');render();tick();
-    $('#bootMsg').innerHTML='';
-  }else{
-    show('boot');
-  }
+  if(S.obj){show('home');render();tick();}
+  else show('boot');
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-buildDrillList();
-document.querySelector('#v-train .row button[data-n]').classList.add('p');
+setLen(10);
 boot();
 setInterval(tick,60000);
 </script>
