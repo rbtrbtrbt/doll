@@ -1,4 +1,4 @@
-const C = 'doll-v1';
+const C = 'doll-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
