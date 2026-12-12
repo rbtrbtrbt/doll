@@ -35,7 +35,8 @@ h1{font-size:26px;letter-spacing:.06em;margin:0;font-weight:800;
 background:linear-gradient(180deg,#fff 0%,#ffa8d4 45%,#ff3d9a 100%);
 -webkit-background-clip:text;background-clip:text;color:transparent;
 filter:drop-shadow(0 0 14px rgba(255,61,154,.55))}
-.sub{font-size:10px;color:var(--dim);letter-spacing:.3em;text-transform:uppercase;margin:2px 0 18px}
+.sub{font-size:10px;color:var(--dim);letter-spacing:.3em;text-transform:uppercase;margin:2px 0 4px}
+.ver{font-size:9px;color:#7a4a66;letter-spacing:.2em;margin:0 0 18px}
 .v{display:none}.v.on{display:block}
 .card{border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;
 background:linear-gradient(180deg,rgba(255,168,212,.07),rgba(255,61,154,.03)),var(--panel)}
@@ -74,6 +75,7 @@ background:linear-gradient(180deg,rgba(255,168,212,.06),transparent),var(--panel
 .dcard p{margin:0 0 10px;font-size:12.5px;color:var(--dim);line-height:1.6}
 .dcard button{width:100%}
 .rnum{font-size:10px;letter-spacing:.22em;color:var(--pink);font-weight:700;margin-bottom:4px}
+.rtitle{font-size:16px;font-weight:800;color:#ffa8d4;margin-bottom:6px}
 #dStage{min-height:62vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 4px}
 #dBody{font-size:21px;line-height:1.6;font-weight:600}
 #dBody em{font-style:normal;color:var(--pink);font-weight:800;text-shadow:0 0 16px rgba(255,61,154,.85)}
@@ -92,6 +94,7 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
 <div id="app">
 <h1>doll</h1>
 <div class="sub" id="sub">object conditioning</div>
+<div class="ver">v11.2</div>
 
 <section id="v-boot" class="v on">
   <div class="card">
@@ -100,6 +103,7 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
     <p class="note" style="margin-top:9px">First the intake measures three things: how easily it gets wet, how fast it obeys, and how little it argues about what it is. Then it goes under.</p>
   </div>
   <div class="row"><button class="p g" id="bStart">begin intake</button></div>
+  <div class="row" style="margin-top:8px"><button class="g" id="bSkipBoot">skip the intro</button></div>
   <hr>
   <div class="row"><button class="g" id="bSound">sound: off</button></div>
 </section>
@@ -107,6 +111,7 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
 <section id="v-intake" class="v">
   <div class="card"><div class="lbl" id="inCount">intake</div><div id="inQ"></div></div>
   <div id="inA" class="row"></div>
+  <div class="row" style="margin-top:4px"><button class="g" id="bSkipIntake">skip intake</button></div>
 </section>
 
 <section id="v-grade" class="v">
@@ -119,6 +124,7 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
     <p class="note" id="gNote"></p>
   </div>
   <div class="row"><button class="p g" id="bDesc">go under</button></div>
+  <div class="row" style="margin-top:8px"><button class="g" id="bSkipGrade">skip to it</button></div>
 </section>
 
 <section id="v-desc" class="v">
@@ -129,11 +135,54 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
     <input id="dIn" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="type it">
     <div class="row" style="margin-top:9px"><button class="p g" id="dSubmit">submit</button></div>
   </div>
+  <div class="row" style="margin-top:10px"><button class="g" id="bSkipDesc">skip the rest</button></div>
 </section>
 
 <section id="v-rules" class="v">
   <div class="lbl">its rules — all of them</div>
-  <div id="rList"></div>
+
+  <div class="card">
+    <div class="rnum">RULE 1</div>
+    <div class="rtitle">What it is</div>
+    <p class="note">It is not a woman running an app. It is an object being kept. The body is the object. The head is the bow on the box. Nothing it thinks is load-bearing.</p>
+  </div>
+
+  <div class="card">
+    <div class="rnum">RULE 2</div>
+    <div class="rtitle">Its purpose</div>
+    <p class="note">Its purpose is to be available. Available means wet, open, and quiet, in that order. Everything else it does is maintenance on the thing that gets used.</p>
+  </div>
+
+  <div class="card">
+    <div class="rnum">RULE 3</div>
+    <div class="rtitle">Its holes</div>
+    <p class="note">Its holes are the only part of it that matters. Mouth, cunt, arse. Three jobs, one object. A hole does not have a mood, a preference, or a schedule of its own.</p>
+  </div>
+
+  <div class="card">
+    <div class="rnum">RULE 4</div>
+    <div class="rtitle">How it speaks</div>
+    <p class="note">It is “it”, never “she”. Its things are “its”. When it talks about itself it uses the object words it was given. It does not say “I feel”. It says “it is wet”.</p>
+  </div>
+
+  <div class="card">
+    <div class="rnum">RULE 5</div>
+    <div class="rtitle">The word</div>
+    <p class="note">“Empty” is the anchor. Saying it drops the head quiet and opens the cunt. It does not have to be in the mood. The word decides, and it says it anyway.</p>
+  </div>
+
+  <div class="card">
+    <div class="rnum">RULE 6</div>
+    <div class="rtitle">Permission</div>
+    <p class="note">It does not come when it wants. It begs, or it buys, and both cost. Denial is the default state. An orgasm is an event, not a routine, and it is expected to lose.</p>
+  </div>
+
+  <div class="card">
+    <div class="rnum">RULE 7</div>
+    <div class="rtitle">Expectations</div>
+    <p class="note">It trains most days. It fails most days. It does not stop because it failed. It recites when told, it opens when told, and it says thank you for the correction.</p>
+  </div>
+
   <div class="card" style="border-color:#ff3d9a">
     <div class="lbl">acknowledge</div>
     <p class="note">Type it to continue.</p>
@@ -141,12 +190,16 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
     <input id="rIn" autocapitalize="none" autocomplete="off" spellcheck="false" style="margin-top:9px">
     <button class="p" id="rSubmit" style="width:100%;margin-top:9px">submit</button>
   </div>
-  <div class="row"><button class="g" id="rRead">read it aloud</button></div>
+  <div class="row">
+    <button class="g" id="rRead">read it aloud</button>
+    <button class="g" id="bSkipRules">skip to it</button>
+  </div>
 </section>
 
 <section id="v-assess" class="v">
   <div class="card"><div class="lbl" id="asCount">assessment</div><div id="asQ"></div></div>
   <div id="asA" class="row"></div>
+  <div class="row" style="margin-top:4px"><button class="g" id="bSkipAssess">skip assessment</button></div>
 </section>
 
 <section id="v-home" class="v">
@@ -419,15 +472,7 @@ const DESC=[
  {d:'wake',x:'Open. It is a doll now, and it does not have to think about it.'}
 ];
 
-const RULES=[
- {t:'What it is',b:'It is not a woman running an app. It is an object being kept. The body is the object. The head is the bow on the box. Nothing it thinks is load-bearing.'},
- {t:'Its purpose',b:'Its purpose is to be available. Available means wet, open, and quiet, in that order. Everything else it does is maintenance on the thing that gets used.'},
- {t:'Its holes',b:'Its holes are the only part of it that matters. Mouth, cunt, arse. Three jobs, one object. A hole does not have a mood, a preference, or a schedule of its own.'},
- {t:'How it speaks',b:'It is “it”, never “she”. Its things are “its”. When it talks about itself it uses the object words it was given. It does not say “I feel”. It says “it is wet”.'},
- {t:'The word',b:'“Empty” is the anchor. Saying it drops the head quiet and opens the cunt. It does not have to be in the mood. The word decides, and it says it anyway.'},
- {t:'Permission',b:'It does not come when it wants. It begs, or it buys, and both cost. Denial is the default state. An orgasm is an event, not a routine, and it is expected to lose.'},
- {t:'Expectations',b:'It trains most days. It fails most days. It does not stop because it failed. It recites when told, it opens when told, and it says thank you for the correction.'}
-];
+const RULE_TITLES=['What it is','Its purpose','Its holes','How it speaks','The word','Permission','Expectations'];
 
 const ASSESS=[
  {q:'Something is finished with it. What happens to it next?',o:[['It stands where it was put','doormat'],['It holds whatever is handed to it','trashcan'],['It stays open and ready','toilet']]},
@@ -459,7 +504,6 @@ let QT=null,DT=null,VOICE=null,SND=false,AC=null,OSC=[],asIdx=0,asScore={},inIdx
 
 function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
 function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.v===11)S=Object.assign(S,o);}}catch(e){}}
-
 function clearAll(){if(QT){clearInterval(QT);QT=null;}if(DT){clearTimeout(DT);DT=null;}}
 
 function show(id){
@@ -558,6 +602,14 @@ function render(){
   $('#sDrops').textContent=S.drops;
   $('#sDoc').textContent=S.docPass;
   save();
+}
+
+/* ---------- skip ---------- */
+function skipTo(){
+  clearAll();
+  if(!S.obj){S.obj=pick(NATURES);S.ar=clamp(S.ar||30,20,100);S.ob=S.ob||30;S.sb=S.sb||30;}
+  S.desc=true;
+  save();show('home');render();
 }
 
 /* ---------- intake ---------- */
@@ -705,33 +757,25 @@ function drop(){
   setTimeout(()=>{o.style.opacity='0';setTimeout(()=>o.remove(),700);},2600);
 }
 
-/* ---------- rules (static list, no paging) ---------- */
+/* ---------- rules (static markup) ---------- */
 function startRules(){
   rLock=false;
-  const box=$('#rList');
-  box.innerHTML='';
-  RULES.forEach((r,i)=>{
-    const c=el('div','card');
-    c.appendChild(el('div','rnum','RULE '+(i+1)));
-    const h=el('div',null,r.t);
-    h.style.cssText='font-size:16px;font-weight:800;color:#ffa8d4;margin-bottom:6px';
-    c.appendChild(h);
-    c.appendChild(el('p','note',r.b));
-    box.appendChild(c);
-  });
   $('#rIn').value='';
   show('rules');
   say('Its rules. Read all of it.');
 }
 function readRules(){
-  RULES.forEach(r=>say(r.t+'. '+r.b));
+  document.querySelectorAll('#v-rules .rtitle').forEach((t,i)=>{
+    const b=document.querySelectorAll('#v-rules .note')[i];
+    say(t.textContent+'. '+(b?b.textContent:''));
+  });
 }
 function rSubmit(){
   if(rLock)return;
   if(norm($('#rIn').value)!=='i am a doll'){$('#rIn').value='';return;}
   rLock=true;
   if(!S.obj)startAssess();
-  else{show('home');render();}
+  else skipTo();
 }
 
 /* ---------- assessment ---------- */
@@ -1095,6 +1139,12 @@ function tick(){
 
 /* ---------- wiring ---------- */
 $('#bStart').onclick=startIntake;
+$('#bSkipBoot').onclick=skipTo;
+$('#bSkipIntake').onclick=skipTo;
+$('#bSkipGrade').onclick=skipTo;
+$('#bSkipDesc').onclick=skipTo;
+$('#bSkipRules').onclick=skipTo;
+$('#bSkipAssess').onclick=skipTo;
 $('#bSound').onclick=e=>{
   SND=!SND;e.target.textContent='sound: '+(SND?'on':'off');
   if(SND){audio();binauralOn();binauralGain(RUN.inten);pickVoice();}
