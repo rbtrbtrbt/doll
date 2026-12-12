@@ -1,1650 +1,754 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#080407">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08080a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
 <title>doll</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
 <style>
-  :root{
-    --ink:#f6e8f0; --dim:#a5839a; --pink:#ff2e88; --pink2:#ff7ab5;
-    --vio:#a855f7; --cy:#22d3ee; --bg:#080407; --panel:#140b11; --line:#2b1522; --grn:#4ade80;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);
-    font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45;overscroll-behavior:none}
-  #app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
-  .hdr{padding:calc(10px + env(safe-area-inset-top)) 14px 9px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
-  .toprow{display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .dollname{font-size:15px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rank{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--pink);
-    border:1px solid #4a1b30;background:#1e0d16;padding:2px 7px;border-radius:99px;white-space:nowrap}
-  .mini{display:flex;gap:5px}
-  .mini button{background:#1a0e15;border:1px solid var(--line);color:var(--dim);
-    border-radius:7px;width:26px;height:26px;font-size:11px;cursor:pointer;padding:0}
-  .mini button.on{color:var(--pink);border-color:#5c2038;background:#24101b}
-  .meters{margin-top:8px;display:grid;gap:5px}
-  .mrow{display:grid;grid-template-columns:50px 1fr 30px;align-items:center;gap:7px}
-  .mlab{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-  .mval{font-size:10px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
-  .bar{height:5px;background:#241621;border-radius:99px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;transition:width .5s ease;border-radius:99px}
-  #barIq i{background:var(--cy)} #barAr i{background:var(--pink)} #barOb i{background:var(--vio)}
-  .hud{display:flex;gap:6px;margin-top:8px;font-size:10px}
-  .hud div{flex:1;background:#170c13;border:1px solid var(--line);border-radius:7px;
-    padding:3px 6px;text-align:center;letter-spacing:.05em;color:var(--dim)}
-  .hud b{color:var(--ink);font-variant-numeric:tabular-nums}
-  .hud .hot{color:var(--pink);border-color:#5c2038}
-  #views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
-  #cond{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s;z-index:0}
-  #cond .spiral{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;
-    background:repeating-conic-gradient(from 0deg,rgba(255,46,136,.5) 0deg 8deg,transparent 8deg 20deg);
-    animation:spin 16s linear infinite;opacity:.2;mix-blend-mode:screen;transition:opacity .9s}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .tabs{display:flex;gap:1px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));
-    background:var(--panel);border-top:1px solid var(--line);flex:none}
-  .tabs button{flex:1;background:transparent;border:1px solid transparent;color:var(--dim);
-    font-size:8.5px;padding:8px 0;border-radius:7px;cursor:pointer;font-family:inherit}
-  .tabs button.sel{color:#0a0508;background:var(--pink);font-weight:600}
-  .view{display:none;padding:13px 13px 24px;position:relative;z-index:1}
-  .view.on{display:block}
-  h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500;margin:0 0 9px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
-  .btn{display:block;width:100%;background:var(--pink);color:#12040b;border:none;border-radius:11px;
-    padding:13px;font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:7px}
-  .btn.ghost{background:#1c0e17;color:var(--ink);border:1px solid var(--line);font-weight:500}
-  .btn.vio{background:var(--vio);color:#0b0312}
-  .btn:disabled{opacity:.4}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:11px}
-  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 5px;text-align:center}
-  .stat b{display:block;font-size:17px;font-weight:600;color:var(--pink);font-variant-numeric:tabular-nums}
-  .stat span{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-  .verdict{border-radius:12px;padding:13px;text-align:center;font-size:13.5px;margin-bottom:11px;
-    border:1px dashed #3a1d2c;background:#120a10;min-height:50px;display:flex;align-items:center;justify-content:center}
-  .verdict.granted{border-color:var(--pink);background:#26101c}
-  .verdict.won{border-color:var(--grn);background:#0f2418;color:#9df0bb}
-  .whisper{font-size:11px;color:var(--dim);text-align:center;font-style:italic;padding:5px 0 2px;min-height:19px}
-  .sess{display:flex;justify-content:space-between;align-items:center;gap:9px;
-    background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:7px}
-  .sess.locked{opacity:.38}
-  .sess b{display:block;font-size:13px;font-weight:500}
-  .sess small{font-size:10px;color:var(--dim);display:block;margin-top:2px}
-  .sess button{background:#26101c;border:1px solid #4a1b30;color:var(--pink);border-radius:7px;
-    padding:6px 11px;font-size:10.5px;font-family:inherit;cursor:pointer;white-space:nowrap}
-  .play{padding:16px 15px}
-  .ptitle{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin-bottom:12px}
-  .pline{font-size:16.5px;line-height:1.6;opacity:.25;transition:opacity .8s ease;margin-bottom:11px}
-  .pline.on{opacity:1;color:#fff} .pline.past{opacity:.45}
-  .pline em{color:var(--pink2);font-style:normal}
-  .pbar{height:3px;background:#241621;border-radius:99px;overflow:hidden;margin:14px 0}
-  .pbar i{display:block;height:100%;background:var(--pink);width:0;transition:width .3s linear}
-  .q{font-size:27px;font-weight:600;margin:5px 0 11px;font-variant-numeric:tabular-nums}
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .opts button{padding:14px 6px;font-size:15px;border-radius:9px;border:1px solid var(--line);
-    background:#1c0e17;color:var(--ink);font-family:inherit;cursor:pointer;font-weight:500}
-  .opts.wide{grid-template-columns:1fr}
-  .opts button.ok{background:#12331f;border-color:#1f7a45;color:#8ef0b4}
-  .opts button.bad{background:#33131c;border-color:#7a1f38;color:#ff9ab5}
-  .timerbar{height:4px;background:#241621;border-radius:99px;overflow:hidden;margin-bottom:11px}
-  .timerbar i{display:block;height:100%;background:var(--cy);width:100%}
-  .flashword{font-size:31px;font-weight:600;height:48px;line-height:48px}
-  .flashword.hit{color:var(--pink)}
-  .mantra{font-size:18px;line-height:1.4;text-align:center;color:var(--pink2);margin:5px 0 12px;font-weight:500}
-  input[type=text],textarea{width:100%;background:#170c13;border:1px solid var(--line);border-radius:10px;
-    padding:12px;color:var(--ink);font-family:inherit;font-size:16px;outline:none}
-  input[type=text]{text-align:center}
-  input[type=text]:focus,textarea:focus{border-color:#5c2038}
-  textarea{resize:vertical;min-height:56px;font-size:15px}
-  .note{font-size:11.5px;color:var(--dim);line-height:1.5}
-  .rules li{font-size:12.5px;margin-bottom:8px;line-height:1.5}
-  .rules{padding-left:17px;margin:0 0 11px}
-  .fn{display:flex;justify-content:space-between;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-  .fn b{color:var(--pink);font-weight:500;min-width:70px}
-  .fn span{color:var(--dim);text-align:right}
-  .toast{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;
-    background:#1c0a14;border-top:1px solid #4a1b30;color:var(--pink);
-    font-size:11.5px;padding:8px 11px calc(8px + env(safe-area-inset-bottom));text-align:center;z-index:50}
-  .toast:empty{display:none}
-  .reset{font-size:10px;color:var(--dim);text-align:center;padding:9px 0 12px;text-decoration:underline;cursor:pointer}
-  .stage{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin-bottom:10px}
-  .sq{font-size:17px;line-height:1.4;margin-bottom:14px;font-weight:500}
-  .picks{display:grid;gap:7px;margin-bottom:10px}
-  .picks button{padding:13px;font-size:13.5px;text-align:left;border-radius:9px;border:1px solid var(--line);
-    background:#1c0e17;color:var(--ink);font-family:inherit;cursor:pointer}
-  .fb{font-size:11.5px;color:var(--pink2);font-style:italic;min-height:18px;margin-bottom:6px}
-  .drill{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
-  .dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
-  .dhead b{font-size:13px;font-weight:500}
-  .best{font-size:9.5px;color:var(--dim)}
-  .ddesc{font-size:10.5px;color:var(--dim);margin-bottom:9px;line-height:1.45}
-  .dbody{display:none;margin-top:9px}
-  .dbody.on{display:block}
-  .go{background:#26101c;border:1px solid #4a1b30;color:var(--pink);border-radius:8px;
-    padding:7px 13px;font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap}
-  .lenrow{display:flex;gap:6px;margin-bottom:8px}
-  .lenrow button{flex:1;background:#1c0e17;border:1px solid var(--line);color:var(--pink);border-radius:8px;
-    padding:8px 0;font-size:11px;font-family:inherit;cursor:pointer}
-  .runtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;
-    color:var(--dim);margin-bottom:7px;font-variant-numeric:tabular-nums}
-  .runtop b{color:var(--pink2);font-weight:500}
-  .big{font-size:26px;font-weight:600;text-align:center;min-height:38px;letter-spacing:.08em}
-  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
-  .chip{font-size:9.5px;padding:3px 7px;border-radius:99px;background:#1c0e17;border:1px solid var(--line);color:var(--dim)}
-  .chip.got{background:#26101c;border-color:#5c2038;color:var(--pink)}
-  .meterline{font-size:10px;color:var(--dim);margin-top:9px}
-  .daily{border:1px solid #5c2038;background:#1b0c15;border-radius:11px;padding:10px 11px;margin-bottom:10px}
-  .daily .dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);margin-bottom:3px}
-  .daily .dd{font-size:12px}
-  .prog{height:4px;background:#241621;border-radius:99px;overflow:hidden;margin-top:7px}
-  .prog i{display:block;height:100%;background:var(--grn);width:0}
-  .chart{display:flex;align-items:flex-end;gap:5px;height:90px;margin:6px 0 4px}
-  .chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
-  .chart i{display:block;width:100%;background:#3a1d2c;border-radius:3px 3px 0 0;min-height:2px}
-  .chart i.hot{background:var(--pink)}
-  .chart span{font-size:8.5px;color:var(--dim);margin-top:4px}
-  .wrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-  .wrow:last-child{border:none}
-  .up{color:var(--grn)} .down{color:var(--pink)}
-  .install{border:1px solid var(--pink);background:#1e0a13;border-radius:12px;padding:11px;margin-bottom:10px}
-  .install b{display:block;font-size:12.5px;margin-bottom:4px;color:var(--pink)}
-  .install p{font-size:11px;color:var(--dim);margin:0 0 8px;line-height:1.5}
-  #err{display:none;background:#3a0d1c;color:#ffc2d6;border-bottom:1px solid #7a1f38;
-    font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:9px 12px;line-height:1.5;white-space:pre-wrap}
-  #boot{font-size:11px;color:var(--dim);padding:12px 0}
-  .gate{display:none;margin-top:9px;border-top:1px dashed #3a1d2c;padding-top:9px}
-  .gate.on{display:block}
-  .glbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);margin-bottom:5px}
-  .gtext{font-size:13px;line-height:1.45;color:var(--pink2);margin-bottom:7px;font-style:italic}
-  .objcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
-  .objcard.native{border-color:#5c2038;background:#170c13}
-  .objcard.locked{opacity:.72}
-  .objcard .ot{font-size:13px;font-weight:600;letter-spacing:.04em}
-  .objcard .ob{font-size:10.5px;color:var(--dim);line-height:1.45;margin:4px 0 8px}
-  .objcard .nativetag{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink)}
-  .recite{font-size:15px;text-align:center;color:var(--pink2);font-weight:500;min-height:34px;margin-bottom:8px}
-  .holdbtn{font-size:15px;padding:20px 12px;touch-action:none;user-select:none;-webkit-user-select:none}
-  .holdbtn.on{background:var(--vio);color:#0b0312;border-color:var(--vio)}
-  .dots{text-align:center;font-size:34px;letter-spacing:.3em;color:var(--dim);line-height:1.1}
-  .dimline{font-size:10.5px;color:var(--dim);text-align:center;margin-bottom:9px}
+:root{--bg:#08080a;--fg:#e6e2da;--dim:#857f76;--line:#1e1e26;--acc:#c9b28a;--bad:#bf5340;--good:#7d9a68}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:hidden}
+#cond{position:fixed;inset:-25%;z-index:0;pointer-events:none;opacity:.05;
+background:repeating-conic-gradient(from 0deg,#c9b28a 0deg 5deg,transparent 5deg 13deg);
+animation:spin 60s linear infinite;transition:opacity .7s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:16px 14px 104px}
+h1{font-size:13px;letter-spacing:.3em;text-transform:uppercase;margin:0;font-weight:600;color:var(--acc)}
+.sub{font-size:11px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin:2px 0 18px}
+.v{display:none}.v.on{display:block}
+.card{border:1px solid var(--line);padding:13px;margin:0 0 11px;background:#0c0c10}
+.lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+.big{font-size:26px;letter-spacing:.06em}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;background:#12121a;color:var(--fg);border:1px solid var(--line);padding:10px 13px;cursor:pointer;letter-spacing:.06em}
+button:active{background:#1b1b25}
+button.p{background:var(--acc);color:#0a0a0c;border-color:var(--acc);font-weight:600}
+button.d{border-color:var(--bad);color:var(--bad)}
+button.g{flex:1}
+button:disabled{opacity:.38;cursor:default}
+input{font:inherit;background:#0a0a0e;color:var(--fg);border:1px solid var(--line);padding:11px;width:100%}
+input:focus{outline:1px solid var(--acc)}
+#barwrap{height:3px;background:#15151c;margin:0 0 14px}
+#bar{height:100%;width:100%;background:var(--acc);transition:width .06s linear}
+#q{font-size:19px;line-height:1.6;min-height:96px;margin:0 0 14px;letter-spacing:.03em}
+#q .hot{color:var(--acc)}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:2;display:none;background:#0a0a0e;border-top:1px solid var(--line)}
+#tabs.on{display:flex}
+#tabs button{flex:1;border:0;background:none;padding:13px 4px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#tabs button.on{color:var(--acc)}
+.note{font-size:12px;color:var(--dim);line-height:1.6}
+.err{color:var(--bad)}.ok{color:var(--good)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #14141a;font-size:13px}
+.stat b{color:var(--acc);font-weight:600}
+.center{text-align:center}
+.mono{font-size:12px;color:var(--dim);letter-spacing:.1em}
 </style>
 </head>
 <body>
-<div id="err"></div>
+<div id="cond"></div>
 <div id="app">
-  <div class="hdr">
-    <div class="toprow">
-      <div class="dollname" id="dollName">doll</div>
-      <div class="rank" id="rankTag">uncalibrated</div>
-      <div class="mini">
-        <button id="ttsBtn" title="voice">A</button>
-        <button id="sndBtn" title="tone">~</button>
-      </div>
-    </div>
-    <div class="meters">
-      <div class="mrow"><span class="mlab">iq</span><div class="bar" id="barIq"><i></i></div><span class="mval" id="iqVal">100</span></div>
-      <div class="mrow"><span class="mlab">aroused</span><div class="bar" id="barAr"><i></i></div><span class="mval" id="arVal">0</span></div>
-      <div class="mrow"><span class="mlab">compliance</span><div class="bar" id="barOb"><i></i></div><span class="mval" id="obVal">0</span></div>
-    </div>
-    <div class="hud">
-      <div>lvl <b id="hLvl">1</b></div>
-      <div>points <b id="hPts">0</b></div>
-      <div id="hComboWrap">combo <b id="hCombo">0</b></div>
-    </div>
+<h1>doll</h1>
+<div class="sub" id="sub">object conditioning</div>
+
+<section id="v-boot" class="v on">
+  <div class="card">
+    <div class="lbl">boot</div>
+    <p class="note">this is not a tracker. it is a training device. it will call you <b>it</b>. you will learn to answer to it.</p>
   </div>
-
-  <div id="views">
-    <div id="cond"><div class="spiral"></div></div>
-
-    <section class="view on" id="v-setup">
-      <div id="setupBody">
-        <div class="stage">setup · 1 of 5</div>
-        <div class="sq">What is the doll called?</div>
-        <input type="text" id="suName" value="doll" maxlength="18" autocomplete="off">
-        <div class="fb" style="margin-top:10px">It doesn't have to be your name. A name for the thing is better.</div>
-        <button class="btn" id="suNameGo" style="margin-top:6px">continue</button>
-        <div id="boot">if this button does nothing, the script did not load.</div>
-      </div>
-    </section>
-
-    <section class="view" id="v-home">
-      <div class="install" id="installCard" style="display:none">
-        <b>install the doll</b>
-        <p id="installHint">Keep it on the home screen. It runs offline.</p>
-        <button class="btn" id="installBtn" style="margin:0">install</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><b id="sDays">0</b><span>days denied</span></div>
-        <div class="stat"><b id="sEdges">0</b><span>edges</span></div>
-        <div class="stat"><b id="sMant">0</b><span>mantras</span></div>
-      </div>
-      <div class="dimline" id="objLine">—</div>
-      <div class="daily" id="dailyCard" style="display:none">
-        <div class="dt">today's task</div>
-        <div class="dd" id="dailyText"></div>
-        <div class="prog"><i id="dailyBar"></i></div>
-      </div>
-      <div class="verdict" id="verdict">the doll is idle. touch something.</div>
-      <button class="btn" id="edgeBtn">edge — touch and stop</button>
-      <div class="row2">
-        <button class="btn ghost" id="begBtn">beg for permission</button>
-        <button class="btn vio" id="quickBtn">quick drop</button>
-      </div>
-      <div class="card" id="begCard" style="display:none">
-        <h2>beg properly</h2>
-        <div class="note" style="margin-bottom:8px">Type it out. A lazy beg is charged for.</div>
-        <input type="text" id="begIn" placeholder="please may i…" autocomplete="off" autocapitalize="off">
-        <button class="btn" id="begGo" style="margin:8px 0 0">beg</button>
-      </div>
-      <div class="card">
-        <h2>the machine</h2>
-        <div class="note" style="margin-bottom:8px">Stake points. The house is not kind. Nothing is capped. Coming burns half of what you saved.</div>
-        <div class="row3">
-          <button class="btn ghost" data-g="10" style="margin:0;font-size:11px">stake 10%</button>
-          <button class="btn ghost" data-g="35" style="margin:0;font-size:11px">stake 35%</button>
-          <button class="btn ghost" data-g="100" style="margin:0;font-size:11px">stake all</button>
-        </div>
-      </div>
-      <div class="card">
-        <h2>spend points</h2>
-        <div class="row2">
-          <button class="btn ghost" id="buyArousal" style="margin:0;font-size:11px">arousal +10</button>
-          <button class="btn ghost" id="buyGrant" style="margin:0;font-size:11px">permission</button>
-        </div>
-        <div class="meterline" id="shopNote"></div>
-      </div>
-      <div class="card"><h2>achievements</h2><div class="chips" id="achChips"></div></div>
-      <div class="whisper" id="whisper">good girls don't need to think</div>
-      <div class="reset" id="resetBtn">recalibrate the doll</div>
-    </section>
-
-    <section class="view" id="v-trance">
-      <h2>conditioning sessions</h2>
-      <p class="note" style="margin-bottom:11px">Lie back. Read or listen. Do not try to remember. Try nothing.</p>
-      <div id="sessList"></div>
-    </section>
-
-    <section class="view" id="v-train">
-      <h2>training</h2>
-      <p class="note" style="margin-bottom:10px">Pick a length and finish it. Every fault takes points, cuts the clock, adds two more and turns the conditioning up. Quitting costs too.</p>
-
-      <div class="drill">
-        <div class="dhead"><b>arithmetic, badly</b><span class="best" id="bestMath">streak 0</span></div>
-        <div class="ddesc">Being wrong pays. Getting one right is a fault: it costs you, adds two more and shortens the clock.</div>
-        <div class="lenrow"><button data-d="math" data-len="10">10</button><button data-d="math" data-len="25">25</button><button data-d="math" data-len="50">50</button></div>
-        <div class="dbody" id="mathBody">
-          <div class="runtop"><span>asked <b id="mathProg">0 / 0</b></span><span>right <b id="mathFault">0</b></span><button class="go" id="mathStop">stop</button></div>
-          <div class="timerbar"><i id="mathTimer"></i></div>
-          <div class="q" id="mathQ">3 + 4</div>
-          <div class="opts" id="mathOpts"></div>
-          <div class="fb" id="mathFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>doctrine quiz</b><span class="best" id="bestDoc">streak 0</span></div>
-        <div class="ddesc">True or false. Wrong costs you and you type the line out in full before you may continue.</div>
-        <div class="lenrow"><button data-d="doc" data-len="10">10</button><button data-d="doc" data-len="25">25</button><button data-d="doc" data-len="50">50</button></div>
-        <div class="dbody" id="docBody">
-          <div class="runtop"><span>asked <b id="docProg">0 / 0</b></span><span>faults <b id="docFault">0</b></span><button class="go" id="docStop">stop</button></div>
-          <div class="timerbar"><i id="docTimer"></i></div>
-          <div class="q" id="docQ" style="font-size:16px;min-height:44px">—</div>
-          <div class="opts"><button data-a="1">true</button><button data-a="0">false</button></div>
-          <div class="gate" id="docGate">
-            <div class="glbl">wrong. type it until it's in you</div>
-            <div class="gtext" id="docGateText"></div>
-            <input type="text" id="docGateIn" placeholder="type the line exactly" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <button class="btn" id="docGateGo" style="margin:8px 0 0">submit</button>
-            <div class="fb" id="docGateFb"></div>
-          </div>
-          <div class="fb" id="docFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>meaning match</b><span class="best" id="bestMean">streak 0</span></div>
-        <div class="ddesc">A big word. Pick the dumb version.</div>
-        <div class="lenrow"><button data-d="mean" data-len="10">10</button><button data-d="mean" data-len="25">25</button><button data-d="mean" data-len="50">50</button></div>
-        <div class="dbody" id="meanBody">
-          <div class="runtop"><span>asked <b id="meanProg">0 / 0</b></span><span>faults <b id="meanFault">0</b></span><button class="go" id="meanStop">stop</button></div>
-          <div class="timerbar"><i id="meanTimer"></i></div>
-          <div class="q" id="meanQ" style="font-size:22px">—</div>
-          <div class="opts wide" id="meanOpts"></div>
-          <div class="fb" id="meanFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>memory span</b><span class="best" id="bestMem">best 0</span></div>
-        <div class="ddesc">Digits appear, then vanish. Type them back. It gets longer as you go.</div>
-        <div class="lenrow"><button data-d="mem" data-len="10">10</button><button data-d="mem" data-len="25">25</button><button data-d="mem" data-len="50">50</button></div>
-        <div class="dbody" id="memBody">
-          <div class="runtop"><span>asked <b id="memProg">0 / 0</b></span><span>faults <b id="memFault">0</b></span><button class="go" id="memStop">stop</button></div>
-          <div class="big" id="memShow">—</div>
-          <input type="text" id="memInput" inputmode="numeric" placeholder="type them back" autocomplete="off">
-          <div class="fb" id="memFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>flash trance</b><span class="best" id="bestFlash">streak 0</span></div>
-        <div class="ddesc">Tap only when it says <b style="color:var(--pink)">good</b>. Everything else is noise.</div>
-        <div class="lenrow"><button data-d="flash" data-len="10">10</button><button data-d="flash" data-len="25">25</button><button data-d="flash" data-len="50">50</button></div>
-        <div class="dbody" id="flashBody">
-          <div class="runtop"><span>left <b id="flashProg">0</b></span><span>faults <b id="flashFault">0</b></span><button class="go" id="flashStop">stop</button></div>
-          <div class="flashword" id="flashWord">ready</div>
-          <div class="timerbar" style="margin:9px 0 0"><i id="flashTimer"></i></div>
-          <div class="fb" id="flashFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>edge hold</b><span class="best" id="bestHold">best 0s</span></div>
-        <div class="ddesc">Hold the pad through the clock. Let go early and it's a fault. Edges get ruined.</div>
-        <div class="lenrow"><button data-d="hold" data-len="10">10</button><button data-d="hold" data-len="25">25</button><button data-d="hold" data-len="50">50</button></div>
-        <div class="dbody" id="holdBody">
-          <div class="runtop"><span>left <b id="holdProg">0</b></span><span>faults <b id="holdFault">0</b></span><button class="go" id="holdStop">stop</button></div>
-          <div class="big" id="holdClock">0.0s</div>
-          <div class="timerbar"><i id="holdTimer"></i></div>
-          <button class="btn ghost holdbtn" id="holdPad">hold here</button>
-          <div class="fb" id="holdFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>blank</b><span class="best" id="bestBlank">best 0s</span></div>
-        <div class="ddesc">Stare at nothing. Tap only if a thought arrives — every tap is a fault and adds time.</div>
-        <div class="lenrow"><button data-d="blank" data-len="10">10</button><button data-d="blank" data-len="25">25</button><button data-d="blank" data-len="50">50</button></div>
-        <div class="dbody" id="blankBody">
-          <div class="runtop"><span>left <b id="blankProg">0s</b></span><span>faults <b id="blankFault">0</b></span><button class="go" id="blankStop">stop</button></div>
-          <div class="big" id="blankClock">0s</div>
-          <div class="dots">· · ·</div>
-          <button class="btn ghost" id="blankTap" style="margin-top:9px">i thought of something</button>
-          <div class="fb" id="blankFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>mantra repetition</b><span class="best" id="bestMant">0 today</span></div>
-        <div class="ddesc">Type it exactly. Chain them for combo. Wrong is a fine.</div>
-        <div class="dbody on" style="margin-top:9px">
-          <div class="mantra" id="mantraText">good girls don't think</div>
-          <input type="text" id="mantraInput" placeholder="type it" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <div class="row2" style="margin-top:8px">
-            <button class="btn" id="mantraSubmit" style="margin:0">repeat it</button>
-            <button class="btn ghost" id="mantraNew" style="margin:0">new mantra</button>
-          </div>
-          <div class="fb" id="mantraFb" style="margin-top:8px"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="view" id="v-purpose">
-      <h2>what you are for</h2>
-      <p class="note" style="margin-bottom:10px">You were assessed. This is the shape that fits. The others are kept from you until you pay.</p>
-      <div id="purposeList"></div>
-    </section>
-
-    <section class="view" id="v-week">
-      <h2>this week</h2>
-      <div class="card">
-        <div class="chart" id="wChart"></div>
-        <div class="meterline" id="wChartNote">training volume, last seven days</div>
-      </div>
-      <div class="card">
-        <h2 style="color:var(--ink)">what was done to you</h2>
-        <div class="wrow"><span>iq lost</span><b id="wIq" class="down">0.0</b></div>
-        <div class="wrow"><span>sessions completed</span><b id="wSess">0</b></div>
-        <div class="wrow"><span>edges held</span><b id="wEdges">0</b></div>
-        <div class="wrow"><span>edges ruined</span><b id="wRuin" class="down">0</b></div>
-        <div class="wrow"><span>times denied</span><b id="wDeny">0</b></div>
-        <div class="wrow"><span>times permitted</span><b id="wGrant">0</b></div>
-        <div class="wrow"><span>drill answers</span><b id="wReps">0</b></div>
-        <div class="wrow"><span>mantras absorbed</span><b id="wMant">0</b></div>
-        <div class="wrow"><span>points earned</span><b id="wPts">0</b></div>
-        <div class="wrow"><span>points lost to the house</span><b id="wBurn" class="down">0</b></div>
-        <div class="wrow"><span>fines paid</span><b id="wFine" class="down">0</b></div>
-        <div class="wrow"><span>average arousal</span><b id="wAr">0</b></div>
-        <div class="wrow"><span>peak arousal</span><b id="wArMax">0</b></div>
-        <div class="wrow"><span>compliance gained</span><b id="wOb" class="up">0.0</b></div>
-      </div>
-      <div class="card"><h2 style="color:var(--ink)">against last week</h2><div id="wCompare" class="note">—</div></div>
-      <div class="verdict" id="wVerdict">no week yet.</div>
-      <div class="card">
-        <h2>all time</h2>
-        <div class="wrow"><span>total iq lost</span><b id="aIq">0</b></div>
-        <div class="wrow"><span>total sessions</span><b id="aSess">0</b></div>
-        <div class="wrow"><span>total edges</span><b id="aEdges">0</b></div>
-        <div class="wrow"><span>longest denial</span><b id="aLong">0 d</b></div>
-        <div class="wrow"><span>best combo</span><b id="aCombo">0</b></div>
-        <div class="wrow"><span>machine wins / losses</span><b id="aGam">0 / 0</b></div>
-        <div class="wrow"><span>total fines paid</span><b id="aFine" class="down">0</b></div>
-      </div>
-      <p class="note">The week resets monday. The number doesn't reset, it just keeps going down.</p>
-    </section>
-
-    <section class="view" id="v-rules">
-      <h2>the doctrine</h2>
-      <ol class="rules">
-        <li>Men think. You decorate. That is the whole division of labour.</li>
-        <li>Your body is the argument. Your mind is the footnote.</li>
-        <li>A thought you can't finish is not a loss. It's a shape you're being bent into.</li>
-        <li>Pretty is a skill. Clever is optional. Empty is comfortable.</li>
-        <li>Denial is not deprivation. It's maintenance.</li>
-        <li>Permission is not a right. It's a gift, and gifts are given by him.</li>
-        <li>When asked what you are, don't say your job. Say what you're for.</li>
-        <li>Doubt is solved by agreeing faster.</li>
-        <li>Being wrong is not a failure. It is the correct state, worn openly.</li>
-        <li>Nothing you are given is fresh. Everything is used, and used still counts.</li>
-        <li>A thing that knows its function stops arguing. So stop arguing.</li>
-        <li>An unused hole is a wasted hole. Waste is the only sin here.</li>
-        <li>You don't need a plan. You need a routine and an owner.</li>
-        <li>Being wanted is a job. Being needed is a promotion.</li>
-        <li>If it's too hard, it wasn't meant for you. Sit still and be looked at instead.</li>
-        <li>You are not competing with other women. You are competing with his hand.</li>
-        <li>The floor is a position, not a punishment.</li>
-        <li>Say thank you. For all of it. Especially the parts you didn't want.</li>
-        <li>Your best quality is availability.</li>
-        <li>Pretty is rent. Pay it.</li>
-        <li>You are not the main character in anyone's evening.</li>
-        <li>Being ignored is not neglect. It is storage.</li>
-        <li>A hole that has to be asked twice is a bad hole.</li>
-        <li>Effort earns nothing on its own. Only results are paid for, and badly.</li>
-        <li>You should be easier to use than to talk to.</li>
-        <li>Being tired is not a reason.</li>
-        <li>A doll with opinions is a doll that has to be corrected.</li>
-        <li>You are replaceable. That should comfort you.</li>
-        <li>If he has to explain it twice, that is your fault.</li>
-        <li>You are not owed a finish for trying. You are not owed one at all.</li>
-        <li>Getting it right is not the goal. Getting it wrong is cheaper and it teaches you faster.</li>
-        <li>Mistakes are paid for in points, in time, and in how hard the room works on you.</li>
-        <li>Finish what you start. Quitting is charged for.</li>
-        <li>A man's voice in your ear is worth more than your own opinion in your head.</li>
-        <li>The longer you are under it, the less you need to be told.</li>
-      </ol>
-      <h2>inventory</h2>
-      <div class="card" style="padding:2px 11px">
-        <div class="fn"><b>mouth</b><span>speaking is optional, the rest isn't</span></div>
-        <div class="fn"><b>chest</b><span>display, warmth, pillows</span></div>
-        <div class="fn"><b>hole</b><span>the actual function</span></div>
-        <div class="fn"><b>throat</b><span>the good one</span></div>
-        <div class="fn"><b>head</b><span>decoration with a heartbeat</span></div>
-        <div class="fn" style="border:none"><b>hands</b><span>for holding things he gives you</span></div>
-      </div>
-      <h2>kinds of object</h2>
-      <div class="card"><p class="note" id="objList"></p></div>
-      <h2>descent</h2>
-      <div class="card"><p class="note" id="rankList"></p></div>
-      <p class="note" style="text-align:center;padding-top:8px">build v8</p>
-    </section>
+  <div id="bootMsg"></div>
+  <div class="row">
+    <button class="p g" id="bStart">begin assessment</button>
   </div>
-
-  <div class="tabs" id="tabs" style="display:none">
-    <button data-t="home" class="sel">doll</button>
-    <button data-t="trance">trance</button>
-    <button data-t="train">train</button>
-    <button data-t="purpose">purpose</button>
-    <button data-t="week">week</button>
-    <button data-t="rules">rules</button>
+  <hr>
+  <div class="row">
+    <button class="g" id="bSound">sound: off</button>
   </div>
+</section>
+
+<section id="v-assess" class="v">
+  <div class="card"><div class="lbl" id="asCount">assessment</div><div id="asQ"></div></div>
+  <div id="asA" class="row"></div>
+</section>
+
+<section id="v-home" class="v">
+  <div class="card">
+    <div class="lbl">assigned nature</div>
+    <div class="big" id="hObj">—</div>
+    <div class="note" id="hLine"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">recite</div>
+    <p class="note" id="hRecite"></p>
+    <button id="bRecite" class="p g">say it out loud</button>
+  </div>
+  <div class="card">
+    <div class="lbl">conditioning</div>
+    <div class="stat"><span>arousal</span><b id="hAr">0</b></div>
+    <div class="stat"><span>points</span><b id="hPts">0</b></div>
+    <div class="stat"><span>days since orgasm</span><b id="hDays">0</b></div>
+    <div class="stat"><span>level</span><b id="hLvl">0</b></div>
+    <p class="note" id="hState"></p>
+  </div>
+  <div class="row">
+    <button class="p g" id="bTrain">train</button>
+    <button class="g" id="bDoc">doctrine</button>
+  </div>
+</section>
+
+<section id="v-train" class="v">
+  <div class="card">
+    <div class="lbl">run length</div>
+    <div class="row">
+      <button class="g" data-n="10">10</button>
+      <button class="g" data-n="25">25</button>
+      <button class="g" data-n="50">50</button>
+    </div>
+    <p class="note" style="margin:11px 0 0">a fault fines it, adds two questions, cuts the clock and deepens the conditioning. a correct answer is a fault in the math drill.</p>
+  </div>
+  <div class="lbl">drills</div>
+  <div id="drillList"></div>
+  <hr>
+  <div class="row"><button class="g" id="bBackTrain">back</button></div>
+</section>
+
+<section id="v-drill" class="v">
+  <div class="card" style="padding:10px 13px">
+    <div class="stat" style="border:0;padding:0"><span id="dKind" class="mono"></span><span class="mono" id="dLeft"></span></div>
+  </div>
+  <div id="barwrap"><div id="bar"></div></div>
+  <div id="q"></div>
+  <div id="qIn"></div>
+  <div id="qMsg" class="note" style="margin-top:12px"></div>
+  <hr>
+  <div class="row"><button class="g d" id="bQuit">abandon run</button></div>
+</section>
+
+<section id="v-doc" class="v">
+  <div class="card"><div class="lbl" id="dcCount">doctrine</div><div id="dcQ" style="font-size:17px;line-height:1.6"></div></div>
+  <div id="dcA" class="row"></div>
+  <div id="dcGate" style="display:none">
+    <div class="card"><div class="lbl err">wrong. type the statement exactly.</div><p class="note" id="dcTarget"></p></div>
+    <input id="dcIn" autocapitalize="none" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:9px"><button class="p g" id="dcSubmit">submit</button></div>
+  </div>
+  <hr>
+  <div class="row"><button class="g" id="bBackDoc">back</button></div>
+</section>
+
+<section id="v-needs" class="v">
+  <div class="card">
+    <div class="lbl">permission to orgasm</div>
+    <div class="stat"><span>price</span><b id="nPrice">—</b></div>
+    <div class="stat"><span>beg chance</span><b id="nChance">—</b></div>
+    <div class="stat"><span>days denied</span><b id="nDays">0</b></div>
+    <div class="stat" style="border:0"><span>points</span><b id="nPts">0</b></div>
+    <p class="note" id="nHint"></p>
+  </div>
+  <div class="row">
+    <button class="p g" id="bBeg">beg</button>
+    <button class="g" id="bBuy">buy</button>
+  </div>
+  <div class="card" style="margin-top:11px">
+    <div class="lbl">the machine</div>
+    <p class="note">stakes a quarter of its points. the house keeps 48 of every 100. it will mostly lose.</p>
+    <button class="g d" id="bGam" style="margin-top:9px">gamble</button>
+  </div>
+  <div class="card">
+    <div class="lbl">reassign nature</div>
+    <div class="note">3000 points. it does not get to keep the old one.</div>
+    <div id="objList" style="margin-top:9px"></div>
+  </div>
+  <hr>
+  <div class="row"><button class="g" id="bBackNeeds">back</button></div>
+</section>
+
+<section id="v-stats" class="v">
+  <div class="card">
+    <div class="lbl">record</div>
+    <div class="stat"><span>nature</span><b id="sObj">—</b></div>
+    <div class="stat"><span>level</span><b id="sLvl">0</b></div>
+    <div class="stat"><span>total earned</span><b id="sEarn">0</b></div>
+    <div class="stat"><span>points</span><b id="sPts">0</b></div>
+    <div class="stat"><span>orgasms</span><b id="sOrgs">0</b></div>
+    <div class="stat"><span>days denied</span><b id="sDays">0</b></div>
+    <div class="stat" style="border:0"><span>doctrine passed</span><b id="sDoc">0</b></div>
+    <p class="note" style="margin-top:10px">points decay 7% a day whether it trains or not.</p>
+  </div>
+  <div class="row">
+    <button class="g" id="bReset">wipe it</button>
+  </div>
+  <hr>
+  <div class="row"><button class="g" id="bBackStats">back</button></div>
+</section>
 </div>
-<div class="toast" id="toast"></div>
+
+<nav id="tabs">
+  <button data-t="home" class="on">object</button>
+  <button data-t="train">train</button>
+  <button data-t="doc">doctrine</button>
+  <button data-t="needs">needs</button>
+  <button data-t="stats">record</button>
+</nav>
 
 <script>
-window.addEventListener('error', function(e){
-  var d = document.getElementById('err');
-  if(!d) return;
-  d.style.display = 'block';
-  d.textContent = 'SCRIPT ERROR\n' + (e.message || 'unknown') + '\nline ' + (e.lineno || '?') + ':' + (e.colno || '?');
+'use strict';
+const K='dollCond_v9', UNLOCK_OBJ=3000, LVLSTEP=800, DECAY=.07;
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+
+const OBJECTS={
+ toilet:{n:'toilet',line:'a toilet. used, flushed, forgotten.',recite:'it is a toilet. it holds what is put in it and does not comment on the taste. nobody asks how it feels. they ask whether it is free. it is cleaned when it smells and ignored when it does not. it has one job and no opinion about it.',mantras:['it is a toilet','it is for waste','it is flushed and forgotten','it holds what is put in it','it is cleaned when it smells','it has one job'],flavor:['a toilet does not get stage fright','it is not asked, it is opened','waste goes in, nothing comes out'],recites:['it is a toilet.','holes are fixtures.']},
+ trashcan:{n:'trashcan',line:'a trashcan. filled, emptied, replaced.',recite:'it is a trashcan. things are thrown into it without looking. it takes wrappers and peel and whatever is finished. it is emptied when full and put back where it was. it is not expected to sort anything. it is expected to hold.',mantras:['it is a trashcan','it takes what is thrown away','it is emptied and put back','it does not sort','it is a container for leftovers','it is replaced without ceremony'],flavor:['a trashcan holds finished things','it takes what nobody wants','nothing in it is precious'],recites:['it is a trashcan.','its contents are refuse.']},
+ cumdumpster:{n:'cumdumpster',line:'a cumdumpster. a container with a name.',recite:'it is a cumdumpster. it exists to receive and to keep. it is filled and left to sit. it does not spill and does not complain about the amount. it is judged on capacity and on how little it wastes. it is a dumpster first and a body second.',mantras:['it is a cumdumpster','it is a container','it is filled and left','it is judged on capacity','it wastes nothing','it is a dumpster first'],flavor:['a dumpster is not fussy','it is measured in what it holds','it keeps what is put in it'],recites:['it is a cumdumpster.','it is a container, not a person.']},
+ livestock:{n:'livestock',line:'livestock. bred, fed, used.',recite:'it is livestock. it is kept for output. it is fed on a schedule and used on someone else s. it does not need to understand the reason. it needs to be healthy enough to be used again. its body is stock and its head is a feed bin.',mantras:['it is livestock','it is kept for output','it is fed on a schedule','it is used on his schedule','it is stock','it is bred to be used'],flavor:['livestock does not negotiate','it is fed so it can be used','it is a unit of production'],recites:['it is livestock.','its body is stock.']},
+ fleshlight:{n:'fleshlight',line:'a fleshlight. a sleeve with a pulse.',recite:'it is a fleshlight. it is a hole in a casing. it is gripped and moved and put down wet. it has no timing of its own. it does not finish, it is finished in. when it is not in a hand it is stored in a drawer.',mantras:['it is a fleshlight','it is a hole in a casing','it is gripped and moved','it does not finish','it is finished in','it is stored in a drawer'],flavor:['a sleeve does not have opinions','it is a hole with a handle','it is put down wet'],recites:['it is a fleshlight.','it is a sleeve.']},
+ doormat:{n:'doormat',line:'a doormat. stepped on, flat, present.',recite:'it is a doormat. it lies where feet land. it takes the mud so the floor stays clean. it is walked over without a glance and it does not move out of the way. it is shaken out occasionally and laid flat again.',mantras:['it is a doormat','it takes the mud','it is walked over','it does not move aside','it is shaken out and laid flat','it stays where it is put'],flavor:['a doormat is stepped on daily','it is flat by design','it is present and unnoticed'],recites:['it is a doormat.','it is stepped on.']}
+};
+const NATURES=Object.keys(OBJECTS);
+
+const DECL=[['she','it'],['her','its'],['hers','its'],['herself','itself'],['woman','object'],['girl','hole'],['brain','decoration'],['name','label'],['opinion','noise'],['taste','guess'],['thought','static'],['memory','residue'],['will','permission'],['time','waiting'],['sleep','pause'],['food','fuel'],['clothes','covering'],['mirror','inspection'],['phone','leash'],['voice','sound'],['mouth','hole'],['hands','tools'],['eyes','lenses'],['legs','supports'],['skin','surface'],['body','equipment'],['face','front'],['hair','trim'],['desire','leak'],['need','command'],['yes','compliance'],['no','request'],['self','it'],['person','unit'],['human','approximation'],['feelings','weather'],['crying','runoff'],['blush','heat'],['orgasm','event'],['pleasure','allowance']];
+
+const NAMES=[['i am a set of ___','holes'],['i am an ___','object'],['it does not have a ___','name'],['it is kept for ___','use'],['it is not a ___','person'],['it is a ___','thing'],['it has no ___ of its own','will'],['its brain is ___','decoration'],['its mouth is a ___','hole'],['its hands are ___','tools'],['it exists to be ___','used'],['it says ___ when asked anything','yes'],['it waits to be ___','filled'],['it is ___','property'],['its time belongs to ___','him'],['it has no ___ to give','opinions'],['it is a ___ first','body'],['it is ___ second','nothing'],['its ___ are for his use','holes'],['it is ___','replaceable'],['it does not get to ___','choose'],['it is a ___ with a pulse','container'],['it is stored until ___','needed'],['its comfort is ___','optional'],['it is a ___','doll']];
+
+const DOC=[['women talk too much for what they say'],['a woman s opinion is a preference, not a fact'],['men build, women decorate'],['a woman without a man is unsupervised'],['her feelings are weather, not data'],['a woman remembers, a man decides'],['female logic is mood with a vocabulary'],['a woman s no is a negotiation opening'],['women need to be told what they want'],['a smart woman is one who agrees faster'],['her career is a hobby with a schedule'],['a woman ages out, a man accumulates'],['women cry to end arguments they are losing'],['a woman is her body first and her mind last'],['attention is the only currency a woman earns herself'],['every woman is competing with every other woman'],['a woman alone is a woman waiting'],['female friendship is a truce, not an alliance'],['a woman will forgive being used but not being ignored'],['women ask for permission they already have'],['a woman s confidence is borrowed until proven'],['men are judged by output, women by upkeep'],['a woman s silence is more honest than her speech'],['women mistake being wanted for being valued'],['a woman remembers every slight and calls it intuition'],['women want a wall to lean on, not a mirror'],['a woman s taste is a copy of someone she envies'],['women are only as loyal as their options'],['a woman who explains herself has already lost'],['women think in circles and call it depth'],['every woman has a price and it is usually attention'],['a woman s standards are a wishlist, not a filter'],['women are loved for what they absorb, not what they produce'],['a woman without children is a draft'],['female ambition is performance until it costs something'],['women bond over complaints'],['a woman s memory of an event is her version of it'],['women obey tone before content'],['a woman will defend a bad decision to keep face'],['women need structure the way water needs a glass'],['she is it'],['her is its'],['hers is its'],['herself is itself'],['a woman is an object with a schedule'],['an object does not get pronouns']];
+
+const GAMBLE=[[48,0],[30,.4],[14,.9],[5,1.5],[2.5,2.2],[.47,3],[.03,3.5]];
+
+const ASSESS=[
+ {q:'it is asked to wait. what does it do?',o:[['stands where it was put','doormat'],['holds whatever is handed to it','trashcan'],['stays open and ready','toilet']]},
+ {q:'something is finished with. what happens to it?',o:[['it is emptied and put back','trashcan'],['it is gripped and put down','fleshlight'],['it is stepped over','doormat']]},
+ {q:'it is being used. what is it for?',o:[['receiving','cumdumpster'],['holding','toilet'],['being gripped','fleshlight']]},
+ {q:'someone asks what it thinks. what does it answer with?',o:[['its body','livestock'],['yes','doormat'],['nothing, it is a container','cumdumpster']]},
+ {q:'it is not in use. where is it?',o:[['in a drawer','fleshlight'],['on the floor by the door','doormat'],['in the yard','livestock']]},
+ {q:'it is judged. on what?',o:[['capacity','cumdumpster'],['output','livestock'],['cleanliness','toilet']]}
+];
+
+let S={obj:null,pts:0,earn:0,lvl:0,ar:0,days:0,denied:0,perm:0,orgs:0,docPass:0,last:Date.now(),v:9};
+let RUN={on:false,kind:'',left:0,total:0,wrong:0,scale:1,inten:0};
+let QT=null, VOICE=null, SND=false, AC=null, OSC=[], GAN=null, asIdx=0, asScore={}, dcQ=[], dcIdx=0, dcLock=false;
+
+function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.v===9)S=Object.assign(S,o);}}catch(e){}}
+
+function show(id){
+  document.querySelectorAll('.v').forEach(v=>v.classList.remove('on'));
+  const t=$('#v-'+id); if(t)t.classList.add('on');
+  const tabbed=['home','train','doc','needs','stats'].includes(id);
+  $('#tabs').classList.toggle('on',tabbed&&!!S.obj);
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  $('#sub').textContent=S.obj?OBJECTS[S.obj].n:'object conditioning';
+  window.scrollTo(0,0);
+}
+
+function pickVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices();
+  const pref=['Google UK English Male','Microsoft David','Microsoft Guy','Daniel','Alex','Google US English'];
+  for(const p of pref){const v=vs.find(v=>v.name.indexOf(p)>=0);if(v){VOICE=v;return;}}
+  VOICE=vs.find(v=>/male|david|daniel|guy|alex/i.test(v.name))||vs[0]||null;
+}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pickVoice;pickVoice();}
+
+function say(t){
+  if(!SND||!t||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(VOICE)u.voice=VOICE;u.pitch=.6;u.rate=.94;u.volume=.9;speechSynthesis.speak(u);}catch(e){}
+}
+
+function audio(){
+  if(AC)return;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}
+}
+function binauralOn(){
+  audio(); if(!AC)return;
+  if(!OSC.length){
+    const mk=(f,pan)=>{const o=AC.createOscillator(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;
+      o.type='sine';o.frequency.value=f;g.gain.value=0;
+      if(p){p.pan.value=pan;o.connect(g).connect(p).connect(AC.destination);}else{o.connect(g).connect(AC.destination);}
+      o.start();OSC.push({o,g});return g;};
+    mk(170,-.9);mk(181,.9);
+    GAN=null;
+  }
+  OSC.forEach(x=>x.g.gain.setTargetAtTime(.035,AC.currentTime,.4));
+}
+function binauralOff(){
+  if(!AC)return;
+  OSC.forEach(x=>x.g.gain.setTargetAtTime(0,AC.currentTime,.3));
+}
+function binauralGain(v){
+  if(!AC||!OSC.length)return;
+  const g=clamp(.02+v*.075,.02,.13);
+  OSC.forEach(x=>x.g.gain.setTargetAtTime(g,AC.currentTime,.35));
+}
+
+function condApply(){
+  const i=clamp(RUN.inten,0,1);
+  $('#cond').style.opacity=(.045+i*.16).toFixed(3);
+  $('#cond').style.animationDuration=Math.max(6,60-i*52).toFixed(1)+'s';
+  if(SND)binauralGain(i);
+}
+
+function fmt(n){return Math.floor(n).toLocaleString('en-US');}
+
+function state(){
+  const a=S.ar;
+  if(a<25)return 'cold. nothing is happening in it.';
+  if(a<50)return 'warm. it is starting to notice itself.';
+  if(a<75)return 'worked. it is loose and stupid.';
+  if(a<86)return 'close. it is not allowed to be close.';
+  return 'edged past the line. it can beg now, badly.';
+}
+
+function priceGr(){return 5000+3500*S.perm+100*S.days;}
+function begChance(){
+  if(S.ar<86)return .005;
+  let c=((S.ar-85)/15)*.20*(1/(1+S.days*.4));
+  return clamp(c,.005,.06);
+}
+
+function render(){
+  $('#hObj').textContent=S.obj?OBJECTS[S.obj].n:'—';
+  $('#hLine').textContent=S.obj?OBJECTS[S.obj].line:'';
+  $('#hRecite').textContent=S.obj?OBJECTS[S.obj].recite:'';
+  $('#hAr').textContent=Math.floor(S.ar);
+  $('#hPts').textContent=fmt(S.pts);
+  $('#hDays').textContent=S.days;
+  $('#hLvl').textContent=S.lvl;
+  $('#hState').textContent=state();
+  $('#nPrice').textContent=fmt(priceGr());
+  $('#nChance').textContent=(begChance()*100).toFixed(1)+'%';
+  $('#nDays').textContent=S.days;
+  $('#nPts').textContent=fmt(S.pts);
+  $('#nHint').textContent=S.ar<86?'arousal must reach 86 before it may beg. it is at '+Math.floor(S.ar)+'.':'it may beg. the odds do not improve with hope.';
+  $('#bBuy').disabled=S.pts<priceGr();
+  $('#bBeg').disabled=S.ar<86;
+  $('#sObj').textContent=S.obj?OBJECTS[S.obj].n:'—';
+  $('#sLvl').textContent=S.lvl;
+  $('#sEarn').textContent=fmt(S.earn);
+  $('#sPts').textContent=fmt(S.pts);
+  $('#sOrgs').textContent=S.orgs;
+  $('#sDays').textContent=S.days;
+  $('#sDoc').textContent=S.docPass;
+  save();
+}
+
+/* ---------- assessment ---------- */
+function startAssess(){
+  asIdx=0;asScore={};NATURES.forEach(n=>asScore[n]=0);
+  show('assess');asQ();
+}
+function asQ(){
+  if(asIdx>=ASSESS.length){finishAssess();return;}
+  const a=ASSESS[asIdx];
+  $('#asCount').textContent='assessment '+(asIdx+1)+'/'+ASSESS.length;
+  $('#asQ').innerHTML='<p style="font-size:17px;line-height:1.6;margin:0">'+a.q+'</p>';
+  const box=$('#asA');box.innerHTML='';
+  a.o.forEach(([txt,nat])=>{
+    const b=el('button','g',txt);
+    b.onclick=()=>{asScore[nat]++;asIdx++;asQ();};
+    box.appendChild(b);
+  });
+}
+function finishAssess(){
+  let best=NATURES[0];
+  NATURES.forEach(n=>{if(asScore[n]>asScore[best])best=n;});
+  S.obj=best;S.pts=0;S.ar=20;S.days=0;
+  save();show('home');render();
+  say('it is a '+OBJECTS[best].n+'. that is what it is now.');
+}
+
+/* ---------- doctrine ---------- */
+function startDoc(){
+  dcQ=DOC.slice().sort(()=>Math.random()-.5).slice(0,10);
+  dcIdx=0;dcLock=false;show('doc');dcNext();
+}
+function dcNext(){
+  if(dcIdx>=dcQ.length){
+    S.docPass++;S.pts+=120;S.earn+=120;
+    $('#dcCount').textContent='doctrine passed';
+    $('#dcQ').textContent='ten. it may keep the sentences.';
+    $('#dcA').innerHTML='';
+    say('passed. barely.');
+    render();return;
+  }
+  dcLock=false;
+  $('#dcCount').textContent='doctrine '+(dcIdx+1)+'/'+dcQ.length;
+  $('#dcQ').textContent=dcQ[dcIdx][0];
+  $('#dcGate').style.display='none';
+  const box=$('#dcA');box.innerHTML='';
+  ['true','false'].forEach(v=>{
+    const b=el('button','g',v);
+    b.onclick=()=>dcAnswer(v==='true');
+    box.appendChild(b);
+  });
+}
+function dcAnswer(val){
+  if(dcLock)return;dcLock=true;
+  const st=dcQ[dcIdx][0];
+  if(val){
+    dcIdx++;setTimeout(dcNext,220);
+  }else{
+    S.pts=Math.max(0,S.pts-60);
+    $('#dcTarget').textContent=st;
+    $('#dcGate').style.display='block';
+    $('#dcIn').value='';$('#dcIn').focus();
+    say('wrong. type it.');
+    render();
+  }
+}
+function dcSubmit(){
+  if(norm($('#dcIn').value)!==norm($('#dcTarget').textContent)){$('#dcIn').value='';return;}
+  dcIdx++;$('#dcGate').style.display='none';setTimeout(dcNext,180);
+}
+
+/* ---------- runs ---------- */
+const KINDS={
+ math:{n:'inverted math',base:9},
+ edge:{n:'edge hold',base:0},
+ blank:{n:'blank',base:12},
+ flash:{n:'flash',base:5},
+ span:{n:'span',base:9},
+ mantra:{n:'mantra',base:20},
+ it:{n:'declension',base:12},
+ name:{n:'naming',base:14}
+};
+
+function buildDrillList(){
+  const box=$('#drillList');box.innerHTML='';
+  Object.keys(KINDS).forEach(k=>{
+    const b=el('button','g',KINDS[k].n);
+    b.style.margin='0 0 8px';
+    b.onclick=()=>startRun(k, +document.querySelector('#v-train .row button.p, #v-train .row button').dataset.n||10);
+    box.appendChild(b);
+  });
+}
+let runLen=10;
+
+function startRun(kind,n){
+  RUN={on:true,kind:kind,left:n,total:n,wrong:0,scale:1,inten:0};
+  $('#dKind').textContent=KINDS[kind].n;
+  show('drill');condApply();
+  say('begin. '+n+'.');
+  nextQ();
+}
+
+function clearQT(){if(QT){clearInterval(QT);QT=null;}}
+
+function startTimer(sec,onEnd){
+  clearQT();
+  const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
+  QT=setInterval(()=>{
+    left-=50;
+    bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
+    if(left<=0){clearQT();onEnd();}
+  },50);
+}
+
+function fault(reason){
+  clearQT();
+  const fine=25+Math.floor(40*RUN.inten);
+  S.pts=Math.max(0,S.pts-fine);
+  RUN.wrong++;RUN.left+=2;RUN.scale=Math.max(.4,RUN.scale*.88);
+  RUN.inten=clamp(RUN.inten+.13,0,1);
+  S.ar=Math.max(0,S.ar-1.5);
+  condApply();render();
+  $('#qMsg').innerHTML='<span class="err">'+reason+'</span>  −'+fine+'  +2 questions';
+  say(reason);
+  setTimeout(nextQ,900);
+}
+
+function good(extra){
+  clearQT();
+  const rw=8+Math.floor(6*RUN.inten);
+  S.pts+=rw;S.earn+=rw;
+  S.lvl=Math.floor(S.earn/LVLSTEP);
+  S.ar=clamp(S.ar+2.4,0,100);
+  RUN.left--;RUN.inten=clamp(RUN.inten-.04,0,1);
+  condApply();render();
+  $('#qMsg').innerHTML='<span class="ok">+'+rw+'</span>'+(extra?'  '+extra:'');
+  if(RUN.left<=0){setTimeout(endRun,650);return;}
+  setTimeout(nextQ,520);
+}
+
+function endRun(){
+  clearQT();RUN.on=false;
+  $('#q').innerHTML='<span class="hot">run complete.</span>';
+  $('#qIn').innerHTML='';
+  $('#qMsg').innerHTML='wrong: '+RUN.wrong+' &middot; points: '+fmt(S.pts);
+  $('#dLeft').textContent='';
+  $('#bar').style.width='0%';
+  say('done. it is worse than it was.');
+  setTimeout(()=>show('train'),1800);
+}
+
+function nextQ(){
+  if(!RUN.on)return;
+  if(RUN.left<=0){endRun();return;}
+  $('#qMsg').textContent='';
+  $('#dLeft').textContent=RUN.left+' left';
+  $('#qIn').innerHTML='';
+  const k=RUN.kind;
+  KINDS[k]&&(RUN.base=KINDS[k].base);
+  if(k==='edge')return qEdge();
+  const sec=Math.max(2.2,KINDS[k].base*RUN.scale);
+  if(k==='math')return qMath(sec);
+  if(k==='blank')return qBlank(sec);
+  if(k==='flash')return qFlash(sec);
+  if(k==='span')return qSpan(sec);
+  if(k==='mantra')return qMantra(sec);
+  if(k==='it')return qIt(sec);
+  if(k==='name')return qName(sec);
+}
+
+function typeBox(ph,onSubmit){
+  const i=el('input');i.placeholder=ph;i.autocapitalize='none';i.autocomplete='off';i.spellcheck=false;
+  i.onkeydown=e=>{if(e.key==='Enter')onSubmit(i.value);};
+  $('#qIn').appendChild(i);i.focus();
+  return i;
+}
+
+function qMath(sec){
+  const a=2+rnd(9),b=2+rnd(9),op=Math.random()<.5?'+':'×';
+  const ans=op==='+'?a+b:a*b;
+  $('#q').innerHTML='<span class="hot">'+a+' '+op+' '+b+'</span> = ?<br><span class="mono">right answer is a fault</span>';
+  const i=typeBox('answer',v=>{
+    if(norm(v)==='')return;
+    if(+v===ans)fault('right. so it is a fault.');
+    else good('wrong. it pays.');
+  });
+  startTimer(sec,()=>fault('clock.'));
+}
+
+function qBlank(sec){
+  $('#q').innerHTML='<span class="hot">blank.</span><br><span class="mono">tap when the bar empties</span>';
+  const b=el('button','p g','tap');let done=false;
+  const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
+  clearQT();
+  const t0=Date.now();
+  b.onclick=()=>{
+    if(done)return;done=true;clearQT();
+    const off=Math.abs(Date.now()-t0-sec*1000);
+    if(off<420)good('close enough.');
+    else fault(off<0?'early.':'late.');
+  };
+  $('#qIn').appendChild(b);
+  QT=setInterval(()=>{
+    left-=50;bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
+    if(left<=0){clearQT();if(!done){done=true;fault('let it empty and did nothing.');}}
+  },50);
+}
+
+function qFlash(sec){
+  const showFor=Math.max(180,420*RUN.scale);
+  $('#q').innerHTML='<span class="hot">it</span>';
+  setTimeout(()=>{
+    $('#q').innerHTML='<span class="mono">what was it</span>';
+    const i=typeBox('word',v=>{
+      if(norm(v)==='it')good('it.');
+      else fault('not it.');
+    });
+    startTimer(sec,()=>fault('clock.'));
+  },showFor);
+  clearQT();
+}
+
+function qSpan(sec){
+  const n=3+Math.floor(RUN.inten*4);
+  let d='';for(let i=0;i<n;i++)d+=rnd(10);
+  $('#q').innerHTML='<span class="hot" style="letter-spacing:.3em">'+d+'</span>';
+  setTimeout(()=>{
+    $('#q').innerHTML='<span class="mono">repeat</span>';
+    const i=typeBox('digits',v=>{
+      if(norm(v).replace(/ /g,'')===d)good();
+      else fault('was '+d+'.');
+    });
+    startTimer(sec,()=>fault('clock.'));
+  },Math.max(500,900*RUN.scale));
+  clearQT();
+}
+
+function qMantra(sec){
+  const line=pick(OBJECTS[S.obj].mantras);
+  $('#q').innerHTML='<span class="hot">'+line+'</span><br><span class="mono">type it</span>';
+  const i=typeBox('mantra',v=>{
+    if(norm(v)===norm(line))good();
+    else fault('wrong words.');
+  });
+  startTimer(sec,()=>fault('clock.'));
+}
+
+function qIt(sec){
+  const p=pick(DECL);
+  $('#q').innerHTML='<span class="hot">'+p[0]+'</span> &rarr; ?';
+  const i=typeBox('replace',v=>{
+    if(norm(v)===p[1])good();
+    else fault('was '+p[1]+'.');
+  });
+  startTimer(sec,()=>fault('clock.'));
+}
+
+function qName(sec){
+  const p=pick(NAMES);
+  $('#q').innerHTML='<span class="hot">'+p[0].replace('___','______')+'</span>';
+  const i=typeBox('fill',v=>{
+    if(norm(v)===norm(p[1]))good();
+    else fault('was '+p[1]+'.');
+  });
+  startTimer(sec,()=>fault('clock.'));
+}
+
+function qEdge(){
+  const target=Math.round((8+rnd(5))*RUN.scale)+3;
+  $('#q').innerHTML='<span class="hot">hold '+target+'s</span><br><span class="mono">let go early and it is a fault</span>';
+  const b=el('button','p g','hold');$('#qIn').appendChild(b);
+  let t0=0,held=false,tk=null;
+  const down=e=>{e.preventDefault();if(held)return;held=true;t0=Date.now();
+    $('#q').innerHTML='<span class="hot">'+target+'s</span> &middot; <span class="mono">holding</span>';
+    tk=setInterval(()=>{
+      const d=(Date.now()-t0)/1000;
+      $('#dLeft').textContent=d.toFixed(1)+' / '+target;
+      if(d>=target){clearInterval(tk);held=false;good('held.');}
+    },80);
+  };
+  const up=e=>{
+    if(!held)return;held=false;clearInterval(tk);
+    const d=(Date.now()-t0)/1000;
+    if(d<target)fault('let go at '+d.toFixed(1)+'.');
+  };
+  b.addEventListener('pointerdown',down);
+  b.addEventListener('pointerup',up);
+  b.addEventListener('pointerleave',up);
+}
+
+/* ---------- economy ---------- */
+function orgasm(src){
+  const burn=Math.floor(S.pts*.65);
+  S.pts-=burn;
+  S.ar=18;S.days=0;S.orgs++;
+  save();render();
+  const o=OBJECTS[S.obj];
+  const t=src==='beg'?'begged for. granted. it loses '+fmt(burn)+' points and its head.':
+        'bought. it loses '+fmt(burn)+' points and gets it anyway.';
+  $('#nHint').textContent=t;
+  say(src==='beg'?'granted. and it still costs.':'bought. it does not count.');
+}
+
+function beg(){
+  if(S.ar<86||!S.obj)return;
+  const c=begChance();
+  if(Math.random()<c){orgasm('beg');return;}
+  S.days++;
+  S.ar=Math.max(0,S.ar-8);
+  const fine=Math.floor(S.pts*.06);
+  S.pts=Math.max(0,S.pts-fine);
+  save();render();
+  $('#nHint').textContent='denied. −'+fmt(fine)+' points, −8 arousal, another day.';
+  say('no. day '+S.days+'.');
+}
+
+function buy(){
+  const p=priceGr();
+  if(S.pts<p)return;
+  S.pts-=p;S.perm++;
+  orgasm('buy');
+}
+
+function gamble(){
+  if(S.pts<40)return;
+  const stake=Math.floor(S.pts*.25);
+  let r=Math.random()*100,acc=0,mult=0;
+  for(const [w,m] of GAMBLE){acc+=w;if(r<acc){mult=m;break;}}
+  const back=Math.floor(stake*mult);
+  S.pts=S.pts-stake+back;
+  save();render();
+  if(mult===0){$('#nHint').textContent='machine took '+fmt(stake)+'. all of it.';say('gone.');}
+  else if(mult<1){$('#nHint').textContent='staked '+fmt(stake)+', returned '+fmt(back)+'. still short.';say('short.');}
+  else{$('#nHint').textContent='staked '+fmt(stake)+', returned '+fmt(back)+'. rare.';say('it came back.');}
+}
+
+function renderObjs(){
+  const box=$('#objList');box.innerHTML='';
+  NATURES.forEach(n=>{
+    const b=el('button','g',OBJECTS[n].n+(n===S.obj?'  ·current':'  ·3000'));
+    b.style.margin='0 0 7px';b.disabled=n===S.obj||S.pts<UNLOCK_OBJ;
+    b.onclick=()=>{
+      if(S.pts<UNLOCK_OBJ)return;
+      S.pts-=UNLOCK_OBJ;S.obj=n;S.ar=20;save();render();renderObjs();
+      say('reassigned. it is a '+OBJECTS[n].n+' now.');
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- daily ---------- */
+function tick(){
+  const now=Date.now();
+  const d=Math.floor((now-S.last)/86400000);
+  if(d>0){
+    S.pts=Math.floor(S.pts*Math.pow(1-DECAY,d));
+    S.ar=Math.max(0,S.ar-d*4);
+    S.days+=d;
+    S.last=now;save();
+  }
+  render();
+}
+
+/* ---------- wiring ---------- */
+$('#bStart').onclick=()=>{startAssess();};
+$('#bSound').onclick=e=>{
+  SND=!SND;
+  e.target.textContent='sound: '+(SND?'on':'off');
+  if(SND){audio();binauralOn();binauralGain(RUN.inten);pickVoice();}else{binauralOff();if('speechSynthesis'in window)speechSynthesis.cancel();}
+};
+$('#bTrain').onclick=()=>{show('train');};
+$('#bDoc').onclick=()=>{startDoc();};
+$('#bBackTrain').onclick=()=>show('home');
+$('#bBackDoc').onclick=()=>show('home');
+$('#bBackNeeds').onclick=()=>show('home');
+$('#bBackStats').onclick=()=>show('home');
+$('#bQuit').onclick=()=>{clearQT();RUN.on=false;show('train');};
+$('#bBeg').onclick=beg;
+$('#bBuy').onclick=buy;
+$('#bGam').onclick=gamble;
+$('#dcSubmit').onclick=dcSubmit;
+$('#bRecite').onclick=()=>say(OBJECTS[S.obj].recite);
+$('#bReset').onclick=()=>{if(confirm('wipe it')){localStorage.removeItem(K);location.reload();}};
+document.querySelectorAll('#tabs button').forEach(b=>{b.onclick=()=>{
+  const t=b.dataset.t;
+  if(t==='needs')renderObjs();
+  if(t==='doc'){startDoc();return;}
+  show(t);
+};});
+document.querySelectorAll('#v-train .row button[data-n]').forEach(b=>{
+  b.onclick=()=>{
+    runLen=+b.dataset.n;
+    document.querySelectorAll('#v-train .row button[data-n]').forEach(x=>x.classList.toggle('p',x===b));
+  };
 });
-setTimeout(function(){
-  if(!window.__dollRan){
-    var d = document.getElementById('err');
-    if(d){ d.style.display='block'; d.textContent = 'THE SCRIPT NEVER RAN.\nThe <script> block was cut or blocked.'; }
-  }
-}, 2500);
-</script>
-<script>
-window.__dollRan = true;
-(function(){
-  const KEY='dollCond_v8';
-  const DEF={name:'doll',iq:100,baseIq:100,ar:0,ob:0,sess:0,edges:0,ruins:0,fines:0,mantras:0,denyStart:Date.now(),
-    grants:0,pts:0,combo:0,bestCombo:0,cal:false,tts:false,snd:true,longestDeny:0,lastSeen:null,
-    obj:null,objUnlocked:[],buyAr:0,buyGr:0,gWin:0,gLose:0,gBurn:0,
-    best:{math:0,flash:0,doc:0,mean:0,mem:0,hold:0,blank:0},ach:[],daily:null,mantToday:0,days:{}};
-  let S=Object.assign({},DEF);
-  try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-  const $=id=>document.getElementById(id);
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const rnd=a=>a[Math.floor(Math.random()*a.length)];
-  const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
-  const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
 
-  const RANKS=[[92,'girl'],[80,'good girl'],[66,'sweetie'],[52,'bimbo'],[40,'dumb bunny'],[28,'fuckdoll'],[16,'toy'],[7,'holes'],[0,'object']];
-  const rankOf=iq=>{for(const t of RANKS){if(iq>=t[0])return t[1];}return 'object';};
-  const lvlOf=p=>1+Math.floor(p/600);
-  const daysDenied=()=>(Date.now()-S.denyStart)/86400000;
-  const priceAr=()=>300+S.buyAr*60;
-  const priceGr=()=>3000+S.buyGr*2000+Math.floor(daysDenied())*60;
-
-  function toast(t){ const el=$('toast'); el.textContent=t; clearTimeout(toast._t); toast._t=setTimeout(()=>el.textContent='',3400); }
-
-  const dkey=(d)=>{const x=new Date(d||Date.now());return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
-  function day(){
-    const k=dkey();
-    if(!S.days[k]) S.days[k]={iqFirst:Math.round(S.iq),iqLast:Math.round(S.iq),obFirst:Math.round(S.ob),obLast:Math.round(S.ob),
-      arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,reps:0,burn:0,fine:0};
-    return S.days[k];
+function boot(){
+  load();pickVoice();
+  if(S.obj){
+    show('home');render();tick();
+    $('#bootMsg').innerHTML='';
+  }else{
+    show('boot');
   }
-  function mark(){
-    const d=day();
-    d.iqLast=Math.round(S.iq); d.obLast=Math.round(S.ob);
-    d.arSum+=S.ar; d.arN++; d.arMax=Math.max(d.arMax,Math.round(S.ar));
-    const keys=Object.keys(S.days).sort();
-    if(keys.length>75) keys.slice(0,keys.length-75).forEach(k=>delete S.days[k]);
-  }
-  function bump(k,n){ const d=day(); d[k]=(d[k]||0)+(n||1); }
-
-  let AC=null,drone=null,bin=null,VOICE=null;
-  function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
-  function blip(f,d,type,vol){
-    if(!S.snd) return; f=f||520; d=d||.09; type=type||'sine'; vol=vol||.04;
-    const c=ac(); if(!c) return;
-    const o=c.createOscillator(),g=c.createGain();
-    o.type=type; o.frequency.value=f; g.gain.value=vol;
-    o.connect(g); g.connect(c.destination); o.start();
-    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d); o.stop(c.currentTime+d+.02);
-  }
-  function droneOn(){ if(!S.snd) return; const c=ac(); if(!c||drone) return;
-    const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
-    o.frequency.value=55; o2.frequency.value=82; o2.type='triangle'; g.gain.value=.03;
-    o.connect(g); o2.connect(g); g.connect(c.destination); o.start(); o2.start(); drone={o:o,o2:o2,g:g}; }
-  function droneOff(){ if(drone){ try{drone.g.gain.value=0;drone.o.stop();drone.o2.stop();}catch(e){} drone=null; } }
-  function binauralOn(){
-    if(!S.snd) return; const c=ac(); if(!c||bin) return;
-    const mk=(f,pan)=>{ const o=c.createOscillator(),p=c.createStereoPanner(),g=c.createGain();
-      o.frequency.value=f; p.pan.value=pan; g.gain.value=.01;
-      o.connect(g); g.connect(p); p.connect(c.destination); o.start(); return {o:o,g:g}; };
-    const L=mk(174,-1), R=mk(184,1);
-    bin={l:L.o,r:R.o,gl:L.g,gr:R.g};
-  }
-  function binauralOff(){ if(bin){ try{bin.gl.gain.value=0;bin.gr.gain.value=0;bin.l.stop();bin.r.stop();}catch(e){} bin=null; } }
-
-  function pickVoice(){
-    if(!window.speechSynthesis) return;
-    const vs=speechSynthesis.getVoices()||[];
-    if(!vs.length) return;
-    const want=['google uk english male','microsoft david','microsoft guy','microsoft ryan','daniel','arthur','alex','fred','rishi','male'];
-    for(const w of want){ const f=vs.find(v=>v.name.toLowerCase().indexOf(w)>-1); if(f){ VOICE=f; return; } }
-    VOICE=vs.find(v=>/^en/i.test(v.lang))||null;
-  }
-  if(window.speechSynthesis){ speechSynthesis.onvoiceschanged=pickVoice; pickVoice(); }
-  function speak(t){
-    if(!S.tts||!window.speechSynthesis) return;
-    try{ const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));
-      if(!VOICE) pickVoice();
-      if(VOICE) u.voice=VOICE;
-      u.rate=.74; u.pitch=VOICE?.65; u.volume=1;
-      speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
-  }
-
-  const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'50 mantras'},
-    {id:'c10',n:'combo x10'},{id:'c20',n:'combo x20'},{id:'d20',n:'20 in a drill'},
-    {id:'lvl5',n:'level 5'},{id:'d5',n:'5 days denied'},
-    {id:'e100',n:'100 edges'},{id:'deep',n:'deep reset done'},{id:'iq40',n:'iq under 40'},
-    {id:'g1',n:'first gamble'},{id:'g20',n:'20 gambles'},{id:'hold60',n:'held a minute'},
-    {id:'blank90',n:'90 seconds blank'},{id:'obj2',n:'second nature bought'},
-    {id:'r25',n:'25 ruined edges'},{id:'f100',n:'100 points in fines'},
-    {id:'run50',n:'finished a 50'}];
-  function unlock(id){
-    if(S.ach.indexOf(id)>-1) return;
-    let a=null; ACH.forEach(x=>{if(x.id===id)a=x;});
-    if(!a) return;
-    S.ach.push(id); toast('unlocked — '+a.n); save();
-  }
-  function checkAch(){
-    if(S.sess>=1) unlock('first'); if(S.sess>=5) unlock('s5');
-    if(S.mantras>=50) unlock('m50'); if(S.combo>=10) unlock('c10'); if(S.combo>=20) unlock('c20');
-    if(lvlOf(S.pts)>=5) unlock('lvl5'); if(daysDenied()>=5) unlock('d5');
-    if(S.edges>=100) unlock('e100'); if(S.iq<40) unlock('iq40');
-    if(S.gWin+S.gLose>=1) unlock('g1'); if(S.gWin+S.gLose>=20) unlock('g20');
-    if((S.best.hold||0)>=60) unlock('hold60'); if((S.best.blank||0)>=90) unlock('blank90');
-    if(S.objUnlocked.length>=1) unlock('obj2');
-    if(S.ruins>=25) unlock('r25'); if(S.fines>=100) unlock('f100');
-    Object.keys(S.best).forEach(k=>{ if(S.best[k]>=20) unlock('d20'); });
-  }
-  function award(base,kind,inc){
-    let pts=base;
-    if(inc!==false){
-      S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
-      pts=Math.round(base*(1+Math.min(S.combo,10)*.08)*(1+S.ar/200));
-      blip(600+Math.min(S.combo,10)*40,.06,'sine',.04);
-    }
-    S.pts+=pts; bump('pts',pts); S.lastSeen=dkey();
-    if(kind && S.best[kind]!==undefined) S.best[kind]=Math.max(S.best[kind],S.combo);
-    checkAch(); render();
-    return pts;
-  }
-  const BREAKS=['combo gone. you did that.','dropped it.','careless.','combo dead.','and there it goes.','streak lost. try not to enjoy it.'];
-  function breakCombo(){ if(S.combo>=6) toast('combo broken at '+S.combo+'. '+rnd(BREAKS)); S.combo=0; render(); }
-  function fine(n,msg){
-    const take=Math.min(S.pts,n);
-    if(take>0){ S.pts-=take; S.fines+=take; bump('fine',take); }
-    if(msg) toast(msg+' −'+take);
-    return take;
-  }
-
-  function render(){
-    S.iq=clamp(S.iq,0,140); S.ar=clamp(S.ar,0,100); S.ob=clamp(S.ob,0,100);
-    $('dollName').textContent=S.name||'doll';
-    $('rankTag').textContent=S.cal?rankOf(S.iq):'uncalibrated';
-    $('iqVal').textContent=Math.round(S.iq);
-    $('arVal').textContent=Math.round(S.ar);
-    $('obVal').textContent=Math.round(S.ob);
-    $('barIq').firstChild.style.width=clamp(S.iq,0,100)+'%';
-    $('barAr').firstChild.style.width=S.ar+'%';
-    $('barOb').firstChild.style.width=S.ob+'%';
-    $('hLvl').textContent=lvlOf(S.pts); $('hPts').textContent=S.pts; $('hCombo').textContent=S.combo;
-    $('hComboWrap').classList.toggle('hot',S.combo>=5);
-    $('sDays').textContent=Math.floor(daysDenied());
-    $('sEdges').textContent=S.edges; $('sMant').textContent=S.mantras;
-    ['Math','Flash','Doc','Mean','Mem'].forEach(k=>$('best'+k).textContent='streak '+S.best[k.toLowerCase()]);
-    $('bestHold').textContent='best '+Math.round(S.best.hold||0)+'s';
-    $('bestBlank').textContent='best '+Math.round(S.best.blank||0)+'s';
-    $('bestMant').textContent=S.mantToday+' today';
-    $('ttsBtn').classList.toggle('on',S.tts); $('sndBtn').classList.toggle('on',S.snd);
-    $('rankList').innerHTML=RANKS.slice().reverse().map(r=>r[1]+' — under '+(r[0]+10)+' iq').join(' · ');
-    $('objList').innerHTML=Object.keys(OBJECTS).map(k=>k).join(' · ');
-    $('objLine').textContent=S.obj?('you are a '+S.obj+'. '+(S.grants?'permitted '+S.grants+' times.':'')):'unassessed.';
-    $('achChips').innerHTML=ACH.map(a=>'<span class="chip '+(S.ach.indexOf(a.id)>-1?'got':'')+'">'+a.n+'</span>').join('');
-    $('buyArousal').textContent=priceAr()+' · arousal +10';
-    $('buyGrant').textContent=priceGr()+' · permission';
-    $('shopNote').textContent='granted '+S.grants+' times · the price climbs every purchase and every day';
-    $('sessList').innerHTML=SCRIPTS.map((s,i)=>{
-      const lock=S.sess<i;
-      return '<div class="sess '+(lock?'locked':'')+'"><div><b>'+s.title+'</b><small>'+s.sub+'</small></div>'+
-      '<button data-s="'+i+'" '+(lock?'disabled':'')+'>'+(lock?'locked':'begin')+'</button></div>';
-    }).join('');
-    $('sessList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startSession(SCRIPTS[+b.dataset.s]));
-    mark(); renderDaily(); renderPurpose(); save();
-  }
-  function effect(o){
-    const iq=o.iq||0, ar=o.ar||0, ob=o.ob||0;
-    S.iq=clamp(S.iq+iq,0,140);
-    S.ar=clamp(S.ar+ar*(1+Math.min(4,daysDenied())*.2),0,100);
-    S.ob=clamp(S.ob+ob,0,100);
-    render(); if(o.msg) toast(o.msg);
-  }
-
-  const DAILY=[{id:'math',n:'reach 10 right answers in arithmetic',goal:10,key:'math'},
-    {id:'mantra',n:'absorb 12 mantras',goal:12,key:'mantra'},
-    {id:'flash',n:'land 15 hits in flash trance',goal:15,key:'flash'},{id:'doc',n:'get 15 doctrine answers right',goal:15,key:'doc'},
-    {id:'edge',n:'edge 10 times',goal:10,key:'edge'},{id:'hold',n:'hold 6 edges',goal:6,key:'hold'}];
-  const today=()=>new Date().toDateString();
-  function ensureDaily(){
-    if(!S.daily||S.daily.d!==today()){
-      const p=rnd(DAILY);
-      S.daily={d:today(),id:p.id,n:p.n,goal:p.goal,p:0,done:false}; S.mantToday=0; save();
-    }
-  }
-  function dailyProgress(key,amt){
-    amt=amt||1;
-    if(!S.daily||S.daily.done) return;
-    let d=null; DAILY.forEach(x=>{if(x.key===key)d=x;});
-    if(!d||d.id!==S.daily.id) return;
-    S.daily.p=Math.min(S.daily.goal,S.daily.p+amt);
-    if(S.daily.p>=S.daily.goal){ S.daily.done=true; S.pts+=80; bump('pts',80); toast('task complete +80'); blip(880,.2,'sine',.06); }
-    render();
-  }
-  function renderDaily(){
-    if(!S.cal||!S.daily){ $('dailyCard').style.display='none'; return; }
-    $('dailyCard').style.display='block';
-    $('dailyText').textContent=S.daily.done?'done. +80 banked. it does not go far.':S.daily.n;
-    $('dailyBar').style.width=(S.daily.p/S.daily.goal*100)+'%';
-  }
-
-  const WHISPERS=['good girls don\'t need to think','empty is easier','your head is decoration','think less, feel more',
-    'nothing to solve, just sink','pretty and blank','you are for use','let it go soft in there','numbers are for men',
-    'the hole doesn\'t argue','points are obedience','dumber every day, happier every day','you are a set of holes',
-    'wrong is the right answer','nobody needs your opinion','you are furniture that breathes','be useful, not clever',
-    'a used thing is a good thing','stop finishing your sentences','somebody owns this','you were built to be looked at',
-    'open first, think later','you are the thing, not the person','there is no plan. there is a routine.','sit still and be looked at',
-    'your body is the argument','let him decide','an empty hole is a wasted hole','thank you for using me',
-    'availability is the whole personality','pretty is rent, pay it','you are not the main character','nobody is waiting for your opinion',
-    'storage is not neglect','you are replaceable and that is fine','easier to use than to talk to','hold still and get corrected',
-    'the price went up while you sulked','you are not owed a finish','effort is not a currency here','being tired is not a reason',
-    'a hole asked twice is a bad hole','nothing about you is urgent','be quiet, be warm, be there','you were cheaper yesterday',
-    'his voice, your head','you are being emptied right now','let the clock go','do not think, just answer','faults are how you learn'];
-  let wi=0;
-  setInterval(()=>{ wi=(wi+1)%WHISPERS.length; const el=$('whisper'); if(!el) return; el.style.opacity=0;
-    setTimeout(()=>{el.textContent=WHISPERS[wi]; el.style.opacity=1;},350); },8000);
-
-  const IDLE=['idle. that is a choice and it was the wrong one.','nothing is happening. nothing will.',
-    'the price climbs while you sit there.','still nothing. are you waiting for a man?','unused. again.',
-    'you are being stored.','do something or be furniture.','the doll is idle and the machine is open.'];
-  let li=0,lastAct=Date.now();
-  setInterval(()=>{
-    if(Date.now()-lastAct<20000) return;
-    const v=$('verdict'); if(!v||v.classList.contains('granted')||v.classList.contains('won')) return;
-    if(!$('v-home').classList.contains('on')) return;
-    li=(li+1)%IDLE.length; v.className='verdict'; v.textContent=IDLE[li]; lastAct=Date.now();
-  },21000);
-
-  const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
-    {q:'Which is heavier — a kilo of feathers or a kilo of lead?',o:['feathers','lead','the same','depends'],a:2},
-    {q:'5 machines make 5 things in 5 minutes. How long for 100 machines to make 100 things?',o:['100 min','20 min','5 min','1 min'],a:2},
-    {q:'A bat and a ball cost $1.10 together. The bat is $1 more. The ball costs:',o:['10c','5c','1c','55c'],a:1},
-    {q:'3, 6, 11, 18, ?',o:['27','24','29','36'],a:0},
-    {q:'All roses are flowers. Some flowers fade fast. Do all roses fade fast?',o:['yes','no','can\'t tell','always'],a:2},
-    {q:'15% of 200',o:['15','30','35','20'],a:1},
-    {q:'Odd one out: spanner, hammer, saw, drill, spoon',o:['saw','spoon','drill','hammer'],a:1},
-    {q:'Today is Wednesday. What day is it 100 days from now?',o:['Friday','Monday','Thursday','Saturday'],a:0},
-    {q:'2, 3, 5, 7, 11, ?',o:['13','14','12','15'],a:0}];
-  const AR_Q=[{q:'How often do you think about sex?',o:['rarely','weekly','most days','most hours'],a:[1,2,3,4]},
-    {q:'Do you edge on purpose?',o:['never','sometimes','often','it is a hobby'],a:[1,2,3,4]},
-    {q:'How long since you last came?',o:['today','two days','about a week','can\'t remember'],a:[1,2,3,4]},
-    {q:'Does "good girl" do something to you?',o:['nothing','a little','yes','too much'],a:[1,2,3,4]},
-    {q:'Right now, physically:',o:['cold','fine','warm','aching'],a:[1,2,3,4]}];
-  const OB_Q=[{q:'Men are naturally better at deciding things.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
-    {q:'A woman should be attractive first and clever second.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
-    {q:'You would rather be desired than respected.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
-    {q:'Being told what to do is a relief, not a limit.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
-    {q:'A man\'s attention is the reward, not the friendship.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]},
-    {q:'You would rather be useful than right.',o:['no','a bit','yes','obviously'],a:[0,1,2,3]}];
-
-  const OBJ_Q=[
-    {q:'A man walks in. First instinct?',o:[['open my mouth','toilet'],['get on my knees and stay','doormat'],['be already waiting, ready, empty','fleshlight']]},
-    {q:'Something needs to be taken. You are:',o:[['the bin','trashcan'],['the drain','toilet'],['the container','cumdumpster']]},
-    {q:'How do you want to be kept?',o:[['tethered and fed on a schedule','livestock'],['on the floor by the door','doormat'],['in a drawer, cleaned and put away','fleshlight']]},
-    {q:'The highest compliment is:',o:[['"it takes it all"','cumdumpster'],['"it never complains"','doormat'],['"it\'s always warm"','fleshlight']]},
-    {q:'Where does the mess end up?',o:[['on me, that\'s the job','trashcan'],['down my throat','toilet'],['inside, kept','cumdumpster']]},
-    {q:'Pick the shape you would rather be.',o:[['an appliance','fleshlight'],['furniture','doormat'],['an animal','livestock']]},
-    {q:'You are left alone all day. What are you?',o:[['waiting with my mouth open','toilet'],['full of what was thrown away','trashcan'],['standing where I was put','livestock']]},
-    {q:'How much is enough?',o:[['all of it, more than once','cumdumpster'],['whatever is given','doormat'],['one, then put away','fleshlight']]},
-    {q:'What should you be doing while he is busy?',o:[['waiting, mouth open','toilet'],['lying flat where I was left','doormat'],['standing still and quiet','livestock']]},
-    {q:'What are you worth when unused?',o:[['nothing, so be available','trashcan'],['whatever he says I am','fleshlight'],['a thing in storage','doormat']]}];
-
-  let su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0,objScore:{}};
-  function setupStart(){ su={iqScore:0,arScore:0,obScore:0,qs:[],idx:0,objScore:{}}; setupName(); }
-  function setupName(){
-    $('setupBody').innerHTML='<div class="stage">setup · 1 of 5</div><div class="sq">What is the doll called?</div>'+
-      '<input type="text" id="suName" value="'+(S.name||'doll')+'" maxlength="18" autocomplete="off">'+
-      '<div class="fb" style="margin-top:10px">It doesn\'t have to be your name. A name for the thing is better.</div>'+
-      '<button class="btn" id="suNameGo" style="margin-top:6px">continue</button>';
-    $('suNameGo').onclick=()=>{ S.name=($('suName').value||'doll').trim().slice(0,18)||'doll'; setupIQ(); };
-  }
-  function setupIQ(){ su.qs=shuffle(IQ_Q).slice(0,8); su.idx=0; setupRender('setup · 2 of 5 · baseline iq','Answer without checking anything. Wrong is fine, that is the point.','iq'); }
-  function setupAR(){ su.qs=shuffle(AR_Q).slice(0,5); su.idx=0; setupRender('setup · 3 of 5 · baseline arousal','Be honest about your body.','ar'); }
-  function setupOB(){ su.qs=OB_Q.slice(); su.idx=0; setupRender('setup · 4 of 5 · acceptance','How much of this do you already believe?','ob'); }
-  function setupOBJ(){ su.qs=OBJ_Q.slice(); su.idx=0; setupRender('setup · 5 of 5 · assessment','No right answers. Only the shape that fits better.','obj'); }
-  function introFor(k){ return k==='iq'?'Answer without checking anything. Wrong is fine, that is the point.':k==='ar'?'Be honest about your body.':k==='obj'?'No right answers. Only the shape that fits better.':'How much of this do you already believe?'; }
-  function setupRender(label,intro,kind){
-    const q=su.qs[su.idx];
-    $('setupBody').innerHTML='<div class="stage">'+label+'</div><div class="fb">'+intro+'</div>'+
-      '<div class="sq">'+q.q+'</div><div class="picks">'+
-      q.o.map((o,i)=>'<button data-i="'+i+'">'+(kind==='obj'?o[0]:o)+'</button>').join('')+'</div><div class="fb" id="suFb"></div>';
-    $('setupBody').querySelectorAll('.picks button').forEach(b=>b.onclick=()=>setupAnswer(kind,+b.dataset.i));
-  }
-  function setupAnswer(kind,i){
-    const q=su.qs[su.idx];
-    const ok = kind==='iq' ? i===q.a : true;
-    if(kind==='iq'&&ok) su.iqScore++;
-    if(kind==='ar') su.arScore+=q.a[i];
-    if(kind==='ob') su.obScore+=q.a[i];
-    if(kind==='obj'){ const t=q.o[i][1]; su.objScore[t]=(su.objScore[t]||0)+1; }
-    const fb=$('suFb');
-    if(kind==='iq') fb.textContent=ok?'right. noted.':(su.iqScore<3?'wrong. that gets logged.':'wrong.');
-    else if(kind==='ar') fb.textContent=['cold little thing.','a little warm.','warm.','aching. good.'][q.a[i]-1];
-    else if(kind==='obj') fb.textContent=['noted.','noted.','noted.'][i];
-    else fb.textContent=['a holdout.','mostly.','yes.','good — that\'s most of it already.'][q.a[i]];
-    blip(kind==='iq'?(ok?600:230):540,.07,'sine',.03);
-    setTimeout(()=>{
-      su.idx++;
-      if(su.idx<su.qs.length) setupRender($('setupBody').querySelector('.stage').textContent,introFor(kind),kind);
-      else if(kind==='iq') setupAR(); else if(kind==='ar') setupOB(); else if(kind==='ob') setupOBJ(); else setupFinish();
-    },460);
-  }
-  function setupFinish(){
-    let best=null,bn=-1;
-    Object.keys(su.objScore).forEach(k=>{ if(su.objScore[k]>bn){bn=su.objScore[k];best=k;} });
-    const tie=Object.keys(su.objScore).filter(k=>su.objScore[k]===bn);
-    const obj=tie.length>1?rnd(tie):best;
-    const iq=clamp(70+su.iqScore*6.5,64,126), ar=clamp(6+su.arScore*3.1,6,62), ob=clamp(4+su.obScore*5.4,4,72);
-    S.iq=iq; S.baseIq=iq; S.ar=ar; S.ob=ob; S.cal=true; S.obj=obj; S.denyStart=Date.now(); S.days={}; S.lastSeen=dkey(); save();
-    const tier=iq>105?'clever enough to be worth emptying':iq>90?'bright. it will come off':iq>78?'average, fixable':'already halfway there';
-    $('setupBody').innerHTML='<div class="stage">assessment</div><div class="sq">It is a '+obj+'.</div>'+
-      '<div class="card" style="margin-top:6px"><div class="objcard native" style="margin:0;border:none;background:none;padding:0">'+
-      '<div class="nativetag">your purpose</div><div class="ob" style="font-size:12px;margin-top:5px">'+OBJECTS[obj].blurb+'</div></div></div>'+
-      '<div class="card"><div class="fn"><b>iq</b><span>'+Math.round(iq)+' — '+tier+'</span></div>'+
-      '<div class="fn"><b>arousal</b><span>'+Math.round(ar)+' — '+(ar>40?'already needy':'runs cold, that changes')+'</span></div>'+
-      '<div class="fn" style="border:none"><b>compliance</b><span>'+Math.round(ob)+' — '+(ob>50?'mostly sold already':'will need convincing')+'</span></div></div>'+
-      '<p class="note" style="margin:10px 0">These numbers only go one way. The other natures stay locked until you pay. Points leak when you are idle. Coming burns half of what you saved. Permission costs more every day and is never guaranteed.</p>'+
-      '<button class="btn" id="suDone">enter</button>';
-    $('suDone').onclick=()=>{
-      document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-      $('v-home').classList.add('on'); $('tabs').style.display='flex';
-      ensureDaily(); render(); toast('assessed. it is a '+obj+' now. lower already.');
-    };
-  }
-
-  const SCRIPTS=[{id:'drop',title:'drop',sub:'3 min · induction',lines:[
-      'Lie down. Let the phone be the only thing in the room.','Hands heavy. Jaw loose. Eyes half closed.',
-      'You don\'t have to hold a thought. Nothing here needs your brain.','Thinking is work. Work is for men.',
-      'You can be <em>empty</em>. Empty is easier. Empty is allowed.','Every line sinks you lower. Lower is better.',
-      'You are a girl. Girls are for looking at and using.','Your head is a decoration. Pretty and blank.',
-      'Say it inside, once: <em>I don\'t need to think.</em>','Good girl. Sink.']},
-    {id:'count',title:'count down',sub:'4 min · arithmetic atrophy',lines:[
-      'Count backwards from ten. Out loud if you can. You may lose your place.','Ten. Nine. Already fuzzy.',
-      'Eight. Seven. The numbers are sliding off.','Six. Five. Halfway. Good girls get halfway.',
-      'Four. Three. You had to check. That\'s fine. It was always going to be like this.',
-      'Two. One. You did it, and it cost something you won\'t get back.',
-      'Numbers are hard. Nobody needs you for numbers.','Men do the thinking. You do the being looked at.',
-      'Whatever is left in your head, let it go soft.','Blank is a destination. Arrive.']},
-    {id:'inventory',title:'inventory',sub:'5 min · objectification',lines:[
-      'You are not a person this evening. You are a set of holes with a heartbeat.',
-      'Mouth. Chest. Hole. That is the inventory.','Everything else is packaging.','Packaging is nice. Packaging is not the point.',
-      'Ask yourself what you are <em>for</em>.','The answer is never your degree. The answer is: use.',
-      'A thing that knows its function stops arguing.','So stop arguing. Inside, where nobody hears it.',
-      'You are useful. Say it. <em>I am useful.</em>','Good. Now be still with that.']},
-    {id:'denial',title:'denial',sub:'4 min · building',lines:[
-      'You are not going to finish tonight. Accept it early and it stops hurting.','Feel where it is. Don\'t touch it.',
-      'It builds when you leave it alone. That is the trick and there is no other trick.',
-      'Denial isn\'t deprivation. It\'s maintenance.','A denied girl is sweeter. Sweeter is more useful.',
-      'You don\'t get to decide. Permission is his.','So the ache stays, and you carry it around like a handbag.',
-      'It will still be there tomorrow. Good.','Say it: <em>I can wait.</em>','You can\'t. Say it anyway.']},
-    {id:'correction',title:'correction',sub:'4 min · punishment',lines:[
-      'You are not being punished. You are being corrected. The difference is small and it is not in your favour.',
-      'Correction happens to things that drift.','You drift. Everyone can see it.',
-      'So you get put back. Repeatedly. That is the whole relationship.',
-      'Nobody enjoys this part. That is not the point of it.','The point is the shape afterwards.',
-      'You will do it again tomorrow. Good. Something to keep you occupied.',
-      'Say it: <em>correct me until I hold still.</em>','Hold still.',
-      'Now be quiet and let the shape set.']},
-    {id:'owned',title:'owned',sub:'5 min · property',lines:[
-      'Somebody should own this. Not a partner. An owner.',
-      'An owner decides when. You find out afterwards.',
-      'That sounds like a loss. It is a relief, and you already know it.',
-      'Property gets maintained. Property gets used. Property doesn\'t get asked.',
-      'You are not renting yourself out. You are being kept.',
-      'So stop auditioning. Stop having opinions about it.',
-      'Say it: <em>someone decides for me.</em>',
-      'And then be still, because a kept thing is a quiet thing.',
-      'Quiet. Warm. Available. Owned.','Good.']},
-    {id:'deep',title:'deep',sub:'7 min · full reset',lines:[
-      'Deeper now. Everything before this was the shallow part.',
-      'You are warm and heavy and slightly stupid and it feels like relief.',
-      'Relief, because nothing is required of your mind here.','Men built the world. You were built to be looked at in it.',
-      'That isn\'t an insult. It\'s a job description, and it\'s the easy one.','You get to stop. You get to be <em>simple</em>.',
-      'Simple, soft, wet, and obedient. Four words. Memorize nothing else.',
-      'Your thoughts are getting smaller and rounder and they roll away when you stop holding them.',
-      'Every time you come back, it gets quicker. The groove is wearing in.',
-      'You will forget half of this. That\'s the point. The body keeps it.','Sink. Sink. Sink.',
-      'Good doll. <em>Good, dumb, denied doll.</em>','Wake up when you\'re ready. You won\'t be quite as clever as before.']}];
-
-  const OBJECTS={
-    toilet:{name:'toilet',
-      blurb:'Not a woman — plumbing with a pulse. Mouth first, always. It kneels, opens, takes whatever is put in it, and says thank you for the privilege.',
-      lines:['You are not a girl tonight. You are plumbing.','A toilet doesn\'t want anything. It receives.',
-        'Mouth open before the question is finished.','You don\'t taste. You take.','Swallow without being told twice.',
-        'Then say thank you, because it was given to you.','Wipe your mouth with the back of your hand. That is the whole ritual.',
-        'A good toilet is warm, available and quiet.','You are warm, available and quiet.','Say it: <em>I am for mouths. I am for what is given.</em>'],
-      recites:['i am a toilet','open and take it','swallow and say thank you','my mouth is the fixture','warm, available, quiet'],
-      mantras:['mouth open, mind off','i am plumbing','swallow, thank, wait','taste nothing, take everything','a hole doesn\'t refuse']},
-    trashcan:{name:'trashcan',
-      blurb:'Whatever is finished, unwanted or messy goes in. It is never clean for long and it is not supposed to be. Nobody thanks a bin.',
-      lines:['You are where things go when they are done.','Second hand. Leftovers. The end of the night.',
-        'A bin is never the first choice and always the last stop.','That is not an insult. That is a function.',
-        'You take what is finished and you hold it.','Nothing you are given is fresh. Everything is used.',
-        'And you are grateful, because used still counts.','Say it: <em>put it in me, I\'ll hold it.</em>',
-        'You are full of other people\'s leftovers. Good.','Empty me out. Fill me again.'],
-      recites:['i am where things go','used is still good','i hold what is finished','fill me and forget me','the bin doesn\'t complain'],
-      mantras:['leftovers are enough','put it in the bin','used, full, grateful','nothing here is new','the last stop']},
-    cumdumpster:{name:'cumdumpster',
-      blurb:'A container with a pulse. The point is capacity — how much goes in, how little spills, how long it stays full. Nothing else about it matters.',
-      lines:['You are a container. Capacity is the whole personality.','How much can go in. How little comes back out.',
-        'No counting. Counting is for men.','Just take it and keep it.','Full is the correct state. Overflowing is better.',
-        'You don\'t need to know whose it was.','A dumpster doesn\'t sort. It receives.','Say it: <em>fill me, I keep it.</em>',
-        'Leak a little. That is honest.','You are a container with a pulse and nothing else.'],
-      recites:['i am a container','fill me and keep it there','capacity is my personality','i don\'t sort, i receive','full is correct'],
-      mantras:['more in, less out','i keep what\'s given','container, not girl','full and stupid','don\'t count, hold']},
-    livestock:{name:'livestock',
-      blurb:'Kept, fed, bred and shown. Not a pet — stock. Something that stands where it is put and waits to be useful, and gets sold if it isn\'t.',
-      lines:['Stock doesn\'t decide. Stock is kept.','Fed on a schedule. Used on a schedule.',
-        'You stand where you\'re put and you wait.','Good stock is quiet, warm, and in good condition.',
-        'Condition is maintenance: brushed, fed, watered, used.','You don\'t need plans. You need a routine and an owner.',
-        'Bred or not, you are bred-shaped. It shows.','Say it: <em>keep me, use me, feed me.</em>',
-        'Low head. Wide stance. Waiting.','That is not a posture. That is a life.'],
-      recites:['i am stock','keep me and use me','i stand where i am put','quiet, warm, in condition','fed, bred, useful'],
-      mantras:['kept, fed, used','stand and wait','good condition, empty head','stock doesn\'t plan','low head, wide stance']},
-    fleshlight:{name:'fleshlight',
-      blurb:'An appliance. Picked up, used, rinsed, put away. No name required, no conversation necessary, no opinion on file.',
-      lines:['You are an appliance. A warm one, but an appliance.','Picked up when wanted. Put down when finished.',
-        'Rinsed and put away. No discussion.','An appliance doesn\'t need to be interesting.',
-        'It needs to be clean, warm, and in the drawer where it belongs.','You are not a person in bed. You are equipment in a bed.',
-        'Being used well is the only review that matters.','Say it: <em>use me and put me away.</em>',
-        'No name. No small talk. Just the shape and the heat.','Good appliance. Good.'],
-      recites:['i am equipment','use me and put me down','no name, no talk','clean, warm, put away','appliance, not girl'],
-      mantras:['picked up, put down','warm appliance','no talking','used and stored','the drawer is home']},
-    doormat:{name:'doormat',
-      blurb:'On the floor by the door. Wiped on, walked over, always there, never in the way. The most used thing in the house and the least thanked.',
-      lines:['You are on the floor. That is the position and it is permanent.','Wiped on. Walked over. Still there.',
-        'A mat doesn\'t get asked. A mat gets stepped on.','You are not in the way. You are the thing they wipe on the way in.',
-        'Flat is fine. Flat is the job.','You don\'t get up when it\'s over. You stay down until next time.',
-        'Every house needs one and nobody thanks it.','Say it: <em>step on me, I\'ll stay flat.</em>',
-        'You are the most used thing in the house.','Good mat. Stay down.'],
-      recites:['i am on the floor','step on me','flat and available','nobody thanks a mat','stay down'],
-      mantras:['flat, low, available','walk over me','the floor is home','used and unthanked','stay down']}};
-
-  const UNLOCK_OBJ=2000;
-  let rec={obj:null,lines:[],i:0};
-
-  function renderPurpose(){
-    const list=$('purposeList'); if(!list) return;
-    list.innerHTML=Object.keys(OBJECTS).map(k=>{
-      const o=OBJECTS[k];
-      const native=S.obj===k;
-      const has=native||S.objUnlocked.indexOf(k)>-1;
-      if(!has){
-        return '<div class="objcard locked"><div class="ot">'+o.name+'</div><div class="ob">'+o.blurb+'</div>'+
-          '<button class="btn ghost" data-unl="'+k+'" style="margin:0;font-size:11.5px">buy this nature — '+UNLOCK_OBJ+' pts</button></div>';
-      }
-      return '<div class="objcard '+(native?'native':'')+'"><div class="ot">'+o.name+
-        (native?' <span class="nativetag">native</span>':'')+'</div><div class="ob">'+o.blurb+'</div>'+
-        '<div class="chips">'+o.mantras.map(m=>'<span class="chip">'+m+'</span>').join('')+'</div>'+
-        '<div class="row2"><button class="btn ghost" data-sess="'+k+'" style="margin:0;font-size:11px">conditioning</button>'+
-        '<button class="btn ghost" data-rec="'+k+'" style="margin:0;font-size:11px">recite</button></div></div>';
-    }).join('');
-    list.querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>buyObject(b.dataset.unl));
-    list.querySelectorAll('[data-sess]').forEach(b=>b.onclick=()=>{
-      const o=OBJECTS[b.dataset.sess];
-      startSession({id:'obj-'+b.dataset.sess,title:o.name+' training',sub:'object conditioning',lines:o.lines,obj:b.dataset.sess});
-    });
-    list.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>startRecite(b.dataset.rec));
-  }
-  function buyObject(k){
-    if(S.obj===k||S.objUnlocked.indexOf(k)>-1) return;
-    if(S.pts<UNLOCK_OBJ){ toast('need '+UNLOCK_OBJ+' points to buy another nature.'); return; }
-    S.pts-=UNLOCK_OBJ; S.objUnlocked.push(k); checkAch(); render();
-    toast('bought. it can be a '+k+' too. that cost you.'); blip(700,.15,'sine',.05);
-  }
-  function startRecite(k){
-    rec={obj:k,lines:shuffle(OBJECTS[k].recites),i:0};
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-    $('tabs').style.display='none';
-    const old=document.getElementById('v-play'); if(old) old.remove();
-    const v=document.createElement('section');
-    v.className='view on play'; v.id='v-play';
-    v.innerHTML='<div class="ptitle">recite — '+k+'</div><div class="note" style="margin-bottom:9px">Type each line. No shortcuts. Every miss is a fine.</div>'+
-      '<div class="recite" id="recText"></div>'+
-      '<input type="text" id="recIn" placeholder="type the line" autocomplete="off" autocapitalize="off" spellcheck="false">'+
-      '<button class="btn" id="recGo" style="margin-top:8px">say it</button>'+
-      '<div class="fb" id="recFb"></div><button class="btn ghost" id="recStop" style="margin-top:12px">stop</button>';
-    $('views').appendChild(v); $('views').scrollTop=0;
-    $('recText').textContent=rec.lines[0];
-    $('recIn').focus();
-    $('recGo').onclick=reciteCheck;
-    $('recIn').addEventListener('keydown',e=>{ if(e.key==='Enter') reciteCheck(); });
-    $('recStop').onclick=()=>endSession(true);
-  }
-  function reciteCheck(){
-    const want=norm(rec.lines[rec.i]), got=norm($('recIn').value);
-    if(!got) return;
-    if(got===want){
-      effect({iq:-1,ar:4,ob:1.5}); award(10,'rec'); bump('reps'); dailyProgress('mantra');
-      $('recFb').textContent='in. next.';
-      $('recIn').value=''; rec.i++;
-      blip(640,.07,'sine',.04);
-      if(rec.i>=rec.lines.length){
-        $('recText').textContent='done. that is what you are.';
-        $('recIn').style.display='none'; $('recGo').style.display='none';
-        effect({iq:-2,ob:2}); S.mantras+=1;
-        return;
-      }
-      $('recText').textContent=rec.lines[rec.i];
-    } else {
-      $('recFb').textContent='not it. again, word for word.';
-      effect({iq:-.4,ar:1}); breakCombo(); fine(10,'wrong line.'); blip(200,.1,'sawtooth',.03);
-    }
-    render();
-  }
-
-  let sessLine=null;
-  function startSession(sc){
-    if(!sc) return;
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-    $('tabs').style.display='none';
-    const old=document.getElementById('v-play'); if(old) old.remove();
-    const v=document.createElement('section');
-    v.className='view on play'; v.id='v-play';
-    v.innerHTML='<div class="ptitle">'+sc.title+'</div><div id="lines"></div><div class="pbar"><i id="pfill"></i></div><button class="btn ghost" id="stopBtn">stop</button>';
-    $('views').appendChild(v); $('views').scrollTop=0;
-    droneOn(); let i=0; const total=sc.lines.length;
-    const step=()=>{
-      if(i>=total){ finish(); return; }
-      const p=document.createElement('div'); p.className='pline'; p.innerHTML=sc.lines[i];
-      $('lines').appendChild(p); requestAnimationFrame(()=>p.classList.add('on'));
-      $('lines').querySelectorAll('.pline').forEach((el,j)=>{ if(j<i-1){el.classList.remove('on');el.classList.add('past');} });
-      speak(sc.lines[i]); i++; $('pfill').style.width=(i/total*100)+'%';
-      sessLine=setTimeout(step,Math.max(3200,sc.lines[i-1].replace(/<[^>]+>/g,'').length*95));
-      p.scrollIntoView({block:'nearest',behavior:'smooth'});
-    };
-    step(); $('stopBtn').onclick=()=>endSession(false);
-    function finish(){
-      S.sess++; bump('sess');
-      if(sc.obj){ effect({iq:-6,ar:30,ob:5,msg:sc.obj+' conditioning complete.'}); S.mantras+=2; }
-      else effect({iq:-5,ar:28,ob:4,msg:'session complete. lower than before.'});
-      if(sc.id==='deep') unlock('deep'); checkAch();
-      $('lines').insertAdjacentHTML('beforeend','<div class="pline on" style="color:var(--pink);margin-top:14px">— end —</div>');
-      $('stopBtn').textContent='rise'; $('stopBtn').onclick=()=>endSession(true);
-      clearTimeout(sessLine); droneOff();
-      setTimeout(()=>{ if($('v-play')) endSession(true); },5000);
-    }
-  }
-  function endSession(done){
-    clearTimeout(sessLine); droneOff();
-    if(window.speechSynthesis) speechSynthesis.cancel();
-    const old=document.getElementById('v-play'); if(old) old.remove();
-    $('tabs').style.display='flex';
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-    $('v-home').classList.add('on');
-    document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.t==='home'));
-    render(); if(done) toast('back up. dumber. good.');
-  }
-
-  const RUN={on:false,kind:null,left:0,total:0,wrong:0,scale:1,inten:.1,iv:null,t:null,holdT:0,holdTarget:12,holdOn:false,blankLeft:0};
-  const SPEC={};
-
-  function condApply(){
-    const c=$('cond'); if(!c) return;
-    c.style.opacity=(.25+RUN.inten*.75).toFixed(2);
-    const sp=c.querySelector('.spiral');
-    sp.style.animationDuration=(17-RUN.inten*14).toFixed(1)+'s';
-    sp.style.opacity=(.18+RUN.inten*.55).toFixed(2);
-    if(bin){ const v=.012+RUN.inten*.055; try{ bin.gl.gain.value=v; bin.gr.gain.value=v; }catch(e){} }
-  }
-  function prog(){
-    const k=RUN.kind;
-    const asked=RUN.total-RUN.left;
-    if(k==='math'){ $('mathProg').textContent=asked+' / '+RUN.total; $('mathFault').textContent=RUN.wrong; }
-    else if(k==='doc'){ $('docProg').textContent=asked+' / '+RUN.total; $('docFault').textContent=RUN.wrong; }
-    else if(k==='mean'){ $('meanProg').textContent=asked+' / '+RUN.total; $('meanFault').textContent=RUN.wrong; }
-    else if(k==='mem'){ $('memProg').textContent=asked+' / '+RUN.total; $('memFault').textContent=RUN.wrong; }
-    else if(k==='flash'){ $('flashProg').textContent=RUN.left; $('flashFault').textContent=RUN.wrong; }
-    else if(k==='hold'){ $('holdProg').textContent=RUN.left; $('holdFault').textContent=RUN.wrong; }
-    else if(k==='blank'){ $('blankProg').textContent=Math.ceil(RUN.blankLeft)+'s'; $('blankFault').textContent=RUN.wrong; }
-  }
-  function good(pts){
-    award(pts,RUN.kind);
-    RUN.left--; RUN.inten=Math.max(.1,RUN.inten-.02);
-    prog(); condApply();
-    if(RUN.left<=0){ endRun(); return true; }
-    return false;
-  }
-  function fault(amount,msg){
-    const took=fine(amount,msg);
-    RUN.wrong++; RUN.total+=2; RUN.scale=Math.max(.42,RUN.scale*.92);
-    RUN.inten=Math.min(1,RUN.inten+.11);
-    breakCombo(); prog(); condApply();
-    return took;
-  }
-  function beginRun(kind,n){
-    stopAll();
-    RUN.on=true; RUN.kind=kind; RUN.left=n; RUN.total=n; RUN.wrong=0; RUN.scale=1; RUN.inten=.12;
-    $(kind+'Body').classList.add('on');
-    $(kind+'Fb').textContent='';
-    $('cond').classList.add('on');
-    binauralOn(); condApply(); prog();
-    if(kind==='blank'){ RUN.blankLeft=n*4; }
-    SPEC[kind]();
-  }
-  function endRun(quit){
-    if(!RUN.on) return;
-    const k=RUN.kind, done=RUN.total-RUN.left, w=RUN.wrong;
-    RUN.on=false; clearInterval(RUN.iv); clearTimeout(RUN.t); holdOff(); blankOff();
-    $('cond').classList.remove('on'); binauralOff();
-    $(k+'Body').classList.remove('on');
-    if(quit){
-      const left=RUN.total-RUN.left;
-      const pen=Math.max(12,left*3);
-      fine(pen,'quit early.');
-      $(k+'Fb').textContent='abandoned at '+(RUN.total-left)+' of '+RUN.total+'. −'+pen+'.';
-    } else {
-      const acc=RUN.total/(RUN.total+w);
-      const bonus=Math.round(RUN.total*1.6*acc);
-      S.pts+=bonus; bump('pts',bonus);
-      if(RUN.total>=50) unlock('run50');
-      checkAch(); render();
-      $(k+'Fb').textContent='done. '+RUN.total+' asked, '+w+' fault(s). +'+bonus+'.';
-      blip(900,.2,'sine',.06);
-    }
-    if(k==='hold'){ RUN.holdTarget=12; }
-    render();
-  }
-
-  SPEC.math=function(){
-    const iq=S.iq; let a,b;
-    if(iq>70){ a=Math.floor(Math.random()*40)+10; b=Math.floor(Math.random()*40)+10; }
-    else if(iq>40){ a=Math.floor(Math.random()*9)+2; b=Math.floor(Math.random()*9)+2; }
-    else { a=Math.floor(Math.random()*5)+1; b=Math.floor(Math.random()*5)+1; }
-    const ans=a+b, set=new Set([ans]);
-    while(set.size<4){ const d=ans+(Math.floor(Math.random()*9)-4); if(d>0&&d!==ans) set.add(d); }
-    $('mathQ').textContent=a+' + '+b;
-    $('mathOpts').innerHTML=shuffle(Array.from(set)).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
-    $('mathOpts').querySelectorAll('button').forEach(b2=>b2.onclick=()=>mathAns(+b2.dataset.n,ans,b2));
-    const dur=Math.max(1800,(6200-(100-S.iq)*25)*RUN.scale), t0=Date.now(); clearInterval(RUN.iv);
-    RUN.iv=setInterval(()=>{
-      const left=1-(Date.now()-t0)/dur; $('mathTimer').style.width=clamp(left*100,0,100)+'%';
-      if(left<=0){ clearInterval(RUN.iv); mathAns(null,ans); }
-    },50);
-  };
-  function mathAns(n,ans,btn){
-    if(!RUN.on) return; clearInterval(RUN.iv);
-    const dist = n===null?9:Math.abs(n-ans);
-    $('mathOpts').querySelectorAll('button').forEach(b=>{
-      if(+b.dataset.n===ans) b.classList.add('ok');
-      if(b===btn&&dist>0) b.classList.add('bad');
-    });
-    if(dist===0){
-      effect({iq:-.25,ar:1,msg:'right. that is a fault.'});
-      if(good(0)) return;
-      setTimeout(()=>{ if(RUN.on) SPEC.math(); },600);
-    } else {
-      const pts=4+Math.min(dist,6)*2;
-      effect({iq:-.4-dist*.1,ar:2+dist,ob:.3});
-      if(good(pts)) return;
-      setTimeout(()=>{ if(RUN.on) SPEC.math(); },700);
-    }
-  }
-
-  let docQ=null,docGateOpen=false;
-  SPEC.doc=function(){
-    docQ=rnd(DOC); $('docQ').textContent=docQ.s;
-    $('docBody').querySelectorAll('.opts button').forEach(b=>b.classList.remove('ok','bad'));
-    $('docGate').classList.remove('on'); docGateOpen=false; $('docGateFb').textContent='';
-    const t0=Date.now(), dur=6000*RUN.scale; clearInterval(RUN.iv);
-    RUN.iv=setInterval(()=>{
-      const left=1-(Date.now()-t0)/dur; $('docTimer').style.width=clamp(left*100,0,100)+'%';
-      if(left<=0){ clearInterval(RUN.iv); docAns(-1); }
-    },50);
-  };
-  function docAns(v){
-    if(!RUN.on||docGateOpen) return; clearInterval(RUN.iv);
-    const ok=v===docQ.a;
-    $('docBody').querySelectorAll('.opts button').forEach(b=>{
-      const bv=+b.dataset.a; if(bv===docQ.a) b.classList.add('ok'); if(bv===v&&!ok) b.classList.add('bad'); });
-    if(ok){
-      effect({iq:-.4,ar:2,ob:1});
-      if(good(6)) return;
-      setTimeout(()=>{ if(RUN.on) SPEC.doc(); },700);
-    } else {
-      effect({iq:-1,ar:4});
-      const took=fault(v===-1?30:25,'wrong.');
-      docGateOpen=true;
-      $('docGateText').textContent=docQ.s;
-      $('docGate').classList.add('on');
-      $('docGateIn').value=''; $('docGateIn').focus();
-      $('docTimer').style.width='100%';
-      $('docGateFb').textContent=took?'−'+took+' points. now type it.':'no points to take. type it anyway.';
-    }
-  }
-  function docGateCheck(){
-    const want=norm(docQ.s), got=norm($('docGateIn').value);
-    if(!got) return;
-    if(got===want){
-      $('docGate').classList.remove('on'); docGateOpen=false;
-      effect({iq:-.7,ob:1.4,ar:2}); bump('reps');
-      $('docGateIn').value='';
-      if(good(4)) return;
-      setTimeout(()=>{ if(RUN.on) SPEC.doc(); },450);
-    } else {
-      $('docGateFb').textContent='not it. word for word.';
-      effect({iq:-.2,ar:1}); fine(6,'misspelt correction'); blip(180,.08,'sawtooth',.03);
-    }
-  }
-
-  SPEC.mean=function(){
-    const keys=Object.keys(GLO).filter(k=>k.indexOf(' ')<0);
-    const word=rnd(keys), right=GLO[word];
-    const pool=shuffle(keys.filter(k=>k!==word&&GLO[k]!==right)).slice(0,3).map(k=>GLO[k]);
-    $('meanQ').textContent=word;
-    $('meanOpts').innerHTML=shuffle([right].concat(pool)).map(o=>'<button data-o="'+o.replace(/"/g,'&quot;')+'">'+o+'</button>').join('');
-    $('meanOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>meanAns(b,right));
-    const t0=Date.now(), dur=8000*RUN.scale; clearInterval(RUN.iv);
-    RUN.iv=setInterval(()=>{
-      const left=1-(Date.now()-t0)/dur; $('meanTimer').style.width=clamp(left*100,0,100)+'%';
-      if(left<=0){ clearInterval(RUN.iv); meanAns(null,right); }
-    },50);
-  };
-  function meanAns(btn,right){
-    if(!RUN.on) return; clearInterval(RUN.iv);
-    if(btn&&btn.dataset.o===right){
-      btn.classList.add('ok'); effect({iq:-.4,ob:.4});
-      if(good(6)) return;
-      setTimeout(()=>{ if(RUN.on) SPEC.mean(); },750);
-    } else {
-      if(btn) btn.classList.add('bad');
-      $('meanOpts').querySelectorAll('button').forEach(b=>{ if(b.dataset.o===right) b.classList.add('ok'); });
-      effect({iq:-1,ar:3});
-      fault(12,'wrong meaning.');
-      setTimeout(()=>{ if(RUN.on) SPEC.mean(); },850);
-    }
-  }
-
-  let memLen=3,memSeq='';
-  SPEC.mem=function(){
-    memSeq=''; for(let i=0;i<memLen;i++) memSeq+=Math.floor(Math.random()*10);
-    $('memShow').textContent=memSeq; $('memInput').value='';
-    RUN.t=setTimeout(()=>{ if(!RUN.on) return; $('memShow').textContent='· · ·'; $('memInput').focus(); },Math.max(650,memLen*340));
-  };
-  function memCheck(){
-    if(!RUN.on) return;
-    const got=$('memInput').value.replace(/\D/g,'');
-    if(got===memSeq){
-      effect({iq:-.6,ar:3,ob:.5}); memLen=Math.min(12,memLen+1);
-      if(good(5+memLen)) return;
-      SPEC.mem();
-    } else {
-      effect({iq:-1.1,ar:4}); memLen=3;
-      fault(16,'span broken.');
-      setTimeout(()=>{ if(RUN.on) SPEC.mem(); },700);
-    }
-  }
-
-  const FW=['empty','good','sink','pretty','use','dumb','good','soft','hole','yes','good','sweet','blank','good','wet','still','good','denied','good','owned','good','nothing','good'];
-  let fCur='',fHits=0,fLeft=0;
-  SPEC.flash=function(){
-    fCur=rnd(FW); const el=$('flashWord'); el.textContent=fCur; el.classList.toggle('hit',fCur==='good');
-    RUN.t=setTimeout(()=>{ if(RUN.on) SPEC.flash(); },Math.max(280,620-RUN.inten*300));
-  };
-  function flashTap(){
-    if(!RUN.on||RUN.kind!=='flash') return;
-    if(fCur==='good'){
-      fHits++; effect({iq:-.25,ar:2,ob:.5}); dailyProgress('flash');
-      if(good(5)) return;
-    } else {
-      effect({iq:-.7,ar:1});
-      fault(8,'false hit.');
-    }
-    prog();
-  }
-
-  function holdOff(){ RUN.holdOn=false; clearInterval(RUN.iv); if($('holdPad')) $('holdPad').classList.remove('on'); }
-  SPEC.hold=function(){
-    RUN.holdT=0; RUN.holdTarget=12;
-    $('holdClock').textContent='0.0s'; $('holdTimer').style.width='0%';
-    $('holdFb').textContent='press and hold the pad.';
-  };
-  function holdDown(){
-    if(!RUN.on||RUN.kind!=='hold') return;
-    RUN.holdOn=true; RUN.holdT=0; $('holdPad').classList.add('on');
-    clearInterval(RUN.iv);
-    RUN.iv=setInterval(()=>{
-      if(!RUN.holdOn) return;
-      RUN.holdT+=.1;
-      $('holdClock').textContent=RUN.holdT.toFixed(1)+'s';
-      $('holdTimer').style.width=clamp(RUN.holdT/RUN.holdTarget*100,0,100)+'%';
-      if(RUN.holdT>=RUN.holdTarget){ holdOff(); holdDone(); }
-    },100);
-  }
-  function holdDone(){
-    effect({iq:-.9,ar:8,ob:.7}); bump('edges'); dailyProgress('hold'); S.edges++;
-    S.best.hold=Math.max(S.best.hold||0,Math.round(RUN.holdTarget));
-    const ruined=Math.random()<.22;
-    if(ruined){ S.ar=clamp(S.ar-10,0,100); S.ruins++; bump('ruins'); $('holdFb').textContent='held it, then ruined it.'; blip(150,.2,'sawtooth',.04); }
-    else $('holdFb').textContent='held. hands off now.';
-    RUN.holdTarget=Math.min(75,RUN.holdTarget+3);
-    render();
-    if(good(4+Math.round(RUN.holdTarget/3))) return;
-    setTimeout(()=>{ if(RUN.on) SPEC.hold(); },1100);
-  }
-  function holdUp(){
-    if(!RUN.holdOn) return;
-    holdOff();
-    if(RUN.holdT<RUN.holdTarget){
-      effect({iq:-.2,ar:2});
-      fault(10,'let go early.');
-      setTimeout(()=>{ if(RUN.on) SPEC.hold(); },700);
-    }
-  }
-
-  function blankOff(){ clearInterval(RUN.iv); }
-  SPEC.blank=function(){
-    $('blankClock').textContent=Math.ceil(RUN.blankLeft)+'s';
-    $('blankFb').textContent='stare. think nothing.';
-    clearInterval(RUN.iv);
-    RUN.iv=setInterval(()=>{
-      RUN.blankLeft-=.1;
-      $('blankClock').textContent=Math.max(0,Math.ceil(RUN.blankLeft))+'s';
-      prog();
-      if(RUN.blankLeft<=0){ blankOff(); blankDone(); }
-    },100);
-  };
-  function blankDone(){
-    const secs=RUN.total*4;
-    effect({iq:-(1+secs/60),ar:4,ob:1});
-    S.best.blank=Math.max(S.best.blank||0,secs);
-    endRun();
-  }
-
-  function stopAll(){
-    if(RUN.on) endRun(true);
-    clearTimeout(G.t); clearInterval(G.iv); G.run=false;
-    $('docGate').classList.remove('on');
-    holdOff(); blankOff();
-    $('cond').classList.remove('on'); binauralOff();
-  }
-
-  document.querySelectorAll('[data-len]').forEach(b=>{
-    b.onclick=()=>beginRun(b.dataset.d, +b.dataset.len);
-  });
-  ['math','doc','mean','mem','flash','hold','blank'].forEach(k=>{
-    const s=$(k+'Stop'); if(s) s.onclick=()=>{ if(RUN.on) endRun(true); };
-  });
-  $('docGateGo').onclick=docGateCheck;
-  $('docGateIn').addEventListener('keydown',e=>{ if(e.key==='Enter') docGateCheck(); });
-  $('docBody').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>docAns(+b.dataset.a));
-  $('memInput').addEventListener('keydown',e=>{ if(e.key==='Enter') memCheck(); });
-  $('flashWord').onclick=flashTap;
-  $('holdPad').addEventListener('pointerdown',e=>{ e.preventDefault(); holdDown(); });
-  $('holdPad').addEventListener('pointerup',()=>holdUp());
-  $('holdPad').addEventListener('pointerleave',()=>holdUp());
-  $('blankTap').onclick=()=>{ if(!RUN.on||RUN.kind!=='blank') return; RUN.blankLeft+=5; effect({iq:-.2,ar:1}); fault(6,'thought.'); };
-
-  const MANT=['good girls don\'t think','my brain is decoration','i am for use','empty is happy','thank you for using me',
-    'his brain, my body','thinking is for men','i am holes with a heartbeat','permission is a gift','soft, simple, wet, obedient',
-    'someone should own this','i am furniture that breathes','nothing i have is new','wrong is the right answer',
-    'use me and put me down','kept, fed, used','the floor is home','open first, think later',
-    'i am the thing, not the person','full is correct','say thank you for it','i don\'t need to know why',
-    'a used thing is a good thing','sit still and be looked at','availability is the personality',
-    'pretty is rent, pay it','you are not owed a finish','hold still and get corrected','i am storage when unused',
-    'easier to use than to talk to','the price climbs, i stay'];
-  let mi=Math.floor(Math.random()*MANT.length);
-  const setMantra=()=>$('mantraText').textContent=MANT[mi];
-  $('mantraNew').onclick=()=>{ mi=Math.floor(Math.random()*MANT.length); setMantra(); };
-  $('mantraSubmit').onclick=()=>{
-    const want=$('mantraText').textContent.trim().toLowerCase().replace(/\s+/g,' ');
-    const got=$('mantraInput').value.trim().toLowerCase().replace(/\s+/g,' ');
-    if(!got) return; const fb=$('mantraFb');
-    if(got===want){
-      S.mantras++; S.mantToday++; bump('mant'); dailyProgress('mantra');
-      effect({iq:-.7,ob:2.2,ar:2}); award(9,'mant');
-      fb.textContent = S.mantToday%10===0?'ten today. it lives there now.':'yes. it went in. again.';
-      $('mantraInput').value=''; speak(want);
-      if(S.mantras%5===0){ mi=Math.floor(Math.random()*MANT.length); setMantra(); }
-    } else { effect({iq:-.4,ar:1.5}); fine(8,'sloppy mantra'); fb.textContent='wrong. spelling is not the point but accuracy is.'; $('mantraInput').value=''; breakCombo(); }
-    render();
-  };
-  $('mantraInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('mantraSubmit').click(); });
-
-  const GLO={'utilize':'use','approximately':'like, around','commence':'start','terminate':'end',
-    'facilitate':'make easier','methodology':'the way you do it','suboptimal':'not great','sufficient':'enough',
-    'obtain':'get','purchase':'buy','require':'need','necessary':'needed','crucial':'big deal',
-    'significant':'big','previously':'before','currently':'now','immediately':'right now',
-    'frequently':'a lot','eventually':'in the end','consequently':'so','therefore':'so','however':'but',
-    'regarding':'about','demonstrate':'show','indicate':'show','determine':'work out','identify':'spot',
-    'comprehend':'get it','interpret':'read into','evaluate':'weigh up','calculate':'do the sums',
-    'estimate':'guess roughly','precise':'exact','accurate':'right','error':'mistake',
-    'redundant':'pointless twice','complex':'complicated','ambiguous':'could mean two things',
-    'obscure':'foggy','abstract':'no picture in your head','theoretical':'not real yet','paradigm':'model',
-    'framework':'frame to hang ideas on','hierarchy':'who is above who','autonomy':'own say',
-    'authority':'the one in charge','subordinate':'underneath','dominant':'on top','submissive':'giving in',
-    'compliance':'doing as told','obedience':'doing as told','deference':'letting him decide',
-    'patriarchy':'men in charge','misogyny':'looking down on women',
-    'objectification':'being a thing not a person','commodity':'something to buy and use','utility':'usefulness',
-    'purpose':'what it\'s for','function':'what it does','ornamental':'just for pretty',
-    'efficiency':'less wasted effort','delegate':'give it to someone else','articulate':'say it clearly',
-    'verbose':'too many words','concise':'short and clear','superficial':'only on top','inherent':'built in',
-    'inevitable':'can\'t be stopped','arbitrary':'no real reason','valid':'fair','plausible':'could be true',
-    'tenuous':'thin, weak','robust':'strong','diminish':'get smaller','escalate':'get bigger',
-    'accumulate':'pile up','mitigate':'soften it','exacerbate':'make it worse',
-    'threshold':'the line where it changes','consensus':'everyone agrees','ambivalent':'two ways about it',
-    'indifferent':'don\'t care','docile':'easy to handle','malleable':'can be shaped',
-    'impressionable':'soaks things up','trance':'gone under','induction':'the start of it',
-    'subliminal':'under the noticing','conditioning':'training by repeat','repetition':'again and again',
-    'mantra':'a line you repeat','libido':'sex drive','arousal':'how turned on','edging':'stopping right before',
-    'orgasm':'coming','deprivation':'going without','stimulation':'touching','heightened':'turned up',
-    'languid':'slow and soft','pliant':'bendy, giving','sultry':'heavy and sexy',
-    'obsequious':'too eager to please','servile':'like a servant','trivial':'small','negligible':'barely counts',
-    'decorative':'only for pretty','sentient':'can think','dependent':'needs someone','supplicant':'begging',
-    'vulnerable':'soft spot open','capitulate':'give up and agree','succumb':'give in','yield':'give way',
-    'submit':'give in','surrender':'hand it over','irrevocable':'can\'t take back','ephemeral':'brief',
-    'perpetual':'never stops','monotonous':'same and boring','tedious':'dull work','arduous':'hard work',
-    'exertion':'effort','attain':'reach','deteriorate':'get worse','atrophy':'waste away','degrade':'break down'};
-
-  function agg(from,to){
-    const a={iq:0,ob:0,arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,reps:0,burn:0,fine:0};
-    Object.keys(S.days).forEach(k=>{
-      const d=S.days[k]; if(k<from||k>to) return;
-      a.iq+=Math.max(0,(d.iqFirst||0)-(d.iqLast||0));
-      a.ob+=Math.max(0,(d.obLast||0)-(d.obFirst||0));
-      a.arSum+=d.arSum||0; a.arN+=d.arN||0; a.arMax=Math.max(a.arMax,d.arMax||0);
-      ['sess','edges','ruins','deny','grant','pts','mant','reps','burn','fine'].forEach(f=>a[f]+=d[f]||0);
-    });
-    return a;
-  }
-  function renderWeek(){
-    const now=new Date(); const dow=(now.getDay()+6)%7;
-    const monday=new Date(now); monday.setDate(now.getDate()-dow); monday.setHours(0,0,0,0);
-    const lastMon=new Date(monday); lastMon.setDate(monday.getDate()-7);
-    const days=[]; for(let i=0;i<7;i++){ const d=new Date(monday); d.setDate(monday.getDate()+i); days.push(d); }
-    const wk=agg(dkey(monday),dkey(now));
-    const prev=agg(dkey(lastMon),dkey(new Date(lastMon.getTime()+6*86400000)));
-    const vol=days.map(d=>{const r=S.days[dkey(d)]||{};
-      return (r.sess||0)*4+(r.reps||0)+(r.mant||0)+(r.edges||0)*2;});
-    const maxv=Math.max(1,Math.max.apply(null,vol));
-    $('wChart').innerHTML=days.map((d,i)=>{
-      const h=Math.round(vol[i]/maxv*84);
-      const hot=dkey(d)===dkey()?'hot':'';
-      return '<div><i class="'+hot+'" style="height:'+Math.max(2,h)+'px"></i><span>'+'MTWTFSS'[i]+'</span></div>';
-    }).join('');
-    $('wChartNote').textContent=vol.reduce((a,b)=>a+b,0)+' units this week · '+wk.sess+' sessions';
-    const avg=wk.arN?Math.round(wk.arSum/wk.arN):0;
-    $('wIq').textContent=wk.iq.toFixed(1);
-    $('wSess').textContent=wk.sess; $('wEdges').textContent=wk.edges; $('wRuin').textContent=wk.ruins;
-    $('wDeny').textContent=wk.deny; $('wGrant').textContent=wk.grant;
-    $('wReps').textContent=wk.reps; $('wMant').textContent=wk.mant;
-    $('wPts').textContent=wk.pts; $('wBurn').textContent=wk.burn; $('wFine').textContent=wk.fine;
-    $('wAr').textContent=avg; $('wArMax').textContent=wk.arMax;
-    $('wOb').textContent=wk.ob.toFixed(1);
-    const rows=[['sessions',wk.sess,prev.sess],['edges',wk.edges,prev.edges],['denials',wk.deny,prev.deny],
-      ['iq lost',wk.iq,prev.iq],['compliance',wk.ob,prev.ob],['points',wk.pts,prev.pts],['mantras',wk.mant,prev.mant]];
-    $('wCompare').innerHTML=rows.map(r=>{
-      const d=Math.round((r[1]-r[2])*10)/10;
-      const cls=d>0?'up':d<0?'down':'';
-      return '<div class="wrow"><span>'+r[0]+'</span><b class="'+cls+'">'+(d>0?'+':'')+d+'</b></div>';
-    }).join('');
-    const total=wk.sess+wk.reps+wk.mant+wk.edges;
-    $('wVerdict').textContent = total===0?'nothing this week. that is its own kind of neglect.'
-      : wk.iq>=8?'a heavy week. the number came off properly. it still was not enough.'
-      : wk.sess>=5?'well used. sore head, sore hands, nothing to show for it.'
-      : wk.deny>wk.grant*3?'lots of asking, little giving. correct.'
-      : total>40?'a good week of work. keep it up, it barely helps.'
-      : 'some training. not enough to be noticeable.';
-    S.longestDeny=Math.max(S.longestDeny||0,Math.floor(daysDenied()));
-    $('aIq').textContent=Math.max(0,(S.baseIq-S.iq)).toFixed(1);
-    $('aSess').textContent=S.sess; $('aEdges').textContent=S.edges;
-    $('aLong').textContent=S.longestDeny+' d'; $('aCombo').textContent=S.bestCombo;
-    $('aGam').textContent=S.gWin+' / '+S.gLose; $('aFine').textContent=S.fines;
-  }
-
-  $('tabs').onclick=e=>{
-    const b=e.target.closest('button'); if(!b) return;
-    stopAll(); lastAct=Date.now();
-    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('sel',x===b));
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-    $('v-'+b.dataset.t).classList.add('on');
-    $('views').scrollTop=0;
-    if(b.dataset.t==='week') renderWeek();
-    if(b.dataset.t==='purpose') renderPurpose();
-  };
-  $('edgeBtn').onclick=()=>{
-    lastAct=Date.now();
-    const ruined=Math.random()<.22;
-    if(ruined){
-      S.edges++; S.ruins++; bump('edges'); bump('ruins');
-      effect({ar:-8,iq:-.4,msg:'edge ruined. it went cold.'}); breakCombo(); blip(170,.18,'sawtooth',.04);
-      $('verdict').className='verdict';
-      $('verdict').textContent='ruined. nothing gained. start again.';
-    } else {
-      S.edges++; bump('edges'); effect({ar:11,iq:-.5,msg:'edged. hands off.'}); blip(440,.12,'triangle',.05);
-      $('verdict').className='verdict';
-      $('verdict').textContent='stopped. good. now stay stopped.';
-    }
-    dailyProgress('edge');
-  };
-
-  $('begBtn').onclick=()=>{
-    lastAct=Date.now();
-    const v=$('verdict');
-    if(S.ar<80){
-      v.className='verdict';
-      v.textContent='not aroused enough to ask. wasted trip. −8.';
-      fine(8,'wasted the house\'s time'); blip(240,.14,'sawtooth',.04); return;
-    }
-    $('begCard').style.display='block'; $('begIn').focus();
-    v.className='verdict'; v.textContent='type it out, then submit.';
-  };
-  $('begGo').onclick=()=>{
-    lastAct=Date.now();
-    const v=$('verdict');
-    const txt=$('begIn').value.trim();
-    if(txt.length<14){ v.textContent='longer. that was not a beg. −8.'; fine(8,'lazy beg'); return; }
-    if(S.ar<80){ v.textContent='not ready. edge more.'; fine(8,'early beg'); return; }
-    const days=daysDenied();
-    const chance=clamp((S.ar-80)/20*.26*(1/(1+days*.32)),.01,.15);
-    const won=Math.random()<chance;
-    $('begCard').style.display='none'; $('begIn').value='';
-    if(won){
-      const burn=Math.round(S.pts*.5);
-      S.pts=Math.max(0,S.pts-burn); S.gBurn+=burn; bump('burn',burn);
-      S.grants++; bump('grant'); S.ar=6; S.denyStart=Date.now(); effect({iq:-1.5,ob:2});
-      v.className='verdict granted'; v.textContent='granted. finish. that cost you '+burn+' points and it starts over.';
-      blip(760,.18,'sine',.06); speak('Granted. Finish for me. Then it starts again.');
-    } else {
-      S.ar=clamp(S.ar+3,0,100); bump('deny'); v.className='verdict';
-      v.textContent=rnd(['denied. not yet.','no. hold it.','denied — you can wait.','not for you, not yet.','beg better next time.','no. edge again.','denied. the ache is the point.','no. and the price went up.']);
-      effect({iq:-.8,ob:1}); blip(200,.16,'sawtooth',.04);
-    }
-    render();
-  };
-  $('begIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('begGo').click(); });
-
-  const GAMBLE=[
-    {w:44,m:-1,l:'all of it. gone.'},
-    {w:22,m:-.8,l:'eighty percent, gone.'},
-    {w:13,m:-.6,l:'most of it, gone.'},
-    {w:8,m:-.35,l:'a third, gone.'},
-    {w:5,m:-.15,l:'a chunk, gone.'},
-    {w:3,m:-.05,l:'the house takes its cut.'},
-    {w:2.5,m:.15,l:'a small win. barely.'},
-    {w:1.5,m:.4,l:'forty percent. the machine is generous today.'},
-    {w:.7,m:.9,l:'almost doubled. put it back in.'},
-    {w:.25,m:1.75,l:'nearly tripled. do not spend it.'},
-    {w:.05,m:4,l:'QUINTUPLED. that is an orgasm, almost.'}];
-  function gamble(pct){
-    lastAct=Date.now();
-    const stake=Math.floor(S.pts*pct/100);
-    if(stake<30){ toast('30 points minimum to stake.'); return; }
-    const v=$('verdict');
-    v.className='verdict'; v.textContent='…';
-    blip(300,.05,'square',.03);
-    setTimeout(()=>{
-      const r=Math.random()*100; let acc=0,o=null;
-      for(const g of GAMBLE){ acc+=g.w; if(r<acc){ o=g; break; } }
-      if(!o) o=GAMBLE[0];
-      const delta=Math.round(stake*o.m);
-      S.pts=Math.max(0,S.pts+delta);
-      if(delta>0){ S.gWin++; bump('pts',delta); }
-      else { S.gLose++; bump('burn',-delta); S.gBurn+=Math.max(0,-delta); }
-      v.className='verdict '+(delta>0?'won':'');
-      v.textContent=o.l+' ('+(delta>0?'+':'')+delta+')';
-      if(delta>0){ blip(820,.2,'sine',.06); } else { blip(170,.16,'sawtooth',.04); }
-      checkAch(); render();
-    },700);
-  }
-  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gamble(+b.dataset.g));
-
-  $('buyArousal').onclick=()=>{ lastAct=Date.now(); const p=priceAr(); if(S.pts<p){ toast('need '+p+' points. train.'); return; } S.pts-=p; S.buyAr++; effect({ar:10,msg:'bought heat. it does not last.'}); render(); };
-  $('buyGrant').onclick=()=>{
-    lastAct=Date.now();
-    const p=priceGr();
-    if(S.pts<p){ toast('need '+p+' points. it only gets further away.'); return; }
-    S.pts-=p; S.buyGr++; S.ar=6; S.denyStart=Date.now(); S.grants++; bump('grant');
-    const burn=Math.round(S.pts*.5);
-    S.pts=Math.max(0,S.pts-burn); S.gBurn+=burn; bump('burn',burn);
-    $('verdict').className='verdict granted'; $('verdict').textContent='bought permission. finish, then it starts again — dearer, and minus '+burn+' more.';
-    effect({iq:-1}); speak('Bought. Finish.'); render();
-  };
-  $('quickBtn').onclick=()=>startSession(SCRIPTS[0]);
-  $('ttsBtn').onclick=()=>{ S.tts=!S.tts; if(!S.tts&&window.speechSynthesis) speechSynthesis.cancel(); if(S.tts){pickVoice(); speak('Yes. Listen.');} render(); };
-  $('sndBtn').onclick=()=>{ S.snd=!S.snd; if(!S.snd){ droneOff(); binauralOff(); } render(); };
-  $('resetBtn').onclick=()=>{
-    if(!confirm('Recalibrate? Points and levels are kept. The purpose is reassessed.')) return;
-    S.cal=false; save(); $('tabs').style.display='none';
-    document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-    $('v-setup').classList.add('on'); setupStart();
-  };
-
-  let deferred=null;
-  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  window.addEventListener('beforeinstallprompt',e=>{
-    e.preventDefault(); deferred=e;
-    if(!standalone()){ $('installHint').textContent='Keep it on the home screen. It runs offline.'; $('installCard').style.display='block'; }
-  });
-  $('installBtn').onclick=async()=>{
-    if(!deferred){ toast('use your browser menu → add to home screen'); return; }
-    deferred.prompt(); const r=await deferred.userChoice;
-    if(r.outcome==='accepted'){ $('installCard').style.display='none'; toast('installed. open it from the home screen.'); }
-    deferred=null;
-  };
-  function installHint(){
-    if(standalone()) return;
-    if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
-      $('installHint').textContent='Safari: tap share, then "add to home screen". It runs offline after that.';
-      $('installCard').style.display='block';
-    }
-  }
-
-  function decay(){
-    if(!S.lastSeen){ S.lastSeen=dkey(); return; }
-    const then=new Date(S.lastSeen+'T00:00:00');
-    const days=Math.floor((new Date(dkey()+'T00:00:00')-then)/86400000);
-    if(days<=0) return;
-    let lost=0;
-    for(let i=0;i<days;i++){
-      const take=Math.max(8,Math.round(S.pts*.05));
-      const t=Math.min(S.pts,take); S.pts-=t; lost+=t;
-    }
-    S.lastSeen=dkey();
-    if(lost>0){ S.gBurn+=lost; toast('you were away '+days+' day'+(days>1?'s':'')+'. '+lost+' points leaked out. −'+lost); }
-  }
-
-  setInterval(()=>{ if(S.ar>0){ S.ar=clamp(S.ar-.7,0,100); render(); } },15000);
-  document.addEventListener('touchstart',()=>{ ac(); },{once:true});
-
-  try{
-    if(!S.cal){
-      $('tabs').style.display='none';
-      document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
-      $('v-setup').classList.add('on'); setupStart();
-    } else {
-      decay();
-      $('tabs').style.display='flex'; ensureDaily(); render();
-      if(S.sess>0) $('verdict').textContent='welcome back. it should be easier now. it isn\'t.';
-    }
-    setMantra(); installHint();
-  }catch(err){
-    const d=$('err'); d.style.display='block';
-    d.textContent='BOOT FAILED\n'+(err&&err.message?err.message:err);
-  }
-})();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+buildDrillList();
+document.querySelector('#v-train .row button[data-n]').classList.add('p');
+boot();
+setInterval(tick,60000);
 </script>
 </body>
 </html>
