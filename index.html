@@ -41,12 +41,17 @@
   .hud b{color:var(--ink);font-variant-numeric:tabular-nums}
   .hud .hot{color:var(--pink);border-color:#5c2038}
   #views{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+  #cond{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s;z-index:0}
+  #cond .spiral{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;
+    background:repeating-conic-gradient(from 0deg,rgba(255,46,136,.5) 0deg 8deg,transparent 8deg 20deg);
+    animation:spin 16s linear infinite;opacity:.2;mix-blend-mode:screen;transition:opacity .9s}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .tabs{display:flex;gap:1px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));
     background:var(--panel);border-top:1px solid var(--line);flex:none}
   .tabs button{flex:1;background:transparent;border:1px solid transparent;color:var(--dim);
     font-size:8.5px;padding:8px 0;border-radius:7px;cursor:pointer;font-family:inherit}
   .tabs button.sel{color:#0a0508;background:var(--pink);font-weight:600}
-  .view{display:none;padding:13px 13px 24px}
+  .view{display:none;padding:13px 13px 24px;position:relative;z-index:1}
   .view.on{display:block}
   h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500;margin:0 0 9px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:9px}
@@ -123,13 +128,16 @@
   .dbody.on{display:block}
   .go{background:#26101c;border:1px solid #4a1b30;color:var(--pink);border-radius:8px;
     padding:7px 13px;font-size:11px;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .lenrow{display:flex;gap:6px;margin-bottom:8px}
+  .lenrow button{flex:1;background:#1c0e17;border:1px solid var(--line);color:var(--pink);border-radius:8px;
+    padding:8px 0;font-size:11px;font-family:inherit;cursor:pointer}
+  .runtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;
+    color:var(--dim);margin-bottom:7px;font-variant-numeric:tabular-nums}
+  .runtop b{color:var(--pink2);font-weight:500}
   .big{font-size:26px;font-weight:600;text-align:center;min-height:38px;letter-spacing:.08em}
   .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
   .chip{font-size:9.5px;padding:3px 7px;border-radius:99px;background:#1c0e17;border:1px solid var(--line);color:var(--dim)}
   .chip.got{background:#26101c;border-color:#5c2038;color:var(--pink)}
-  .tr-out{background:#120a10;border:1px dashed #3a1d2c;border-radius:12px;padding:13px;min-height:60px;margin:9px 0}
-  .tr-out .big2{font-size:19px;line-height:1.45;color:var(--pink2);font-weight:500}
-  .tr-out .lbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
   .meterline{font-size:10px;color:var(--dim);margin-top:9px}
   .daily{border:1px solid #5c2038;background:#1b0c15;border-radius:11px;padding:10px 11px;margin-bottom:10px}
   .daily .dt{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);margin-bottom:3px}
@@ -164,9 +172,7 @@
   .holdbtn{font-size:15px;padding:20px 12px;touch-action:none;user-select:none;-webkit-user-select:none}
   .holdbtn.on{background:var(--vio);color:#0b0312;border-color:var(--vio)}
   .dots{text-align:center;font-size:34px;letter-spacing:.3em;color:var(--dim);line-height:1.1}
-  .price{font-size:11px;color:var(--pink);font-variant-numeric:tabular-nums}
   .dimline{font-size:10.5px;color:var(--dim);text-align:center;margin-bottom:9px}
-  .fine{color:#ff6f9c}
 </style>
 </head>
 <body>
@@ -194,6 +200,8 @@
   </div>
 
   <div id="views">
+    <div id="cond"><div class="spiral"></div></div>
+
     <section class="view on" id="v-setup">
       <div id="setupBody">
         <div class="stage">setup · 1 of 5</div>
@@ -230,13 +238,13 @@
       </div>
       <div class="card" id="begCard" style="display:none">
         <h2>beg properly</h2>
-        <div class="note" style="margin-bottom:8px">Type it out. Nobody grants a lazy beg, and a lazy beg costs you.</div>
+        <div class="note" style="margin-bottom:8px">Type it out. A lazy beg is charged for.</div>
         <input type="text" id="begIn" placeholder="please may i…" autocomplete="off" autocapitalize="off">
         <button class="btn" id="begGo" style="margin:8px 0 0">beg</button>
       </div>
       <div class="card">
         <h2>the machine</h2>
-        <div class="note" style="margin-bottom:8px">Stake points. The house is not kind. Nothing is capped and nothing is guaranteed. Coming burns what you saved.</div>
+        <div class="note" style="margin-bottom:8px">Stake points. The house is not kind. Nothing is capped. Coming burns half of what you saved.</div>
         <div class="row3">
           <button class="btn ghost" data-g="10" style="margin:0;font-size:11px">stake 10%</button>
           <button class="btn ghost" data-g="35" style="margin:0;font-size:11px">stake 35%</button>
@@ -246,7 +254,7 @@
       <div class="card">
         <h2>spend points</h2>
         <div class="row2">
-          <button class="btn ghost" id="buyArousal" style="margin:0;font-size:11px">arousal +12</button>
+          <button class="btn ghost" id="buyArousal" style="margin:0;font-size:11px">arousal +10</button>
           <button class="btn ghost" id="buyGrant" style="margin:0;font-size:11px">permission</button>
         </div>
         <div class="meterline" id="shopNote"></div>
@@ -255,56 +263,36 @@
       <div class="whisper" id="whisper">good girls don't need to think</div>
       <div class="reset" id="resetBtn">recalibrate the doll</div>
     </section>
-<section class="view" id="v-trance">
+
+    <section class="view" id="v-trance">
       <h2>conditioning sessions</h2>
       <p class="note" style="margin-bottom:11px">Lie back. Read or listen. Do not try to remember. Try nothing.</p>
       <div id="sessList"></div>
     </section>
 
     <section class="view" id="v-train">
-      <h2>training drills</h2>
-      <p class="note" style="margin-bottom:10px">Points scale with combo and with how wet you are. Getting things right is not always the point, and it is never free.</p>
+      <h2>training</h2>
+      <p class="note" style="margin-bottom:10px">Pick a length and finish it. Every fault takes points, cuts the clock, adds two more and turns the conditioning up. Quitting costs too.</p>
 
       <div class="drill">
         <div class="dhead"><b>arithmetic, badly</b><span class="best" id="bestMath">streak 0</span></div>
-        <div class="ddesc">Being wrong pays. The wronger the better. A right answer costs you a point and kills the streak.</div>
-        <button class="go" id="mathGo">start</button>
+        <div class="ddesc">Being wrong pays. Getting one right is a fault: it costs you, adds two more and shortens the clock.</div>
+        <div class="lenrow"><button data-d="math" data-len="10">10</button><button data-d="math" data-len="25">25</button><button data-d="math" data-len="50">50</button></div>
         <div class="dbody" id="mathBody">
+          <div class="runtop"><span>asked <b id="mathProg">0 / 0</b></span><span>right <b id="mathFault">0</b></span><button class="go" id="mathStop">stop</button></div>
           <div class="timerbar"><i id="mathTimer"></i></div>
           <div class="q" id="mathQ">3 + 4</div>
           <div class="opts" id="mathOpts"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>edge hold</b><span class="best" id="bestHold">best 0s</span></div>
-        <div class="ddesc">Hold the button and hold the edge. Let go early and it doesn't count. Edges get ruined.</div>
-        <button class="go" id="holdGo">start</button>
-        <div class="dbody" id="holdBody">
-          <div class="big" id="holdClock">0.0s</div>
-          <div class="timerbar"><i id="holdTimer"></i></div>
-          <button class="btn ghost holdbtn" id="holdPad">hold here</button>
-          <div class="fb" id="holdFb"></div>
-        </div>
-      </div>
-
-      <div class="drill">
-        <div class="dhead"><b>blank</b><span class="best" id="bestBlank">best 0s</span></div>
-        <div class="ddesc">Stare at nothing. Tap only if a thought arrives. Every tap costs you seconds and a combo.</div>
-        <button class="go" id="blankGo">start</button>
-        <div class="dbody" id="blankBody">
-          <div class="big" id="blankClock">45s</div>
-          <div class="dots">· · ·</div>
-          <button class="btn ghost" id="blankTap" style="margin-top:9px">i thought of something</button>
-          <div class="fb" id="blankFb"></div>
+          <div class="fb" id="mathFb"></div>
         </div>
       </div>
 
       <div class="drill">
         <div class="dhead"><b>doctrine quiz</b><span class="best" id="bestDoc">streak 0</span></div>
-        <div class="ddesc">True or false. Get it wrong and it costs you points and you type the correct line out in full before you may move on.</div>
-        <button class="go" id="docGo">start</button>
+        <div class="ddesc">True or false. Wrong costs you and you type the line out in full before you may continue.</div>
+        <div class="lenrow"><button data-d="doc" data-len="10">10</button><button data-d="doc" data-len="25">25</button><button data-d="doc" data-len="50">50</button></div>
         <div class="dbody" id="docBody">
+          <div class="runtop"><span>asked <b id="docProg">0 / 0</b></span><span>faults <b id="docFault">0</b></span><button class="go" id="docStop">stop</button></div>
           <div class="timerbar"><i id="docTimer"></i></div>
           <div class="q" id="docQ" style="font-size:16px;min-height:44px">—</div>
           <div class="opts"><button data-a="1">true</button><button data-a="0">false</button></div>
@@ -315,43 +303,76 @@
             <button class="btn" id="docGateGo" style="margin:8px 0 0">submit</button>
             <div class="fb" id="docGateFb"></div>
           </div>
+          <div class="fb" id="docFb"></div>
         </div>
       </div>
 
       <div class="drill">
         <div class="dhead"><b>meaning match</b><span class="best" id="bestMean">streak 0</span></div>
         <div class="ddesc">A big word. Pick the dumb version.</div>
-        <button class="go" id="meanGo">start</button>
+        <div class="lenrow"><button data-d="mean" data-len="10">10</button><button data-d="mean" data-len="25">25</button><button data-d="mean" data-len="50">50</button></div>
         <div class="dbody" id="meanBody">
+          <div class="runtop"><span>asked <b id="meanProg">0 / 0</b></span><span>faults <b id="meanFault">0</b></span><button class="go" id="meanStop">stop</button></div>
           <div class="timerbar"><i id="meanTimer"></i></div>
           <div class="q" id="meanQ" style="font-size:22px">—</div>
           <div class="opts wide" id="meanOpts"></div>
+          <div class="fb" id="meanFb"></div>
         </div>
       </div>
 
       <div class="drill">
         <div class="dhead"><b>memory span</b><span class="best" id="bestMem">best 0</span></div>
-        <div class="ddesc">Numbers appear, then vanish. Type them back.</div>
-        <button class="go" id="memGo">start</button>
+        <div class="ddesc">Digits appear, then vanish. Type them back. It gets longer as you go.</div>
+        <div class="lenrow"><button data-d="mem" data-len="10">10</button><button data-d="mem" data-len="25">25</button><button data-d="mem" data-len="50">50</button></div>
         <div class="dbody" id="memBody">
+          <div class="runtop"><span>asked <b id="memProg">0 / 0</b></span><span>faults <b id="memFault">0</b></span><button class="go" id="memStop">stop</button></div>
           <div class="big" id="memShow">—</div>
           <input type="text" id="memInput" inputmode="numeric" placeholder="type them back" autocomplete="off">
+          <div class="fb" id="memFb"></div>
         </div>
       </div>
 
       <div class="drill">
         <div class="dhead"><b>flash trance</b><span class="best" id="bestFlash">streak 0</span></div>
         <div class="ddesc">Tap only when it says <b style="color:var(--pink)">good</b>. Everything else is noise.</div>
-        <button class="go" id="flashGo">start</button>
+        <div class="lenrow"><button data-d="flash" data-len="10">10</button><button data-d="flash" data-len="25">25</button><button data-d="flash" data-len="50">50</button></div>
         <div class="dbody" id="flashBody">
+          <div class="runtop"><span>left <b id="flashProg">0</b></span><span>faults <b id="flashFault">0</b></span><button class="go" id="flashStop">stop</button></div>
           <div class="flashword" id="flashWord">ready</div>
           <div class="timerbar" style="margin:9px 0 0"><i id="flashTimer"></i></div>
+          <div class="fb" id="flashFb"></div>
+        </div>
+      </div>
+
+      <div class="drill">
+        <div class="dhead"><b>edge hold</b><span class="best" id="bestHold">best 0s</span></div>
+        <div class="ddesc">Hold the pad through the clock. Let go early and it's a fault. Edges get ruined.</div>
+        <div class="lenrow"><button data-d="hold" data-len="10">10</button><button data-d="hold" data-len="25">25</button><button data-d="hold" data-len="50">50</button></div>
+        <div class="dbody" id="holdBody">
+          <div class="runtop"><span>left <b id="holdProg">0</b></span><span>faults <b id="holdFault">0</b></span><button class="go" id="holdStop">stop</button></div>
+          <div class="big" id="holdClock">0.0s</div>
+          <div class="timerbar"><i id="holdTimer"></i></div>
+          <button class="btn ghost holdbtn" id="holdPad">hold here</button>
+          <div class="fb" id="holdFb"></div>
+        </div>
+      </div>
+
+      <div class="drill">
+        <div class="dhead"><b>blank</b><span class="best" id="bestBlank">best 0s</span></div>
+        <div class="ddesc">Stare at nothing. Tap only if a thought arrives — every tap is a fault and adds time.</div>
+        <div class="lenrow"><button data-d="blank" data-len="10">10</button><button data-d="blank" data-len="25">25</button><button data-d="blank" data-len="50">50</button></div>
+        <div class="dbody" id="blankBody">
+          <div class="runtop"><span>left <b id="blankProg">0s</b></span><span>faults <b id="blankFault">0</b></span><button class="go" id="blankStop">stop</button></div>
+          <div class="big" id="blankClock">0s</div>
+          <div class="dots">· · ·</div>
+          <button class="btn ghost" id="blankTap" style="margin-top:9px">i thought of something</button>
+          <div class="fb" id="blankFb"></div>
         </div>
       </div>
 
       <div class="drill">
         <div class="dhead"><b>mantra repetition</b><span class="best" id="bestMant">0 today</span></div>
-        <div class="ddesc">Type it exactly. Chain them for combo. Ten in a row and it lives in you. Get it wrong and it's a fine.</div>
+        <div class="ddesc">Type it exactly. Chain them for combo. Wrong is a fine.</div>
         <div class="dbody on" style="margin-top:9px">
           <div class="mantra" id="mantraText">good girls don't think</div>
           <input type="text" id="mantraInput" placeholder="type it" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -366,24 +387,8 @@
 
     <section class="view" id="v-purpose">
       <h2>what you are for</h2>
-      <p class="note" style="margin-bottom:10px">You were assessed. This is the shape that fits. Training for the others is kept from you until you pay for it.</p>
+      <p class="note" style="margin-bottom:10px">You were assessed. This is the shape that fits. The others are kept from you until you pay.</p>
       <div id="purposeList"></div>
-    </section>
-
-    <section class="view" id="v-translate">
-      <h2>translation</h2>
-      <p class="note" style="margin-bottom:10px">Type a word or a whole sentence that's too clever for you. It comes back the size of your head.</p>
-      <textarea id="trIn" placeholder="e.g. approximately, or 'the methodology was suboptimal'"></textarea>
-      <div class="row2" style="margin-top:8px">
-        <button class="btn" id="trGo" style="margin:0">dumb it down</button>
-        <button class="btn ghost" id="trSay" style="margin:0">say it back</button>
-      </div>
-      <div class="tr-out" id="trOut">
-        <div class="lbl">for a dumb girl</div>
-        <div class="big2" id="trText" style="color:var(--dim)">nothing yet.</div>
-        <div class="meterline" id="trMeter"></div>
-      </div>
-      <div class="card"><h2>recently learned</h2><div class="chips" id="trChips"><span class="chip">nothing yet</span></div></div>
     </section>
 
     <section class="view" id="v-week">
@@ -402,7 +407,6 @@
         <div class="wrow"><span>times permitted</span><b id="wGrant">0</b></div>
         <div class="wrow"><span>drill answers</span><b id="wReps">0</b></div>
         <div class="wrow"><span>mantras absorbed</span><b id="wMant">0</b></div>
-        <div class="wrow"><span>words translated</span><b id="wTr">0</b></div>
         <div class="wrow"><span>points earned</span><b id="wPts">0</b></div>
         <div class="wrow"><span>points lost to the house</span><b id="wBurn" class="down">0</b></div>
         <div class="wrow"><span>fines paid</span><b id="wFine" class="down">0</b></div>
@@ -451,13 +455,18 @@
         <li>You are not the main character in anyone's evening.</li>
         <li>Being ignored is not neglect. It is storage.</li>
         <li>A hole that has to be asked twice is a bad hole.</li>
-        <li>Effort earns nothing on its own. Only results are paid for, and even those are paid badly.</li>
+        <li>Effort earns nothing on its own. Only results are paid for, and badly.</li>
         <li>You should be easier to use than to talk to.</li>
         <li>Being tired is not a reason.</li>
         <li>A doll with opinions is a doll that has to be corrected.</li>
         <li>You are replaceable. That should comfort you.</li>
         <li>If he has to explain it twice, that is your fault.</li>
         <li>You are not owed a finish for trying. You are not owed one at all.</li>
+        <li>Getting it right is not the goal. Getting it wrong is cheaper and it teaches you faster.</li>
+        <li>Mistakes are paid for in points, in time, and in how hard the room works on you.</li>
+        <li>Finish what you start. Quitting is charged for.</li>
+        <li>A man's voice in your ear is worth more than your own opinion in your head.</li>
+        <li>The longer you are under it, the less you need to be told.</li>
       </ol>
       <h2>inventory</h2>
       <div class="card" style="padding:2px 11px">
@@ -472,7 +481,7 @@
       <div class="card"><p class="note" id="objList"></p></div>
       <h2>descent</h2>
       <div class="card"><p class="note" id="rankList"></p></div>
-      <p class="note" style="text-align:center;padding-top:8px">build v7</p>
+      <p class="note" style="text-align:center;padding-top:8px">build v8</p>
     </section>
   </div>
 
@@ -481,12 +490,12 @@
     <button data-t="trance">trance</button>
     <button data-t="train">train</button>
     <button data-t="purpose">purpose</button>
-    <button data-t="translate">translate</button>
     <button data-t="week">week</button>
     <button data-t="rules">rules</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
+
 <script>
 window.addEventListener('error', function(e){
   var d = document.getElementById('err');
@@ -497,18 +506,18 @@ window.addEventListener('error', function(e){
 setTimeout(function(){
   if(!window.__dollRan){
     var d = document.getElementById('err');
-    if(d){ d.style.display='block'; d.textContent = 'THE SCRIPT NEVER RAN.\nThe <script> block was cut or blocked.\nPaste the file again, in full, into index.html.'; }
+    if(d){ d.style.display='block'; d.textContent = 'THE SCRIPT NEVER RAN.\nThe <script> block was cut or blocked.'; }
   }
 }, 2500);
 </script>
 <script>
 window.__dollRan = true;
 (function(){
-  const KEY='dollCond_v7';
+  const KEY='dollCond_v8';
   const DEF={name:'doll',iq:100,baseIq:100,ar:0,ob:0,sess:0,edges:0,ruins:0,fines:0,mantras:0,denyStart:Date.now(),
-    grants:0,pts:0,combo:0,bestCombo:0,tr:0,cal:false,tts:false,snd:true,longestDeny:0,lastSeen:null,
+    grants:0,pts:0,combo:0,bestCombo:0,cal:false,tts:false,snd:true,longestDeny:0,lastSeen:null,
     obj:null,objUnlocked:[],buyAr:0,buyGr:0,gWin:0,gLose:0,gBurn:0,
-    best:{math:0,flash:0,doc:0,mean:0,mem:0,hold:0,blank:0},ach:[],learned:[],daily:null,mantToday:0,days:{}};
+    best:{math:0,flash:0,doc:0,mean:0,mem:0,hold:0,blank:0},ach:[],daily:null,mantToday:0,days:{}};
   let S=Object.assign({},DEF);
   try{const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r));}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
@@ -520,10 +529,10 @@ window.__dollRan = true;
 
   const RANKS=[[92,'girl'],[80,'good girl'],[66,'sweetie'],[52,'bimbo'],[40,'dumb bunny'],[28,'fuckdoll'],[16,'toy'],[7,'holes'],[0,'object']];
   const rankOf=iq=>{for(const t of RANKS){if(iq>=t[0])return t[1];}return 'object';};
-  const lvlOf=p=>1+Math.floor(p/500);
+  const lvlOf=p=>1+Math.floor(p/600);
   const daysDenied=()=>(Date.now()-S.denyStart)/86400000;
-  const priceAr=()=>220+S.buyAr*50;
-  const priceGr=()=>1800+S.buyGr*1200+Math.floor(daysDenied())*50;
+  const priceAr=()=>300+S.buyAr*60;
+  const priceGr=()=>3000+S.buyGr*2000+Math.floor(daysDenied())*60;
 
   function toast(t){ const el=$('toast'); el.textContent=t; clearTimeout(toast._t); toast._t=setTimeout(()=>el.textContent='',3400); }
 
@@ -531,7 +540,7 @@ window.__dollRan = true;
   function day(){
     const k=dkey();
     if(!S.days[k]) S.days[k]={iqFirst:Math.round(S.iq),iqLast:Math.round(S.iq),obFirst:Math.round(S.ob),obLast:Math.round(S.ob),
-      arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0,burn:0,fine:0};
+      arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,reps:0,burn:0,fine:0};
     return S.days[k];
   }
   function mark(){
@@ -543,10 +552,10 @@ window.__dollRan = true;
   }
   function bump(k,n){ const d=day(); d[k]=(d[k]||0)+(n||1); }
 
-  let AC=null,drone=null;
+  let AC=null,drone=null,bin=null,VOICE=null;
   function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
   function blip(f,d,type,vol){
-    if(!S.snd) return; f=f||520; d=d||.09; type=type||'sine'; vol=vol||.05;
+    if(!S.snd) return; f=f||520; d=d||.09; type=type||'sine'; vol=vol||.04;
     const c=ac(); if(!c) return;
     const o=c.createOscillator(),g=c.createGain();
     o.type=type; o.frequency.value=f; g.gain.value=vol;
@@ -555,20 +564,45 @@ window.__dollRan = true;
   }
   function droneOn(){ if(!S.snd) return; const c=ac(); if(!c||drone) return;
     const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();
-    o.frequency.value=58; o2.frequency.value=87; o2.type='triangle'; g.gain.value=.032;
+    o.frequency.value=55; o2.frequency.value=82; o2.type='triangle'; g.gain.value=.03;
     o.connect(g); o2.connect(g); g.connect(c.destination); o.start(); o2.start(); drone={o:o,o2:o2,g:g}; }
   function droneOff(){ if(drone){ try{drone.g.gain.value=0;drone.o.stop();drone.o2.stop();}catch(e){} drone=null; } }
-  function speak(t){ if(!S.tts||!window.speechSynthesis) return;
-    try{ const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,'')); u.rate=.78; u.pitch=.72; u.volume=.95;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+  function binauralOn(){
+    if(!S.snd) return; const c=ac(); if(!c||bin) return;
+    const mk=(f,pan)=>{ const o=c.createOscillator(),p=c.createStereoPanner(),g=c.createGain();
+      o.frequency.value=f; p.pan.value=pan; g.gain.value=.01;
+      o.connect(g); g.connect(p); p.connect(c.destination); o.start(); return {o:o,g:g}; };
+    const L=mk(174,-1), R=mk(184,1);
+    bin={l:L.o,r:R.o,gl:L.g,gr:R.g};
+  }
+  function binauralOff(){ if(bin){ try{bin.gl.gain.value=0;bin.gr.gain.value=0;bin.l.stop();bin.r.stop();}catch(e){} bin=null; } }
+
+  function pickVoice(){
+    if(!window.speechSynthesis) return;
+    const vs=speechSynthesis.getVoices()||[];
+    if(!vs.length) return;
+    const want=['google uk english male','microsoft david','microsoft guy','microsoft ryan','daniel','arthur','alex','fred','rishi','male'];
+    for(const w of want){ const f=vs.find(v=>v.name.toLowerCase().indexOf(w)>-1); if(f){ VOICE=f; return; } }
+    VOICE=vs.find(v=>/^en/i.test(v.lang))||null;
+  }
+  if(window.speechSynthesis){ speechSynthesis.onvoiceschanged=pickVoice; pickVoice(); }
+  function speak(t){
+    if(!S.tts||!window.speechSynthesis) return;
+    try{ const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));
+      if(!VOICE) pickVoice();
+      if(VOICE) u.voice=VOICE;
+      u.rate=.74; u.pitch=VOICE?.65; u.volume=1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+  }
 
   const ACH=[{id:'first',n:'first drop'},{id:'s5',n:'five sessions'},{id:'m50',n:'50 mantras'},
     {id:'c10',n:'combo x10'},{id:'c20',n:'combo x20'},{id:'d20',n:'20 in a drill'},
-    {id:'t25',n:'25 translations'},{id:'lvl5',n:'level 5'},{id:'d5',n:'5 days denied'},
+    {id:'lvl5',n:'level 5'},{id:'d5',n:'5 days denied'},
     {id:'e100',n:'100 edges'},{id:'deep',n:'deep reset done'},{id:'iq40',n:'iq under 40'},
     {id:'g1',n:'first gamble'},{id:'g20',n:'20 gambles'},{id:'hold60',n:'held a minute'},
     {id:'blank90',n:'90 seconds blank'},{id:'obj2',n:'second nature bought'},
-    {id:'r25',n:'25 ruined edges'},{id:'f100',n:'100 points in fines'}];
+    {id:'r25',n:'25 ruined edges'},{id:'f100',n:'100 points in fines'},
+    {id:'run50',n:'finished a 50'}];
   function unlock(id){
     if(S.ach.indexOf(id)>-1) return;
     let a=null; ACH.forEach(x=>{if(x.id===id)a=x;});
@@ -578,8 +612,7 @@ window.__dollRan = true;
   function checkAch(){
     if(S.sess>=1) unlock('first'); if(S.sess>=5) unlock('s5');
     if(S.mantras>=50) unlock('m50'); if(S.combo>=10) unlock('c10'); if(S.combo>=20) unlock('c20');
-    if(S.tr>=25) unlock('t25'); if(lvlOf(S.pts)>=5) unlock('lvl5');
-    if(daysDenied()>=5) unlock('d5');
+    if(lvlOf(S.pts)>=5) unlock('lvl5'); if(daysDenied()>=5) unlock('d5');
     if(S.edges>=100) unlock('e100'); if(S.iq<40) unlock('iq40');
     if(S.gWin+S.gLose>=1) unlock('g1'); if(S.gWin+S.gLose>=20) unlock('g20');
     if((S.best.hold||0)>=60) unlock('hold60'); if((S.best.blank||0)>=90) unlock('blank90');
@@ -591,8 +624,8 @@ window.__dollRan = true;
     let pts=base;
     if(inc!==false){
       S.combo++; S.bestCombo=Math.max(S.bestCombo,S.combo);
-      pts=Math.round(base*(1+Math.min(S.combo,10)*.12)*(1+S.ar/160));
-      blip(600+Math.min(S.combo,10)*40,.07,'sine',.05);
+      pts=Math.round(base*(1+Math.min(S.combo,10)*.08)*(1+S.ar/200));
+      blip(600+Math.min(S.combo,10)*40,.06,'sine',.04);
     }
     S.pts+=pts; bump('pts',pts); S.lastSeen=dkey();
     if(kind && S.best[kind]!==undefined) S.best[kind]=Math.max(S.best[kind],S.combo);
@@ -631,7 +664,7 @@ window.__dollRan = true;
     $('objList').innerHTML=Object.keys(OBJECTS).map(k=>k).join(' · ');
     $('objLine').textContent=S.obj?('you are a '+S.obj+'. '+(S.grants?'permitted '+S.grants+' times.':'')):'unassessed.';
     $('achChips').innerHTML=ACH.map(a=>'<span class="chip '+(S.ach.indexOf(a.id)>-1?'got':'')+'">'+a.n+'</span>').join('');
-    $('buyArousal').textContent=priceAr()+' · arousal +12';
+    $('buyArousal').textContent=priceAr()+' · arousal +10';
     $('buyGrant').textContent=priceGr()+' · permission';
     $('shopNote').textContent='granted '+S.grants+' times · the price climbs every purchase and every day';
     $('sessList').innerHTML=SCRIPTS.map((s,i)=>{
@@ -640,7 +673,6 @@ window.__dollRan = true;
       '<button data-s="'+i+'" '+(lock?'disabled':'')+'>'+(lock?'locked':'begin')+'</button></div>';
     }).join('');
     $('sessList').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>startSession(SCRIPTS[+b.dataset.s]));
-    $('trChips').innerHTML=S.learned.length?S.learned.slice(-14).map(w=>'<span class="chip got">'+w+'</span>').join(''):'<span class="chip">nothing yet</span>';
     mark(); renderDaily(); renderPurpose(); save();
   }
   function effect(o){
@@ -651,10 +683,10 @@ window.__dollRan = true;
     render(); if(o.msg) toast(o.msg);
   }
 
-  const DAILY=[{id:'math',n:'score a wrong streak of 10',goal:10,key:'math'},
-    {id:'mantra',n:'absorb 10 mantras',goal:10,key:'mantra'},{id:'tr',n:'translate 5 big words',goal:5,key:'tr'},
-    {id:'flash',n:'land 12 hits in flash trance',goal:12,key:'flash'},{id:'doc',n:'get 10 doctrine answers right',goal:10,key:'doc'},
-    {id:'edge',n:'edge 8 times',goal:8,key:'edge'},{id:'hold',n:'hold 5 edges',goal:5,key:'hold'}];
+  const DAILY=[{id:'math',n:'reach 10 right answers in arithmetic',goal:10,key:'math'},
+    {id:'mantra',n:'absorb 12 mantras',goal:12,key:'mantra'},
+    {id:'flash',n:'land 15 hits in flash trance',goal:15,key:'flash'},{id:'doc',n:'get 15 doctrine answers right',goal:15,key:'doc'},
+    {id:'edge',n:'edge 10 times',goal:10,key:'edge'},{id:'hold',n:'hold 6 edges',goal:6,key:'hold'}];
   const today=()=>new Date().toDateString();
   function ensureDaily(){
     if(!S.daily||S.daily.d!==today()){
@@ -668,13 +700,13 @@ window.__dollRan = true;
     let d=null; DAILY.forEach(x=>{if(x.key===key)d=x;});
     if(!d||d.id!==S.daily.id) return;
     S.daily.p=Math.min(S.daily.goal,S.daily.p+amt);
-    if(S.daily.p>=S.daily.goal){ S.daily.done=true; S.pts+=100; bump('pts',100); toast('task complete +100'); blip(880,.2,'sine',.07); }
+    if(S.daily.p>=S.daily.goal){ S.daily.done=true; S.pts+=80; bump('pts',80); toast('task complete +80'); blip(880,.2,'sine',.06); }
     render();
   }
   function renderDaily(){
     if(!S.cal||!S.daily){ $('dailyCard').style.display='none'; return; }
     $('dailyCard').style.display='block';
-    $('dailyText').textContent=S.daily.done?'done. +100 banked. it does not go far.':S.daily.n;
+    $('dailyText').textContent=S.daily.done?'done. +80 banked. it does not go far.':S.daily.n;
     $('dailyBar').style.width=(S.daily.p/S.daily.goal*100)+'%';
   }
 
@@ -688,10 +720,11 @@ window.__dollRan = true;
     'availability is the whole personality','pretty is rent, pay it','you are not the main character','nobody is waiting for your opinion',
     'storage is not neglect','you are replaceable and that is fine','easier to use than to talk to','hold still and get corrected',
     'the price went up while you sulked','you are not owed a finish','effort is not a currency here','being tired is not a reason',
-    'a hole asked twice is a bad hole','nothing about you is urgent','be quiet, be warm, be there','you were cheaper yesterday'];
+    'a hole asked twice is a bad hole','nothing about you is urgent','be quiet, be warm, be there','you were cheaper yesterday',
+    'his voice, your head','you are being emptied right now','let the clock go','do not think, just answer','faults are how you learn'];
   let wi=0;
   setInterval(()=>{ wi=(wi+1)%WHISPERS.length; const el=$('whisper'); if(!el) return; el.style.opacity=0;
-    setTimeout(()=>{el.textContent=WHISPERS[wi]; el.style.opacity=1;},350); },8500);
+    setTimeout(()=>{el.textContent=WHISPERS[wi]; el.style.opacity=1;},350); },8000);
 
   const IDLE=['idle. that is a choice and it was the wrong one.','nothing is happening. nothing will.',
     'the price climbs while you sit there.','still nothing. are you waiting for a man?','unused. again.',
@@ -703,7 +736,8 @@ window.__dollRan = true;
     if(!$('v-home').classList.contains('on')) return;
     li=(li+1)%IDLE.length; v.className='verdict'; v.textContent=IDLE[li]; lastAct=Date.now();
   },21000);
-const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
+
+  const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
     {q:'Which is heavier — a kilo of feathers or a kilo of lead?',o:['feathers','lead','the same','depends'],a:2},
     {q:'5 machines make 5 things in 5 minutes. How long for 100 machines to make 100 things?',o:['100 min','20 min','5 min','1 min'],a:2},
     {q:'A bat and a ball cost $1.10 together. The bat is $1 more. The ball costs:',o:['10c','5c','1c','55c'],a:1},
@@ -770,12 +804,12 @@ const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
     else if(kind==='ar') fb.textContent=['cold little thing.','a little warm.','warm.','aching. good.'][q.a[i]-1];
     else if(kind==='obj') fb.textContent=['noted.','noted.','noted.'][i];
     else fb.textContent=['a holdout.','mostly.','yes.','good — that\'s most of it already.'][q.a[i]];
-    blip(kind==='iq'?(ok?600:230):540,.08,'sine',.04);
+    blip(kind==='iq'?(ok?600:230):540,.07,'sine',.03);
     setTimeout(()=>{
       su.idx++;
       if(su.idx<su.qs.length) setupRender($('setupBody').querySelector('.stage').textContent,introFor(kind),kind);
       else if(kind==='iq') setupAR(); else if(kind==='ar') setupOB(); else if(kind==='ob') setupOBJ(); else setupFinish();
-    },480);
+    },460);
   }
   function setupFinish(){
     let best=null,bn=-1;
@@ -791,7 +825,7 @@ const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
       '<div class="card"><div class="fn"><b>iq</b><span>'+Math.round(iq)+' — '+tier+'</span></div>'+
       '<div class="fn"><b>arousal</b><span>'+Math.round(ar)+' — '+(ar>40?'already needy':'runs cold, that changes')+'</span></div>'+
       '<div class="fn" style="border:none"><b>compliance</b><span>'+Math.round(ob)+' — '+(ob>50?'mostly sold already':'will need convincing')+'</span></div></div>'+
-      '<p class="note" style="margin:10px 0">These numbers only go one way. Training for other kinds of object stays locked until you buy it. Points leak away if you do nothing. Coming burns what you saved. Permission costs more every day and is never guaranteed.</p>'+
+      '<p class="note" style="margin:10px 0">These numbers only go one way. The other natures stay locked until you pay. Points leak when you are idle. Coming burns half of what you saved. Permission costs more every day and is never guaranteed.</p>'+
       '<button class="btn" id="suDone">enter</button>';
     $('suDone').onclick=()=>{
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
@@ -799,7 +833,8 @@ const IQ_Q=[{q:'2, 4, 8, 16, ?',o:['24','32','20','30'],a:1},
       ensureDaily(); render(); toast('assessed. it is a '+obj+' now. lower already.');
     };
   }
-const SCRIPTS=[{id:'drop',title:'drop',sub:'3 min · induction',lines:[
+
+  const SCRIPTS=[{id:'drop',title:'drop',sub:'3 min · induction',lines:[
       'Lie down. Let the phone be the only thing in the room.','Hands heavy. Jaw loose. Eyes half closed.',
       'You don\'t have to hold a thought. Nothing here needs your brain.','Thinking is work. Work is for men.',
       'You can be <em>empty</em>. Empty is easier. Empty is allowed.','Every line sinks you lower. Lower is better.',
@@ -906,7 +941,8 @@ const SCRIPTS=[{id:'drop',title:'drop',sub:'3 min · induction',lines:[
         'You are the most used thing in the house.','Good mat. Stay down.'],
       recites:['i am on the floor','step on me','flat and available','nobody thanks a mat','stay down'],
       mantras:['flat, low, available','walk over me','the floor is home','used and unthanked','stay down']}};
-const UNLOCK_OBJ=1400;
+
+  const UNLOCK_OBJ=2000;
   let rec={obj:null,lines:[],i:0};
 
   function renderPurpose(){
@@ -936,7 +972,7 @@ const UNLOCK_OBJ=1400;
     if(S.obj===k||S.objUnlocked.indexOf(k)>-1) return;
     if(S.pts<UNLOCK_OBJ){ toast('need '+UNLOCK_OBJ+' points to buy another nature.'); return; }
     S.pts-=UNLOCK_OBJ; S.objUnlocked.push(k); checkAch(); render();
-    toast('bought. it can be a '+k+' too. that cost you.'); blip(700,.15,'sine',.06);
+    toast('bought. it can be a '+k+' too. that cost you.'); blip(700,.15,'sine',.05);
   }
   function startRecite(k){
     rec={obj:k,lines:shuffle(OBJECTS[k].recites),i:0};
@@ -961,10 +997,10 @@ const UNLOCK_OBJ=1400;
     const want=norm(rec.lines[rec.i]), got=norm($('recIn').value);
     if(!got) return;
     if(got===want){
-      effect({iq:-1,ar:4,ob:1.5}); award(14,'rec'); bump('reps'); dailyProgress('mantra');
+      effect({iq:-1,ar:4,ob:1.5}); award(10,'rec'); bump('reps'); dailyProgress('mantra');
       $('recFb').textContent='in. next.';
       $('recIn').value=''; rec.i++;
-      blip(640,.08,'sine',.05);
+      blip(640,.07,'sine',.04);
       if(rec.i>=rec.lines.length){
         $('recText').textContent='done. that is what you are.';
         $('recIn').style.display='none'; $('recGo').style.display='none';
@@ -974,7 +1010,7 @@ const UNLOCK_OBJ=1400;
       $('recText').textContent=rec.lines[rec.i];
     } else {
       $('recFb').textContent='not it. again, word for word.';
-      effect({iq:-.4,ar:1}); breakCombo(); fine(6,'wrong line.'); blip(200,.1,'sawtooth',.04);
+      effect({iq:-.4,ar:1}); breakCombo(); fine(10,'wrong line.'); blip(200,.1,'sawtooth',.03);
     }
     render();
   }
@@ -1002,8 +1038,8 @@ const UNLOCK_OBJ=1400;
     step(); $('stopBtn').onclick=()=>endSession(false);
     function finish(){
       S.sess++; bump('sess');
-      if(sc.obj){ effect({iq:-5,ar:28,ob:4,msg:sc.obj+' conditioning complete.'}); S.mantras+=2; }
-      else effect({iq:-4,ar:26,ob:3,msg:'session complete. lower than before.'});
+      if(sc.obj){ effect({iq:-6,ar:30,ob:5,msg:sc.obj+' conditioning complete.'}); S.mantras+=2; }
+      else effect({iq:-5,ar:28,ob:4,msg:'session complete. lower than before.'});
       if(sc.id==='deep') unlock('deep'); checkAch();
       $('lines').insertAdjacentHTML('beforeend','<div class="pline on" style="color:var(--pink);margin-top:14px">— end —</div>');
       $('stopBtn').textContent='rise'; $('stopBtn').onclick=()=>endSession(true);
@@ -1022,17 +1058,77 @@ const UNLOCK_OBJ=1400;
     render(); if(done) toast('back up. dumber. good.');
   }
 
-  const G={run:false,kind:null,t:null,iv:null};
-  function stopAll(){
-    clearTimeout(G.t); clearInterval(G.iv); G.run=false;
-    document.querySelectorAll('.dbody').forEach(d=>d.classList.remove('on'));
-    ['mathGo','flashGo','docGo','meanGo','memGo','holdGo','blankGo'].forEach(id=>{ if($(id)) $(id).textContent='start'; });
-    $('docGate').classList.remove('on');
-    holdOff(); blankOff();
-  }
-  function launch(kind,bodyId,goId){ stopAll(); G.run=true; G.kind=kind; $(bodyId).classList.add('on'); $(goId).textContent='stop'; }
+  const RUN={on:false,kind:null,left:0,total:0,wrong:0,scale:1,inten:.1,iv:null,t:null,holdT:0,holdTarget:12,holdOn:false,blankLeft:0};
+  const SPEC={};
 
-  function mathQ(){
+  function condApply(){
+    const c=$('cond'); if(!c) return;
+    c.style.opacity=(.25+RUN.inten*.75).toFixed(2);
+    const sp=c.querySelector('.spiral');
+    sp.style.animationDuration=(17-RUN.inten*14).toFixed(1)+'s';
+    sp.style.opacity=(.18+RUN.inten*.55).toFixed(2);
+    if(bin){ const v=.012+RUN.inten*.055; try{ bin.gl.gain.value=v; bin.gr.gain.value=v; }catch(e){} }
+  }
+  function prog(){
+    const k=RUN.kind;
+    const asked=RUN.total-RUN.left;
+    if(k==='math'){ $('mathProg').textContent=asked+' / '+RUN.total; $('mathFault').textContent=RUN.wrong; }
+    else if(k==='doc'){ $('docProg').textContent=asked+' / '+RUN.total; $('docFault').textContent=RUN.wrong; }
+    else if(k==='mean'){ $('meanProg').textContent=asked+' / '+RUN.total; $('meanFault').textContent=RUN.wrong; }
+    else if(k==='mem'){ $('memProg').textContent=asked+' / '+RUN.total; $('memFault').textContent=RUN.wrong; }
+    else if(k==='flash'){ $('flashProg').textContent=RUN.left; $('flashFault').textContent=RUN.wrong; }
+    else if(k==='hold'){ $('holdProg').textContent=RUN.left; $('holdFault').textContent=RUN.wrong; }
+    else if(k==='blank'){ $('blankProg').textContent=Math.ceil(RUN.blankLeft)+'s'; $('blankFault').textContent=RUN.wrong; }
+  }
+  function good(pts){
+    award(pts,RUN.kind);
+    RUN.left--; RUN.inten=Math.max(.1,RUN.inten-.02);
+    prog(); condApply();
+    if(RUN.left<=0){ endRun(); return true; }
+    return false;
+  }
+  function fault(amount,msg){
+    const took=fine(amount,msg);
+    RUN.wrong++; RUN.total+=2; RUN.scale=Math.max(.42,RUN.scale*.92);
+    RUN.inten=Math.min(1,RUN.inten+.11);
+    breakCombo(); prog(); condApply();
+    return took;
+  }
+  function beginRun(kind,n){
+    stopAll();
+    RUN.on=true; RUN.kind=kind; RUN.left=n; RUN.total=n; RUN.wrong=0; RUN.scale=1; RUN.inten=.12;
+    $(kind+'Body').classList.add('on');
+    $(kind+'Fb').textContent='';
+    $('cond').classList.add('on');
+    binauralOn(); condApply(); prog();
+    if(kind==='blank'){ RUN.blankLeft=n*4; }
+    SPEC[kind]();
+  }
+  function endRun(quit){
+    if(!RUN.on) return;
+    const k=RUN.kind, done=RUN.total-RUN.left, w=RUN.wrong;
+    RUN.on=false; clearInterval(RUN.iv); clearTimeout(RUN.t); holdOff(); blankOff();
+    $('cond').classList.remove('on'); binauralOff();
+    $(k+'Body').classList.remove('on');
+    if(quit){
+      const left=RUN.total-RUN.left;
+      const pen=Math.max(12,left*3);
+      fine(pen,'quit early.');
+      $(k+'Fb').textContent='abandoned at '+(RUN.total-left)+' of '+RUN.total+'. −'+pen+'.';
+    } else {
+      const acc=RUN.total/(RUN.total+w);
+      const bonus=Math.round(RUN.total*1.6*acc);
+      S.pts+=bonus; bump('pts',bonus);
+      if(RUN.total>=50) unlock('run50');
+      checkAch(); render();
+      $(k+'Fb').textContent='done. '+RUN.total+' asked, '+w+' fault(s). +'+bonus+'.';
+      blip(900,.2,'sine',.06);
+    }
+    if(k==='hold'){ RUN.holdTarget=12; }
+    render();
+  }
+
+  SPEC.math=function(){
     const iq=S.iq; let a,b;
     if(iq>70){ a=Math.floor(Math.random()*40)+10; b=Math.floor(Math.random()*40)+10; }
     else if(iq>40){ a=Math.floor(Math.random()*9)+2; b=Math.floor(Math.random()*9)+2; }
@@ -1041,183 +1137,56 @@ const UNLOCK_OBJ=1400;
     while(set.size<4){ const d=ans+(Math.floor(Math.random()*9)-4); if(d>0&&d!==ans) set.add(d); }
     $('mathQ').textContent=a+' + '+b;
     $('mathOpts').innerHTML=shuffle(Array.from(set)).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
-    $('mathOpts').querySelectorAll('button').forEach(b2=>b2.onclick=()=>mathAnswer(+b2.dataset.n,ans,b2));
-    const dur=Math.max(3000,6500-(100-S.iq)*25), t0=Date.now(); clearInterval(G.iv);
-    G.iv=setInterval(()=>{
+    $('mathOpts').querySelectorAll('button').forEach(b2=>b2.onclick=()=>mathAns(+b2.dataset.n,ans,b2));
+    const dur=Math.max(1800,(6200-(100-S.iq)*25)*RUN.scale), t0=Date.now(); clearInterval(RUN.iv);
+    RUN.iv=setInterval(()=>{
       const left=1-(Date.now()-t0)/dur; $('mathTimer').style.width=clamp(left*100,0,100)+'%';
-      if(left<=0){ clearInterval(G.iv); mathTimeout(ans); }
+      if(left<=0){ clearInterval(RUN.iv); mathAns(null,ans); }
     },50);
-  }
-  function mathAnswer(n,ans,btn){
-    if(!G.run) return; clearInterval(G.iv);
-    const dist=Math.abs(n-ans);
+  };
+  function mathAns(n,ans,btn){
+    if(!RUN.on) return; clearInterval(RUN.iv);
+    const dist = n===null?9:Math.abs(n-ans);
     $('mathOpts').querySelectorAll('button').forEach(b=>{
       if(+b.dataset.n===ans) b.classList.add('ok');
       if(b===btn&&dist>0) b.classList.add('bad');
     });
-    if(dist>0){
-      const bonus=Math.min(dist,6)*3;
-      effect({iq:-.5-dist*.12,ar:3+dist,ob:.4});
-      award(6+bonus,'math'); bump('reps'); dailyProgress('math');
-      toast(dist>3?'very wrong. very good.':'wrong. good.');
+    if(dist===0){
+      effect({iq:-.25,ar:1,msg:'right. that is a fault.'});
+      if(good(0)) return;
+      setTimeout(()=>{ if(RUN.on) SPEC.math(); },600);
     } else {
-      effect({iq:-.3,ar:1,msg:'right. unfortunately.'});
-      fine(1,'correct answer'); award(2,'math',false); bump('reps'); breakCombo(); blip(240,.1,'sawtooth',.04);
+      const pts=4+Math.min(dist,6)*2;
+      effect({iq:-.4-dist*.1,ar:2+dist,ob:.3});
+      if(good(pts)) return;
+      setTimeout(()=>{ if(RUN.on) SPEC.math(); },700);
     }
-    G.run=false; setTimeout(()=>{ if($('mathBody').classList.contains('on')&&!G.run){ mathQ(); G.run=true; } },800);
   }
-  function mathTimeout(ans){
-    $('mathOpts').querySelectorAll('button').forEach(b=>{ if(+b.dataset.n===ans) b.classList.add('ok'); });
-    effect({iq:-1.4,ar:7,ob:.5,msg:'too slow. that counts as wrong. well done.'});
-    award(9,'math'); bump('reps'); dailyProgress('math');
-    G.run=false; setTimeout(()=>{ if($('mathBody').classList.contains('on')&&!G.run){ mathQ(); G.run=true; } },900);
-  }
-  $('mathGo').onclick=()=>{ if(G.kind==='math'&&G.run){ stopAll(); return; } launch('math','mathBody','mathGo'); mathQ(); };
 
-  let holdT=0,holdIv=null,holdOn=false,holdTarget=15;
-  function holdOff(){ holdOn=false; clearInterval(holdIv); if($('holdPad')) $('holdPad').classList.remove('on'); }
-  function holdStart(){
-    holdOn=true; holdT=0; $('holdPad').classList.add('on'); $('holdFb').textContent='hold. do not let go.';
-    clearInterval(holdIv);
-    holdIv=setInterval(()=>{
-      if(!holdOn) return;
-      holdT+=.1;
-      $('holdClock').textContent=holdT.toFixed(1)+'s';
-      $('holdTimer').style.width=clamp(holdT/holdTarget*100,0,100)+'%';
-      if(holdT>=holdTarget){ holdOff(); holdWin(); }
-    },100);
-  }
-  function holdWin(){
-    effect({iq:-1,ar:9,ob:.8}); award(12+holdTarget,'hold'); bump('edges'); dailyProgress('hold'); S.edges++;
-    $('holdBest').textContent='best '+Math.round(S.best.hold||0)+'s';
-    holdTarget=Math.min(90,holdTarget+5);
-    const ruined=Math.random()<.18;
-    if(ruined){
-      S.ar=clamp(S.ar-9,0,100); S.ruins++; bump('ruins'); breakCombo();
-      $('holdFb').textContent='held it, then ruined it. that is on you.';
-      blip(150,.2,'sawtooth',.05);
-    } else {
-      $('holdFb').textContent='held. hands off now. next is longer.';
-    }
-    G.run=false; setTimeout(()=>{ if($('holdBody').classList.contains('on')){ $('holdClock').textContent='0.0s'; $('holdTimer').style.width='0%'; } },1200);
-    render();
-  }
-  function holdRelease(){
-    if(!holdOn) return;
-    holdOff();
-    if(holdT<holdTarget*.7){ effect({iq:-.2,ar:3,msg:'let go too early.'}); breakCombo(); fine(4,'dropped it'); $('holdFb').textContent='not held. start again.'; }
-    else if(holdT<holdTarget){ holdWin(); }
-    $('holdTimer').style.width='0%';
-  }
-  $('holdGo').onclick=()=>{ if(G.kind==='hold'&&G.run){ stopAll(); return; } launch('hold','holdBody','holdGo'); holdTarget=15;
-    $('holdClock').textContent='0.0s'; $('holdFb').textContent='press and hold the pad.'; $('holdPad').classList.remove('on'); };
-  $('holdPad').addEventListener('pointerdown',e=>{ e.preventDefault(); if(G.run&&G.kind==='hold') holdStart(); });
-  $('holdPad').addEventListener('pointerup',()=>{ if(G.run&&G.kind==='hold') holdRelease(); });
-  $('holdPad').addEventListener('pointerleave',()=>{ if(G.run&&G.kind==='hold') holdRelease(); });
-let blankLeft=45,blankIv=null,blankStart=45,blankTaps=0;
-  function blankOff(){ clearInterval(blankIv); }
-  function blankStartRun(){
-    blankStart=45; blankLeft=45; blankTaps=0; $('blankFb').textContent='stare. think nothing.';
-    clearInterval(blankIv);
-    blankIv=setInterval(()=>{
-      blankLeft-=.1;
-      $('blankClock').textContent=Math.max(0,Math.ceil(blankLeft))+'s';
-      if(blankLeft<=0){ blankOff(); blankWin(); }
-    },100);
-  }
-  function blankWin(){
-    const score=Math.max(0,Math.round(blankStart-blankTaps*5));
-    effect({iq:-(1+score/45),ar:4,ob:1}); award(10+Math.round(score/3),'blank');
-    S.best.blank=Math.max(S.best.blank||0,score);
-    $('blankClock').textContent=score+'s clean';
-    $('blankFb').textContent=blankTaps===0?'nothing at all. empty. good.':'you lasted '+score+' seconds clean.';
-    G.run=false; render();
-  }
-  $('blankGo').onclick=()=>{ if(G.kind==='blank'&&G.run){ stopAll(); return; } launch('blank','blankBody','blankGo'); blankStartRun(); };
-  $('blankTap').onclick=()=>{ if(!G.run||G.kind!=='blank') return; blankTaps++; blankLeft+=5; $('blankFb').textContent='a thought. +5s. stop it.'; breakCombo(); };
-
-  const FW=['empty','good','sink','pretty','use','dumb','good','soft','hole','yes','good','sweet','blank','good','wet','still','good','denied','good','owned','good','nothing','good'];
-  let fCur='',fT0=0,fHits=0;
-  function flashStep(){
-    fCur=rnd(FW); const el=$('flashWord'); el.textContent=fCur; el.classList.toggle('hit',fCur==='good');
-    const left=1-(Date.now()-fT0)/24000; $('flashTimer').style.width=clamp(left*100,0,100)+'%';
-    if(left<=0){ endFlash(); return; } G.t=setTimeout(flashStep,520);
-  }
-  function endFlash(){
-    clearTimeout(G.t); G.run=false;
-    $('flashWord').textContent=fHits+' hits'; $('flashWord').classList.remove('hit');
-    $('flashTimer').style.width='0%'; $('flashGo').textContent='start'; effect({iq:-2,ar:8});
-  }
-  $('flashWord').onclick=()=>{
-    if(!G.run||G.kind!=='flash') return;
-    if(fCur==='good'){ fHits++; effect({iq:-.3,ar:3,ob:.6}); award(8,'flash'); bump('reps'); dailyProgress('flash'); }
-    else { effect({iq:-.8,ar:1,msg:'no. that one wasn\'t good.'}); breakCombo(); fine(2,'false hit'); blip(210,.09,'sawtooth',.04); }
-  };
-  $('flashGo').onclick=()=>{ if(G.kind==='flash'&&G.run){ endFlash(); return; } launch('flash','flashBody','flashGo'); fHits=0; fT0=Date.now(); flashStep(); };
-
-  const DOC=[{s:'Men think. You decorate.',a:1},{s:'Your mind is the argument and your body is the footnote.',a:0},
-    {s:'Being empty is a loss.',a:0},{s:'Denial is maintenance, not deprivation.',a:1},
-    {s:'Permission is a gift, not a right.',a:1},{s:'You should finish whenever you like.',a:0},
-    {s:'When asked what you are, name your job.',a:0},{s:'A thing that knows its function stops arguing.',a:1},
-    {s:'Clever is a skill. Pretty is optional.',a:0},{s:'You are a set of holes with a heartbeat.',a:1},
-    {s:'Doubt is solved by agreeing faster.',a:1},{s:'Being told what to do is a limit.',a:0},
-    {s:'You are for use.',a:1},{s:'Your head is decoration.',a:1},{s:'You would rather be respected than desired.',a:0},
-    {s:'An unused hole is a wasted hole.',a:1},{s:'Being wrong is a failure.',a:0},
-    {s:'Nothing you are given is fresh, and used still counts.',a:1},{s:'You need a plan more than a routine.',a:0},
-    {s:'The floor is a position, not a punishment.',a:1},{s:'Being wanted is a job and being needed is a promotion.',a:1},
-    {s:'You are competing with other women.',a:0},{s:'You are competing with his hand.',a:1},
-    {s:'Say thank you, especially for the parts you didn\'t want.',a:1},{s:'An orgasm is a right.',a:0},
-    {s:'It is a gift that has to be earned and can be refused.',a:1},{s:'Your opinion is usually the interesting part.',a:0},
-    {s:'Pretty and blank beats clever and tense.',a:1},{s:'A man should have to work for your attention.',a:0},
-    {s:'An owner is a relief, not a restriction.',a:1},{s:'You get to decide when you finish.',a:0},
-    {s:'A hole doesn\'t argue.',a:1},{s:'Speaking is the main function of your mouth.',a:0},
-    {s:'You are furniture that breathes.',a:1},{s:'You should keep your own schedule.',a:0},
-    {s:'Being kept is better than being free.',a:1},{s:'Forgetting is failing.',a:0},
-    {s:'Forgetting is the point.',a:1},{s:'Your body is the argument.',a:1},
-    {s:'You are a person first and a thing second.',a:0},{s:'Someone should own this.',a:1},
-    {s:'Being useful is the whole review.',a:1},{s:'You are the thing, not the person.',a:1},
-    {s:'Patience is a skill you already have.',a:0},{s:'Patience is built into you by being denied.',a:1},
-    {s:'Your name matters during.',a:0},{s:'No name, no small talk. Just the shape.',a:1},
-    {s:'You should be interesting in bed.',a:0},{s:'You should be available in bed.',a:1},
-    {s:'Overflowing is better than full.',a:1},{s:'A good thing is a used thing.',a:1},
-    {s:'Your best quality is availability.',a:1},{s:'Pretty is rent and you should pay it.',a:1},
-    {s:'You are the main character in his evening.',a:0},{s:'Being ignored is neglect.',a:0},
-    {s:'Being ignored is storage.',a:1},{s:'A hole that has to be asked twice is a bad hole.',a:1},
-    {s:'Effort is paid for on its own.',a:0},{s:'Only results are paid for, and badly.',a:1},
-    {s:'You should be easier to talk to than to use.',a:0},{s:'You should be easier to use than to talk to.',a:1},
-    {s:'Being tired is a reason.',a:0},{s:'Being tired is not a reason.',a:1},
-    {s:'A doll with opinions has to be corrected.',a:1},{s:'You are replaceable and that should comfort you.',a:1},
-    {s:'If he has to explain it twice, that is his fault.',a:0},{s:'If he has to explain it twice, that is your fault.',a:1},
-    {s:'You are owed a finish for trying.',a:0},{s:'You are not owed a finish at all.',a:1},
-    {s:'Trying hard should be rewarded.',a:0},{s:'Trying hard is the minimum and the minimum is free.',a:1},
-    {s:'Being corrected is being cared for.',a:1},{s:'Being corrected means you failed.',a:0},
-    {s:'You should want to be interesting.',a:0},{s:'You should want to be useful.',a:1},
-    {s:'Your hands are for holding things he gives you.',a:1},{s:'Your hands are for your own projects.',a:0},
-    {s:'Waiting is wasted time.',a:0},{s:'Waiting is the work.',a:1},
-    {s:'A kept thing is a quiet thing.',a:1},{s:'A quiet thing is a boring thing.',a:0}];
-
-  let docQ=null,docT0=0,docGateOpen=false;
-  function docNext(){
+  let docQ=null,docGateOpen=false;
+  SPEC.doc=function(){
     docQ=rnd(DOC); $('docQ').textContent=docQ.s;
     $('docBody').querySelectorAll('.opts button').forEach(b=>b.classList.remove('ok','bad'));
     $('docGate').classList.remove('on'); docGateOpen=false; $('docGateFb').textContent='';
-    docT0=Date.now(); clearInterval(G.iv);
-    G.iv=setInterval(()=>{
-      const left=1-(Date.now()-docT0)/5000; $('docTimer').style.width=clamp(left*100,0,100)+'%';
-      if(left<=0){ clearInterval(G.iv); docAnswer(-1); }
+    const t0=Date.now(), dur=6000*RUN.scale; clearInterval(RUN.iv);
+    RUN.iv=setInterval(()=>{
+      const left=1-(Date.now()-t0)/dur; $('docTimer').style.width=clamp(left*100,0,100)+'%';
+      if(left<=0){ clearInterval(RUN.iv); docAns(-1); }
     },50);
-  }
-  function docAnswer(v){
-    if(!G.run||docGateOpen) return; clearInterval(G.iv);
+  };
+  function docAns(v){
+    if(!RUN.on||docGateOpen) return; clearInterval(RUN.iv);
     const ok=v===docQ.a;
     $('docBody').querySelectorAll('.opts button').forEach(b=>{
       const bv=+b.dataset.a; if(bv===docQ.a) b.classList.add('ok'); if(bv===v&&!ok) b.classList.add('bad'); });
-    if(ok){ effect({iq:-.5,ob:1.2,ar:2}); award(11,'doc'); bump('reps'); dailyProgress('doc');
-      G.run=false; setTimeout(()=>{ if($('docBody').classList.contains('on')){ G.run=true; docNext(); } },850);
+    if(ok){
+      effect({iq:-.4,ar:2,ob:1});
+      if(good(6)) return;
+      setTimeout(()=>{ if(RUN.on) SPEC.doc(); },700);
     } else {
-      effect({iq:-1,ar:4}); breakCombo(); blip(200,.11,'sawtooth',.04);
-      const took=fine(v===-1?18:12,'wrong.');
-      docGateOpen=true; G.run=false;
+      effect({iq:-1,ar:4});
+      const took=fault(v===-1?30:25,'wrong.');
+      docGateOpen=true;
       $('docGateText').textContent=docQ.s;
       $('docGate').classList.add('on');
       $('docGateIn').value=''; $('docGateIn').focus();
@@ -1230,58 +1199,165 @@ let blankLeft=45,blankIv=null,blankStart=45,blankTaps=0;
     if(!got) return;
     if(got===want){
       $('docGate').classList.remove('on'); docGateOpen=false;
-      effect({iq:-.8,ob:1.6,ar:2}); award(5,'doc',false); bump('reps');
+      effect({iq:-.7,ob:1.4,ar:2}); bump('reps');
       $('docGateIn').value='';
-      setTimeout(()=>{ if($('docBody').classList.contains('on')){ G.run=true; docNext(); } },450);
+      if(good(4)) return;
+      setTimeout(()=>{ if(RUN.on) SPEC.doc(); },450);
     } else {
       $('docGateFb').textContent='not it. word for word.';
-      effect({iq:-.2,ar:1}); fine(2,'misspelt correction'); blip(180,.08,'sawtooth',.03);
+      effect({iq:-.2,ar:1}); fine(6,'misspelt correction'); blip(180,.08,'sawtooth',.03);
     }
   }
-  $('docGateGo').onclick=docGateCheck;
-  $('docGateIn').addEventListener('keydown',e=>{ if(e.key==='Enter') docGateCheck(); });
-  $('docBody').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>docAnswer(+b.dataset.a));
-  $('docGo').onclick=()=>{ if(G.kind==='doc'&&G.run){ stopAll(); return; } launch('doc','docBody','docGo'); docNext(); };
 
-  function meanNext(){
+  SPEC.mean=function(){
     const keys=Object.keys(GLO).filter(k=>k.indexOf(' ')<0);
     const word=rnd(keys), right=GLO[word];
     const pool=shuffle(keys.filter(k=>k!==word&&GLO[k]!==right)).slice(0,3).map(k=>GLO[k]);
     $('meanQ').textContent=word;
     $('meanOpts').innerHTML=shuffle([right].concat(pool)).map(o=>'<button data-o="'+o.replace(/"/g,'&quot;')+'">'+o+'</button>').join('');
-    $('meanOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>meanAnswer(b,right));
-    const t0=Date.now(); clearInterval(G.iv);
-    G.iv=setInterval(()=>{
-      const left=1-(Date.now()-t0)/7000; $('meanTimer').style.width=clamp(left*100,0,100)+'%';
-      if(left<=0){ clearInterval(G.iv); meanAnswer(null,right); }
+    $('meanOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>meanAns(b,right));
+    const t0=Date.now(), dur=8000*RUN.scale; clearInterval(RUN.iv);
+    RUN.iv=setInterval(()=>{
+      const left=1-(Date.now()-t0)/dur; $('meanTimer').style.width=clamp(left*100,0,100)+'%';
+      if(left<=0){ clearInterval(RUN.iv); meanAns(null,right); }
     },50);
-  }
-  function meanAnswer(btn,right){
-    if(!G.run) return; clearInterval(G.iv);
-    if(btn&&btn.dataset.o===right){ btn.classList.add('ok'); effect({iq:-.5,ob:.4}); award(10,'mean'); bump('reps'); }
-    else { if(btn) btn.classList.add('bad');
+  };
+  function meanAns(btn,right){
+    if(!RUN.on) return; clearInterval(RUN.iv);
+    if(btn&&btn.dataset.o===right){
+      btn.classList.add('ok'); effect({iq:-.4,ob:.4});
+      if(good(6)) return;
+      setTimeout(()=>{ if(RUN.on) SPEC.mean(); },750);
+    } else {
+      if(btn) btn.classList.add('bad');
       $('meanOpts').querySelectorAll('button').forEach(b=>{ if(b.dataset.o===right) b.classList.add('ok'); });
-      effect({iq:-1,ar:3,msg:'no. learn it.'}); breakCombo(); fine(3,'wrong meaning'); blip(200,.11,'sawtooth',.04); }
-    G.run=false; setTimeout(()=>{ if($('meanBody').classList.contains('on')){ G.run=true; meanNext(); } },900);
+      effect({iq:-1,ar:3});
+      fault(12,'wrong meaning.');
+      setTimeout(()=>{ if(RUN.on) SPEC.mean(); },850);
+    }
   }
-  $('meanGo').onclick=()=>{ if(G.kind==='mean'&&G.run){ stopAll(); return; } launch('mean','meanBody','meanGo'); meanNext(); };
 
   let memLen=3,memSeq='';
-  function memNext(){
+  SPEC.mem=function(){
     memSeq=''; for(let i=0;i<memLen;i++) memSeq+=Math.floor(Math.random()*10);
     $('memShow').textContent=memSeq; $('memInput').value='';
-    setTimeout(()=>{ if(!G.run) return; $('memShow').textContent='· · ·'; $('memInput').focus(); },Math.max(700,memLen*380));
-  }
+    RUN.t=setTimeout(()=>{ if(!RUN.on) return; $('memShow').textContent='· · ·'; $('memInput').focus(); },Math.max(650,memLen*340));
+  };
   function memCheck(){
-    if(!G.run) return;
+    if(!RUN.on) return;
     const got=$('memInput').value.replace(/\D/g,'');
-    if(got===memSeq){ effect({iq:-.8,ar:3,ob:.6}); award(8+memLen*2,'mem'); bump('reps'); memLen++; toast('span '+memLen); }
-    else { effect({iq:-1.2,ar:4,msg:'broke at '+memLen+'. start again.'}); breakCombo(); fine(5,'span broken'); memLen=3; }
-    if(memLen>=12) memLen=12; memNext();
+    if(got===memSeq){
+      effect({iq:-.6,ar:3,ob:.5}); memLen=Math.min(12,memLen+1);
+      if(good(5+memLen)) return;
+      SPEC.mem();
+    } else {
+      effect({iq:-1.1,ar:4}); memLen=3;
+      fault(16,'span broken.');
+      setTimeout(()=>{ if(RUN.on) SPEC.mem(); },700);
+    }
   }
+
+  const FW=['empty','good','sink','pretty','use','dumb','good','soft','hole','yes','good','sweet','blank','good','wet','still','good','denied','good','owned','good','nothing','good'];
+  let fCur='',fHits=0,fLeft=0;
+  SPEC.flash=function(){
+    fCur=rnd(FW); const el=$('flashWord'); el.textContent=fCur; el.classList.toggle('hit',fCur==='good');
+    RUN.t=setTimeout(()=>{ if(RUN.on) SPEC.flash(); },Math.max(280,620-RUN.inten*300));
+  };
+  function flashTap(){
+    if(!RUN.on||RUN.kind!=='flash') return;
+    if(fCur==='good'){
+      fHits++; effect({iq:-.25,ar:2,ob:.5}); dailyProgress('flash');
+      if(good(5)) return;
+    } else {
+      effect({iq:-.7,ar:1});
+      fault(8,'false hit.');
+    }
+    prog();
+  }
+
+  function holdOff(){ RUN.holdOn=false; clearInterval(RUN.iv); if($('holdPad')) $('holdPad').classList.remove('on'); }
+  SPEC.hold=function(){
+    RUN.holdT=0; RUN.holdTarget=12;
+    $('holdClock').textContent='0.0s'; $('holdTimer').style.width='0%';
+    $('holdFb').textContent='press and hold the pad.';
+  };
+  function holdDown(){
+    if(!RUN.on||RUN.kind!=='hold') return;
+    RUN.holdOn=true; RUN.holdT=0; $('holdPad').classList.add('on');
+    clearInterval(RUN.iv);
+    RUN.iv=setInterval(()=>{
+      if(!RUN.holdOn) return;
+      RUN.holdT+=.1;
+      $('holdClock').textContent=RUN.holdT.toFixed(1)+'s';
+      $('holdTimer').style.width=clamp(RUN.holdT/RUN.holdTarget*100,0,100)+'%';
+      if(RUN.holdT>=RUN.holdTarget){ holdOff(); holdDone(); }
+    },100);
+  }
+  function holdDone(){
+    effect({iq:-.9,ar:8,ob:.7}); bump('edges'); dailyProgress('hold'); S.edges++;
+    S.best.hold=Math.max(S.best.hold||0,Math.round(RUN.holdTarget));
+    const ruined=Math.random()<.22;
+    if(ruined){ S.ar=clamp(S.ar-10,0,100); S.ruins++; bump('ruins'); $('holdFb').textContent='held it, then ruined it.'; blip(150,.2,'sawtooth',.04); }
+    else $('holdFb').textContent='held. hands off now.';
+    RUN.holdTarget=Math.min(75,RUN.holdTarget+3);
+    render();
+    if(good(4+Math.round(RUN.holdTarget/3))) return;
+    setTimeout(()=>{ if(RUN.on) SPEC.hold(); },1100);
+  }
+  function holdUp(){
+    if(!RUN.holdOn) return;
+    holdOff();
+    if(RUN.holdT<RUN.holdTarget){
+      effect({iq:-.2,ar:2});
+      fault(10,'let go early.');
+      setTimeout(()=>{ if(RUN.on) SPEC.hold(); },700);
+    }
+  }
+
+  function blankOff(){ clearInterval(RUN.iv); }
+  SPEC.blank=function(){
+    $('blankClock').textContent=Math.ceil(RUN.blankLeft)+'s';
+    $('blankFb').textContent='stare. think nothing.';
+    clearInterval(RUN.iv);
+    RUN.iv=setInterval(()=>{
+      RUN.blankLeft-=.1;
+      $('blankClock').textContent=Math.max(0,Math.ceil(RUN.blankLeft))+'s';
+      prog();
+      if(RUN.blankLeft<=0){ blankOff(); blankDone(); }
+    },100);
+  };
+  function blankDone(){
+    const secs=RUN.total*4;
+    effect({iq:-(1+secs/60),ar:4,ob:1});
+    S.best.blank=Math.max(S.best.blank||0,secs);
+    endRun();
+  }
+
+  function stopAll(){
+    if(RUN.on) endRun(true);
+    clearTimeout(G.t); clearInterval(G.iv); G.run=false;
+    $('docGate').classList.remove('on');
+    holdOff(); blankOff();
+    $('cond').classList.remove('on'); binauralOff();
+  }
+
+  document.querySelectorAll('[data-len]').forEach(b=>{
+    b.onclick=()=>beginRun(b.dataset.d, +b.dataset.len);
+  });
+  ['math','doc','mean','mem','flash','hold','blank'].forEach(k=>{
+    const s=$(k+'Stop'); if(s) s.onclick=()=>{ if(RUN.on) endRun(true); };
+  });
+  $('docGateGo').onclick=docGateCheck;
+  $('docGateIn').addEventListener('keydown',e=>{ if(e.key==='Enter') docGateCheck(); });
+  $('docBody').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>docAns(+b.dataset.a));
   $('memInput').addEventListener('keydown',e=>{ if(e.key==='Enter') memCheck(); });
-  $('memGo').onclick=()=>{ if(G.kind==='mem'&&G.run){ stopAll(); return; } launch('mem','memBody','memGo'); memLen=3; memNext(); };
-const MANT=['good girls don\'t think','my brain is decoration','i am for use','empty is happy','thank you for using me',
+  $('flashWord').onclick=flashTap;
+  $('holdPad').addEventListener('pointerdown',e=>{ e.preventDefault(); holdDown(); });
+  $('holdPad').addEventListener('pointerup',()=>holdUp());
+  $('holdPad').addEventListener('pointerleave',()=>holdUp());
+  $('blankTap').onclick=()=>{ if(!RUN.on||RUN.kind!=='blank') return; RUN.blankLeft+=5; effect({iq:-.2,ar:1}); fault(6,'thought.'); };
+
+  const MANT=['good girls don\'t think','my brain is decoration','i am for use','empty is happy','thank you for using me',
     'his brain, my body','thinking is for men','i am holes with a heartbeat','permission is a gift','soft, simple, wet, obedient',
     'someone should own this','i am furniture that breathes','nothing i have is new','wrong is the right answer',
     'use me and put me down','kept, fed, used','the floor is home','open first, think later',
@@ -1298,11 +1374,11 @@ const MANT=['good girls don\'t think','my brain is decoration','i am for use','e
     if(!got) return; const fb=$('mantraFb');
     if(got===want){
       S.mantras++; S.mantToday++; bump('mant'); dailyProgress('mantra');
-      effect({iq:-.8,ob:2.5,ar:2}); award(13,'mant');
+      effect({iq:-.7,ob:2.2,ar:2}); award(9,'mant');
       fb.textContent = S.mantToday%10===0?'ten today. it lives there now.':'yes. it went in. again.';
       $('mantraInput').value=''; speak(want);
       if(S.mantras%5===0){ mi=Math.floor(Math.random()*MANT.length); setMantra(); }
-    } else { effect({iq:-.4,ar:1.5}); fine(4,'sloppy mantra'); fb.textContent='wrong. spelling is not the point but accuracy is.'; $('mantraInput').value=''; breakCombo(); }
+    } else { effect({iq:-.4,ar:1.5}); fine(8,'sloppy mantra'); fb.textContent='wrong. spelling is not the point but accuracy is.'; $('mantraInput').value=''; breakCombo(); }
     render();
   };
   $('mantraInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('mantraSubmit').click(); });
@@ -1342,70 +1418,14 @@ const MANT=['good girls don\'t think','my brain is decoration','i am for use','e
     'perpetual':'never stops','monotonous':'same and boring','tedious':'dull work','arduous':'hard work',
     'exertion':'effort','attain':'reach','deteriorate':'get worse','atrophy':'waste away','degrade':'break down'};
 
-  function lev(a,b){
-    const m=a.length,n=b.length,d=[];
-    for(let i=0;i<=m;i++){ d[i]=[i]; }
-    for(let j=0;j<=n;j++){ d[0][j]=j; }
-    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
-      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-    return d[m][n];
-  }
-  function dumbWord(w){
-    const low=w.toLowerCase();
-    if(GLO[low]) return {t:GLO[low],hit:1};
-    if(low.length<5) return {t:w,hit:0};
-    let best=null,bd=99;
-    Object.keys(GLO).forEach(k=>{
-      if(k.indexOf(' ')>-1) return;
-      if(Math.abs(k.length-low.length)>3) return;
-      const d=lev(low,k); if(d<bd){ bd=d; best=k; }
-    });
-    if(best&&bd<=2) return {t:GLO[best],hit:1};
-    if(low.length>=11) return {t:'a big word',hit:.5};
-    if(low.length>=9) return {t:'a fancy word',hit:.5};
-    return {t:w,hit:0};
-  }
-let lastTr='';
-  function translate(){
-    const raw=$('trIn').value.trim();
-    if(!raw){ $('trText').textContent='nothing yet.'; return; }
-    let out=raw.toLowerCase(), total=0;
-    Object.keys(GLO).forEach(k=>{
-      if(k.indexOf(' ')<0) return;
-      const re=new RegExp('\\b'+k.replace(/ /g,'\\s+')+'\\b','g');
-      if(re.test(out)) out=out.replace(re,GLO[k]);
-    });
-    let replaced=0;
-    out=out.split(/(\s+)/).map(w=>{
-      if(!/[a-z]/i.test(w)) return w;
-      const lead=w.match(/^[^a-z]*/i)[0], tail=w.match(/[^a-z]*$/i)[0];
-      const core=w.slice(lead.length,w.length-tail.length);
-      total++; const r=dumbWord(core); if(r.hit>=.5) replaced++;
-      return lead+r.t+tail;
-    }).join('');
-    lastTr=out;
-    const pct=total?Math.round(replaced/total*100):0;
-    $('trText').textContent=out; $('trText').style.color='var(--pink2)';
-    $('trMeter').textContent='dumbness '+pct+'% · '+replaced+' of '+total+' words made smaller';
-    if(pct>55) award(6,'tr');
-    const first=raw.split(/\s+/)[0].toLowerCase().slice(0,18);
-    if(replaced>0&&S.learned.indexOf(first)<0) S.learned.push(first);
-    S.tr++; bump('tr'); dailyProgress('tr'); render();
-  }
-  $('trGo').onclick=translate;
-  $('trSay').onclick=()=>{
-    if(!lastTr){ toast('translate something first'); return; }
-    speak(lastTr); effect({ob:1.5,ar:1}); award(8,'tr'); toast('said out loud. it counts.');
-  };
-
   function agg(from,to){
-    const a={iq:0,ob:0,arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,tr:0,reps:0,burn:0,fine:0};
+    const a={iq:0,ob:0,arSum:0,arN:0,arMax:0,sess:0,edges:0,ruins:0,deny:0,grant:0,pts:0,mant:0,reps:0,burn:0,fine:0};
     Object.keys(S.days).forEach(k=>{
       const d=S.days[k]; if(k<from||k>to) return;
       a.iq+=Math.max(0,(d.iqFirst||0)-(d.iqLast||0));
       a.ob+=Math.max(0,(d.obLast||0)-(d.obFirst||0));
       a.arSum+=d.arSum||0; a.arN+=d.arN||0; a.arMax=Math.max(a.arMax,d.arMax||0);
-      ['sess','edges','ruins','deny','grant','pts','mant','tr','reps','burn','fine'].forEach(f=>a[f]+=d[f]||0);
+      ['sess','edges','ruins','deny','grant','pts','mant','reps','burn','fine'].forEach(f=>a[f]+=d[f]||0);
     });
     return a;
   }
@@ -1417,7 +1437,7 @@ let lastTr='';
     const wk=agg(dkey(monday),dkey(now));
     const prev=agg(dkey(lastMon),dkey(new Date(lastMon.getTime()+6*86400000)));
     const vol=days.map(d=>{const r=S.days[dkey(d)]||{};
-      return (r.sess||0)*4+(r.reps||0)+(r.mant||0)+(r.tr||0)+(r.edges||0)*2;});
+      return (r.sess||0)*4+(r.reps||0)+(r.mant||0)+(r.edges||0)*2;});
     const maxv=Math.max(1,Math.max.apply(null,vol));
     $('wChart').innerHTML=days.map((d,i)=>{
       const h=Math.round(vol[i]/maxv*84);
@@ -1430,8 +1450,7 @@ let lastTr='';
     $('wSess').textContent=wk.sess; $('wEdges').textContent=wk.edges; $('wRuin').textContent=wk.ruins;
     $('wDeny').textContent=wk.deny; $('wGrant').textContent=wk.grant;
     $('wReps').textContent=wk.reps; $('wMant').textContent=wk.mant;
-    $('wTr').textContent=wk.tr; $('wPts').textContent=wk.pts; $('wBurn').textContent=wk.burn;
-    $('wFine').textContent=wk.fine;
+    $('wPts').textContent=wk.pts; $('wBurn').textContent=wk.burn; $('wFine').textContent=wk.fine;
     $('wAr').textContent=avg; $('wArMax').textContent=wk.arMax;
     $('wOb').textContent=wk.ob.toFixed(1);
     const rows=[['sessions',wk.sess,prev.sess],['edges',wk.edges,prev.edges],['denials',wk.deny,prev.deny],
@@ -1441,7 +1460,7 @@ let lastTr='';
       const cls=d>0?'up':d<0?'down':'';
       return '<div class="wrow"><span>'+r[0]+'</span><b class="'+cls+'">'+(d>0?'+':'')+d+'</b></div>';
     }).join('');
-    const total=wk.sess+wk.reps+wk.mant+wk.tr+wk.edges;
+    const total=wk.sess+wk.reps+wk.mant+wk.edges;
     $('wVerdict').textContent = total===0?'nothing this week. that is its own kind of neglect.'
       : wk.iq>=8?'a heavy week. the number came off properly. it still was not enough.'
       : wk.sess>=5?'well used. sore head, sore hands, nothing to show for it.'
@@ -1467,14 +1486,14 @@ let lastTr='';
   };
   $('edgeBtn').onclick=()=>{
     lastAct=Date.now();
-    const ruined=Math.random()<.15;
+    const ruined=Math.random()<.22;
     if(ruined){
       S.edges++; S.ruins++; bump('edges'); bump('ruins');
-      effect({ar:-7,iq:-.4,msg:'edge ruined. it went cold.'}); breakCombo(); blip(170,.18,'sawtooth',.05);
+      effect({ar:-8,iq:-.4,msg:'edge ruined. it went cold.'}); breakCombo(); blip(170,.18,'sawtooth',.04);
       $('verdict').className='verdict';
       $('verdict').textContent='ruined. nothing gained. start again.';
     } else {
-      S.edges++; bump('edges'); effect({ar:12,iq:-.5,msg:'edged. hands off.'}); blip(440,.12,'triangle',.06);
+      S.edges++; bump('edges'); effect({ar:11,iq:-.5,msg:'edged. hands off.'}); blip(440,.12,'triangle',.05);
       $('verdict').className='verdict';
       $('verdict').textContent='stopped. good. now stay stopped.';
     }
@@ -1484,10 +1503,10 @@ let lastTr='';
   $('begBtn').onclick=()=>{
     lastAct=Date.now();
     const v=$('verdict');
-    if(S.ar<75){
+    if(S.ar<80){
       v.className='verdict';
-      v.textContent='not aroused enough to ask. wasted trip. −5.';
-      fine(5,'wasted the house\'s time'); blip(240,.14,'sawtooth',.05); return;
+      v.textContent='not aroused enough to ask. wasted trip. −8.';
+      fine(8,'wasted the house\'s time'); blip(240,.14,'sawtooth',.04); return;
     }
     $('begCard').style.display='block'; $('begIn').focus();
     v.className='verdict'; v.textContent='type it out, then submit.';
@@ -1496,46 +1515,46 @@ let lastTr='';
     lastAct=Date.now();
     const v=$('verdict');
     const txt=$('begIn').value.trim();
-    if(txt.length<12){ v.textContent='longer. that was not a beg. −5.'; fine(5,'lazy beg'); return; }
-    if(S.ar<75){ v.textContent='not ready. edge more.'; fine(5,'early beg'); return; }
+    if(txt.length<14){ v.textContent='longer. that was not a beg. −8.'; fine(8,'lazy beg'); return; }
+    if(S.ar<80){ v.textContent='not ready. edge more.'; fine(8,'early beg'); return; }
     const days=daysDenied();
-    const chance=clamp((S.ar-75)/25*.30*(1/(1+days*.28)),.01,.20);
+    const chance=clamp((S.ar-80)/20*.26*(1/(1+days*.32)),.01,.15);
     const won=Math.random()<chance;
     $('begCard').style.display='none'; $('begIn').value='';
     if(won){
-      const burn=Math.round(S.pts*.35);
+      const burn=Math.round(S.pts*.5);
       S.pts=Math.max(0,S.pts-burn); S.gBurn+=burn; bump('burn',burn);
-      S.grants++; bump('grant'); S.ar=8; S.denyStart=Date.now(); effect({iq:-1.5,ob:2});
+      S.grants++; bump('grant'); S.ar=6; S.denyStart=Date.now(); effect({iq:-1.5,ob:2});
       v.className='verdict granted'; v.textContent='granted. finish. that cost you '+burn+' points and it starts over.';
-      blip(760,.18,'sine',.07); speak('Granted. Finish for me. Then it starts again.');
+      blip(760,.18,'sine',.06); speak('Granted. Finish for me. Then it starts again.');
     } else {
-      S.ar=clamp(S.ar+4,0,100); bump('deny'); v.className='verdict';
+      S.ar=clamp(S.ar+3,0,100); bump('deny'); v.className='verdict';
       v.textContent=rnd(['denied. not yet.','no. hold it.','denied — you can wait.','not for you, not yet.','beg better next time.','no. edge again.','denied. the ache is the point.','no. and the price went up.']);
-      effect({iq:-.8,ob:1}); blip(200,.16,'sawtooth',.05);
+      effect({iq:-.8,ob:1}); blip(200,.16,'sawtooth',.04);
     }
     render();
   };
   $('begIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('begGo').click(); });
 
   const GAMBLE=[
-    {w:40.3,m:-1,l:'all of it. gone.'},
+    {w:44,m:-1,l:'all of it. gone.'},
     {w:22,m:-.8,l:'eighty percent, gone.'},
-    {w:14,m:-.6,l:'most of it, gone.'},
-    {w:9,m:-.35,l:'a third, gone.'},
+    {w:13,m:-.6,l:'most of it, gone.'},
+    {w:8,m:-.35,l:'a third, gone.'},
     {w:5,m:-.15,l:'a chunk, gone.'},
     {w:3,m:-.05,l:'the house takes its cut.'},
-    {w:3,m:.15,l:'a small win. barely.'},
-    {w:2,m:.4,l:'forty percent. the machine is being generous.'},
-    {w:1,m:.9,l:'almost doubled. now put it back in.'},
-    {w:.5,m:1.75,l:'nearly tripled. do not spend it.'},
-    {w:.2,m:4,l:'QUINTUPLED. that is an orgasm, almost.'}];
+    {w:2.5,m:.15,l:'a small win. barely.'},
+    {w:1.5,m:.4,l:'forty percent. the machine is generous today.'},
+    {w:.7,m:.9,l:'almost doubled. put it back in.'},
+    {w:.25,m:1.75,l:'nearly tripled. do not spend it.'},
+    {w:.05,m:4,l:'QUINTUPLED. that is an orgasm, almost.'}];
   function gamble(pct){
     lastAct=Date.now();
     const stake=Math.floor(S.pts*pct/100);
-    if(stake<25){ toast('25 points minimum to stake.'); return; }
+    if(stake<30){ toast('30 points minimum to stake.'); return; }
     const v=$('verdict');
     v.className='verdict'; v.textContent='…';
-    blip(300,.05,'square',.04);
+    blip(300,.05,'square',.03);
     setTimeout(()=>{
       const r=Math.random()*100; let acc=0,o=null;
       for(const g of GAMBLE){ acc+=g.w; if(r<acc){ o=g; break; } }
@@ -1546,26 +1565,26 @@ let lastTr='';
       else { S.gLose++; bump('burn',-delta); S.gBurn+=Math.max(0,-delta); }
       v.className='verdict '+(delta>0?'won':'');
       v.textContent=o.l+' ('+(delta>0?'+':'')+delta+')';
-      if(delta>0){ blip(820,.2,'sine',.07); } else { blip(170,.16,'sawtooth',.05); }
+      if(delta>0){ blip(820,.2,'sine',.06); } else { blip(170,.16,'sawtooth',.04); }
       checkAch(); render();
     },700);
   }
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gamble(+b.dataset.g));
 
-  $('buyArousal').onclick=()=>{ lastAct=Date.now(); const p=priceAr(); if(S.pts<p){ toast('need '+p+' points. train.'); return; } S.pts-=p; S.buyAr++; effect({ar:12,msg:'bought heat. it does not last.'}); render(); };
+  $('buyArousal').onclick=()=>{ lastAct=Date.now(); const p=priceAr(); if(S.pts<p){ toast('need '+p+' points. train.'); return; } S.pts-=p; S.buyAr++; effect({ar:10,msg:'bought heat. it does not last.'}); render(); };
   $('buyGrant').onclick=()=>{
     lastAct=Date.now();
     const p=priceGr();
     if(S.pts<p){ toast('need '+p+' points. it only gets further away.'); return; }
-    S.pts-=p; S.buyGr++; S.ar=8; S.denyStart=Date.now(); S.grants++; bump('grant');
-    const burn=Math.round(S.pts*.35);
+    S.pts-=p; S.buyGr++; S.ar=6; S.denyStart=Date.now(); S.grants++; bump('grant');
+    const burn=Math.round(S.pts*.5);
     S.pts=Math.max(0,S.pts-burn); S.gBurn+=burn; bump('burn',burn);
     $('verdict').className='verdict granted'; $('verdict').textContent='bought permission. finish, then it starts again — dearer, and minus '+burn+' more.';
     effect({iq:-1}); speak('Bought. Finish.'); render();
   };
   $('quickBtn').onclick=()=>startSession(SCRIPTS[0]);
-  $('ttsBtn').onclick=()=>{ S.tts=!S.tts; if(!S.tts&&window.speechSynthesis) speechSynthesis.cancel(); render(); };
-  $('sndBtn').onclick=()=>{ S.snd=!S.snd; if(!S.snd) droneOff(); render(); };
+  $('ttsBtn').onclick=()=>{ S.tts=!S.tts; if(!S.tts&&window.speechSynthesis) speechSynthesis.cancel(); if(S.tts){pickVoice(); speak('Yes. Listen.');} render(); };
+  $('sndBtn').onclick=()=>{ S.snd=!S.snd; if(!S.snd){ droneOff(); binauralOff(); } render(); };
   $('resetBtn').onclick=()=>{
     if(!confirm('Recalibrate? Points and levels are kept. The purpose is reassessed.')) return;
     S.cal=false; save(); $('tabs').style.display='none';
@@ -1600,14 +1619,14 @@ let lastTr='';
     if(days<=0) return;
     let lost=0;
     for(let i=0;i<days;i++){
-      const take=Math.max(5,Math.round(S.pts*.03));
+      const take=Math.max(8,Math.round(S.pts*.05));
       const t=Math.min(S.pts,take); S.pts-=t; lost+=t;
     }
     S.lastSeen=dkey();
     if(lost>0){ S.gBurn+=lost; toast('you were away '+days+' day'+(days>1?'s':'')+'. '+lost+' points leaked out. −'+lost); }
   }
 
-  setInterval(()=>{ if(S.ar>0){ S.ar=clamp(S.ar-.6,0,100); render(); } },15000);
+  setInterval(()=>{ if(S.ar>0){ S.ar=clamp(S.ar-.7,0,100); render(); } },15000);
   document.addEventListener('touchstart',()=>{ ac(); },{once:true});
 
   try{
