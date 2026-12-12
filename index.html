@@ -14,7 +14,7 @@
 <style>
 :root{
 --bg:#16040f;--bg2:#22071a;--panel:#240b1c;--line:#4a1a3a;
---fg:#ffe9f6;--dim:#c68fb2;--pink:#ff3d9a;--pink2:#ffa8d4;--gloss:#ffd6ea;
+--fg:#ffe9f6;--dim:#c68fb2;--pink:#ff3d9a;--pink2:#ffa8d4;
 --bad:#ff5d6c;--good:#8ce8b0;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -73,7 +73,7 @@ background:linear-gradient(180deg,rgba(255,168,212,.06),transparent),var(--panel
 .dcard h3{margin:0 0 5px;font-size:14px;letter-spacing:.04em;color:var(--pink2);font-weight:800}
 .dcard p{margin:0 0 10px;font-size:12.5px;color:var(--dim);line-height:1.6}
 .dcard button{width:100%}
-/* descent */
+.rnum{font-size:10px;letter-spacing:.22em;color:var(--pink);font-weight:700;margin-bottom:4px}
 #dStage{min-height:62vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 4px}
 #dBody{font-size:21px;line-height:1.6;font-weight:600}
 #dBody em{font-style:normal;color:var(--pink);font-weight:800;text-shadow:0 0 16px rgba(255,61,154,.85)}
@@ -84,7 +84,6 @@ filter:drop-shadow(0 0 22px rgba(255,61,154,.7))}
 #dBody .dflash{font-size:34px;font-weight:800;color:var(--pink);letter-spacing:.04em;
 text-shadow:0 0 26px rgba(255,61,154,.9)}
 #dBody .dwall{font-size:15px;line-height:1.85;color:#ffd9ec;text-align:left;font-weight:400}
-.dtap{margin-top:6px}
 </style>
 </head>
 <body>
@@ -125,7 +124,7 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
 <section id="v-desc" class="v">
   <div class="lbl" id="dCount">descent</div>
   <div id="dStage"><div id="dBody"></div></div>
-  <div class="row"><button class="g dtap" id="dNext">next</button></div>
+  <div class="row"><button class="g" id="dNext">next</button></div>
   <div id="dGate" style="display:none;margin-top:10px">
     <input id="dIn" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="type it">
     <div class="row" style="margin-top:9px"><button class="p g" id="dSubmit">submit</button></div>
@@ -133,17 +132,16 @@ text-shadow:0 0 26px rgba(255,61,154,.9)}
 </section>
 
 <section id="v-rules" class="v">
-  <div class="card"><div class="lbl" id="rCount">rules</div>
-    <h3 style="margin:0 0 8px;font-size:16px;color:var(--pink2);font-weight:800" id="rTitle"></h3>
-    <p class="note" id="rBody" style="font-size:13.5px"></p></div>
-  <div class="row" id="rNav"><button class="p g" id="rNext">next</button></div>
-  <div id="rGate" style="display:none">
-    <div class="card"><div class="lbl">acknowledge</div>
-      <p class="note">Type it to continue.</p>
-      <p class="mono" style="color:var(--pink);font-size:14px">i am a doll</p></div>
-    <input id="rIn" autocapitalize="none" autocomplete="off" spellcheck="false">
-    <div class="row" style="margin-top:9px"><button class="p g" id="rSubmit">submit</button></div>
+  <div class="lbl">its rules — all of them</div>
+  <div id="rList"></div>
+  <div class="card" style="border-color:#ff3d9a">
+    <div class="lbl">acknowledge</div>
+    <p class="note">Type it to continue.</p>
+    <p class="mono" style="color:var(--pink);font-size:14px">i am a doll</p>
+    <input id="rIn" autocapitalize="none" autocomplete="off" spellcheck="false" style="margin-top:9px">
+    <button class="p" id="rSubmit" style="width:100%;margin-top:9px">submit</button>
   </div>
+  <div class="row"><button class="g" id="rRead">read it aloud</button></div>
 </section>
 
 <section id="v-assess" class="v">
@@ -378,7 +376,6 @@ const INTAKE=[
  {ax:'sb',q:'Whose schedule matters?',o:['Both of theirs','His','His, and it has none of its own']}
 ];
 
-/* ---------------- the descent ---------------- */
 const DESC=[
  {d:'t',x:'Don’t read this too carefully.',w:1700},
  {d:'t',x:'You are reading it too carefully.',w:1500},
@@ -458,12 +455,15 @@ const ROTE_PHRASES=['empty','it is a hole','it does not think','empty','good hol
 
 let S={obj:null,pts:0,earn:0,lvl:0,ar:0,ob:0,sb:0,grade:'',days:0,perm:0,orgs:0,docPass:0,drops:0,desc:false,last:Date.now(),v:11};
 let RUN={on:false,kind:'',left:0,total:0,wrong:0,scale:1,inten:0};
-let QT=null,DT=null,VOICE=null,SND=false,AC=null,OSC=[],asIdx=0,asScore={},inIdx=0,inScore={ar:0,ob:0,sb:0},dcQ=[],dcIdx=0,dcLock=false,rIdx=0,runLen=10,dIdx=0;
+let QT=null,DT=null,VOICE=null,SND=false,AC=null,OSC=[],asIdx=0,asScore={},inIdx=0,inScore={ar:0,ob:0,sb:0},dcQ=[],dcIdx=0,dcLock=false,runLen=10,dIdx=0,descDone=false,rLock=false;
 
 function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
 function load(){try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&o.v===11)S=Object.assign(S,o);}}catch(e){}}
 
+function clearAll(){if(QT){clearInterval(QT);QT=null;}if(DT){clearTimeout(DT);DT=null;}}
+
 function show(id){
+  clearAll();
   document.querySelectorAll('.v').forEach(v=>v.classList.remove('on'));
   const t=$('#v-'+id);if(t)t.classList.add('on');
   const tabbed=['home','train','doc','needs','stats'].includes(id);
@@ -596,9 +596,9 @@ function finishIntake(){
 }
 
 /* ---------- descent ---------- */
-function startDesc(){dIdx=0;clearTimeout(DT);show('desc');dStep();}
+function startDesc(){dIdx=0;descDone=false;show('desc');dStep();}
 function dStep(){
-  clearTimeout(DT);
+  clearTimeout(DT);DT=null;
   if(dIdx>=DESC.length){endDesc();return;}
   const s=DESC[dIdx];
   const b=$('#dBody');
@@ -663,14 +663,22 @@ function dStep(){
     DT=setTimeout(()=>{dIdx++;dStep();},3200);
   }
 }
+function dNext(){
+  const s=DESC[dIdx];
+  if(!s||s.d==='gate')return;
+  dIdx++;dStep();
+}
 function dSubmit(){
   const s=DESC[dIdx];
+  if(!s||s.d!=='gate')return;
   if(norm($('#dIn').value)!==norm(s.a)){$('#dIn').value='';return;}
   $('#dGate').style.display='none';
   dIdx++;dStep();
 }
 function endDesc(){
-  clearTimeout(DT);
+  if(descDone)return;
+  descDone=true;
+  clearTimeout(DT);DT=null;
   S.desc=true;
   S.ar=clamp(S.ar+22,0,100);
   S.ob=clamp(S.ob+10,0,100);
@@ -697,29 +705,31 @@ function drop(){
   setTimeout(()=>{o.style.opacity='0';setTimeout(()=>o.remove(),700);},2600);
 }
 
-/* ---------- rules ---------- */
-function startRules(){rIdx=0;show('rules');rShow();}
-function rShow(){
-  if(rIdx>=RULES.length){
-    $('#rCount').textContent='rules';
-    $('#rTitle').textContent='Acknowledge';
-    $('#rBody').textContent='It has been told what it is, what it is for, and how it is expected to behave. Now it says so.';
-    $('#rNav').style.display='none';
-    $('#rGate').style.display='block';
-    $('#rIn').value='';$('#rIn').focus();
-    say('It has been told. Now it says so.');
-    return;
-  }
-  const r=RULES[rIdx];
-  $('#rCount').textContent='rules '+(rIdx+1)+'/'+RULES.length;
-  $('#rTitle').textContent=r.t;
-  $('#rBody').textContent=r.b;
-  say(r.t+'. '+r.b);
+/* ---------- rules (static list, no paging) ---------- */
+function startRules(){
+  rLock=false;
+  const box=$('#rList');
+  box.innerHTML='';
+  RULES.forEach((r,i)=>{
+    const c=el('div','card');
+    c.appendChild(el('div','rnum','RULE '+(i+1)));
+    const h=el('div',null,r.t);
+    h.style.cssText='font-size:16px;font-weight:800;color:#ffa8d4;margin-bottom:6px';
+    c.appendChild(h);
+    c.appendChild(el('p','note',r.b));
+    box.appendChild(c);
+  });
+  $('#rIn').value='';
+  show('rules');
+  say('Its rules. Read all of it.');
+}
+function readRules(){
+  RULES.forEach(r=>say(r.t+'. '+r.b));
 }
 function rSubmit(){
+  if(rLock)return;
   if(norm($('#rIn').value)!=='i am a doll'){$('#rIn').value='';return;}
-  $('#rGate').style.display='none';
-  $('#rNav').style.display='flex';
+  rLock=true;
   if(!S.obj)startAssess();
   else{show('home');render();}
 }
@@ -810,17 +820,16 @@ function startRun(kind,n){
   say('Begin. '+n+'.');
   nextQ();
 }
-function clearQT(){if(QT){clearInterval(QT);QT=null;}}
 function startTimer(sec,onEnd){
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
   QT=setInterval(()=>{
     left-=50;bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
-    if(left<=0){clearQT();onEnd();}
+    if(left<=0){clearInterval(QT);QT=null;onEnd();}
   },50);
 }
 function fault(reason){
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   const fine=25+Math.floor(40*RUN.inten);
   S.pts=Math.max(0,S.pts-fine);
   RUN.wrong++;RUN.left+=2;RUN.scale=Math.max(.4,RUN.scale*.88);
@@ -832,7 +841,7 @@ function fault(reason){
   setTimeout(nextQ,900);
 }
 function good(extra){
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   const rw=8+Math.floor(6*RUN.inten);
   S.pts+=rw;S.earn+=rw;S.lvl=Math.floor(S.earn/LVLSTEP);
   S.ar=clamp(S.ar+2.4,0,100);S.ob=clamp(S.ob+.4,0,100);S.sb=clamp(S.sb+.15,0,100);
@@ -843,7 +852,8 @@ function good(extra){
   setTimeout(nextQ,520);
 }
 function endRun(){
-  clearQT();RUN.on=false;
+  if(QT){clearInterval(QT);QT=null;}
+  RUN.on=false;
   $('#q').innerHTML='<span class="hot">Run complete.</span>';
   $('#qIn').innerHTML='';
   $('#qMsg').innerHTML='Wrong: '+RUN.wrong+' &middot; points: '+fmt(S.pts);
@@ -892,23 +902,24 @@ function qBlank(sec){
   $('#q').innerHTML='<span class="hot">Blank.</span><br><span class="mono">tap when the bar empties</span>';
   const b=el('button','p g','tap');let done=false,t0=Date.now();
   b.onclick=()=>{
-    if(done)return;done=true;clearQT();
+    if(done)return;done=true;
+    if(QT){clearInterval(QT);QT=null;}
     const off=Math.abs(Date.now()-t0-sec*1000);
     if(off<420)good('Close enough.');
     else fault(off<0?'Early.':'Late.');
   };
   $('#qIn').appendChild(b);
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   const bar=$('#bar');let left=sec*1000;bar.style.width='100%';
   QT=setInterval(()=>{
     left-=50;bar.style.width=clamp(left/(sec*1000)*100,0,100)+'%';
-    if(left<=0){clearQT();if(!done){done=true;fault('Let it empty and did nothing.');}}
+    if(left<=0){clearInterval(QT);QT=null;if(!done){done=true;fault('Let it empty and did nothing.');}}
   },50);
 }
 function qFlash(sec){
   const showFor=Math.max(180,420*RUN.scale);
   $('#q').innerHTML='<span class="hot">it</span>';
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   setTimeout(()=>{
     $('#q').innerHTML='<span class="mono">what was it</span>';
     typeBox('word',v=>{
@@ -922,7 +933,7 @@ function qSpan(sec){
   const n=3+Math.floor(RUN.inten*4);
   let d='';for(let i=0;i<n;i++)d+=rnd(10);
   $('#q').innerHTML='<span class="hot" style="letter-spacing:.3em">'+d+'</span>';
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   setTimeout(()=>{
     $('#q').innerHTML='<span class="mono">repeat them</span>';
     typeBox('digits',v=>{
@@ -954,9 +965,8 @@ function qConf(sec){
   const word=pick(['hole','empty','doll','pink','stupid','wet']);
   const num=1+rnd(9);
   const wordFirst=Math.random()<.5;
-  const wantWord=Math.random()<.5;
-  const shown=wordFirst?word+' '+num:num+' '+word;
   const sayWord=Math.random()<.5;
+  const shown=wordFirst?word+' '+num:num+' '+word;
   const instr=sayWord?'type the WORD':'type the NUMBER';
   const answer=sayWord?word:String(num);
   $('#q').innerHTML='<span class="hot" style="font-size:26px;letter-spacing:.18em">'+shown+'</span><br>'+
@@ -980,11 +990,12 @@ function qRote(sec){
 function qEcho(sec){
   const phrase=pick(ROTE_PHRASES);
   $('#q').innerHTML='<span class="hot" style="font-size:24px">'+phrase+'</span>';
-  clearQT();
+  if(QT){clearInterval(QT);QT=null;}
   setTimeout(()=>{
     $('#q').innerHTML='<span class="mono">first — type the word “it”</span>';
     typeBox('it',v=>{
       if(norm(v)!=='it'){fault('Not it.');return;}
+      if(QT){clearInterval(QT);QT=null;}
       $('#q').innerHTML='<span class="mono">now — what was the phrase</span>';
       $('#qIn').innerHTML='';
       typeBox('phrase',v2=>{
@@ -1090,13 +1101,12 @@ $('#bSound').onclick=e=>{
   else{binauralOff();if('speechSynthesis' in window)speechSynthesis.cancel();}
 };
 $('#bDesc').onclick=startDesc;
+$('#dNext').onclick=dNext;
 $('#dSubmit').onclick=dSubmit;
 $('#dIn').onkeydown=e=>{if(e.key==='Enter')dSubmit();};
-$('#dNext').onclick=()=>{if(DESC[dIdx]&&DESC[dIdx].d!=='gate'){dIdx++;dStep();}};
 $('#bDrop').onclick=drop;
-$('#bRules').onclick=startRules;
 $('#bRules2').onclick=startRules;
-$('#rNext').onclick=()=>{rIdx++;rShow();};
+$('#rRead').onclick=readRules;
 $('#rSubmit').onclick=rSubmit;
 $('#rIn').onkeydown=e=>{if(e.key==='Enter')rSubmit();};
 $('#bTrain').onclick=()=>{show('train');setLen(runLen);};
@@ -1105,7 +1115,7 @@ $('#bBackTrain').onclick=()=>show('home');
 $('#bBackDoc').onclick=()=>show('home');
 $('#bBackNeeds').onclick=()=>show('home');
 $('#bBackStats').onclick=()=>show('home');
-$('#bQuit').onclick=()=>{clearQT();RUN.on=false;show('train');};
+$('#bQuit').onclick=()=>{RUN.on=false;show('train');};
 $('#bBeg').onclick=beg;
 $('#bBuy').onclick=buy;
 $('#bGam').onclick=gamble;
